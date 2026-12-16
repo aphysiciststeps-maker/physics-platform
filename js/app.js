@@ -1,4 +1,5 @@
 {
+/* منصة «فيزيائي» — تصميم وإعداد: المعلم سليمان بن سالم العامري © 2026 */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const app=$('#app');
 const AR='٠١٢٣٤٥٦٧٨٩';
@@ -121,7 +122,7 @@ function home(){setG(10);
  <h2 class="sec">١. اختر صفك</h2>
  <div class="grades">${[10,11,12].map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<a class="gcard" href="#g${g}" style="--g:${c.color}"><div class="band"><span>${GNAME[g]}</span><b>${ar(g)}</b></div><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${ar(c.units.length)} وحدات · ${ar(n)} درسًا · أنجزت ${ar(p)}٪</small></div></a>`}).join('')}</div>
  <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
- <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان). يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
+ <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان) · <a href="#me">عن المنصة</a>. يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
  heroAnim($('#heroc'));
 }
@@ -213,6 +214,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  app.innerHTML=crumbs([['تقدّمي']])+`<div class="ghead"><div><h1>${S.name?esc(S.name):'تقدّمي'}</h1><p>تُحفظ بياناتك على هذا الجهاز فقط.</p></div></div>
  <div class="stat"><div><b>${ar(S.xp)}</b>نقطة خبرة</div><div><b>${ar(done)}</b>درسًا بدأتَه</div><div><b>${ar(Object.keys(S.tests).length)}</b>اختبار وحدة</div><div><b>${ar(Object.keys(S.finals).length)}</b>اختبار نهائي</div></div>
  ${[10,11,12].map(g=>`<div class="card" style="--g:${C[g].color}"><h2>${GNAME[g]} — ${ar(gradeProgress(g))}٪</h2><div class="meter"><i style="width:${gradeProgress(g)}%"></i></div>${C[g].units.map((u,k)=>`<p style="margin:8px 0 0">الوحدة ${UNAME[k+1]}: ${u.t} — اختبار الوحدة: <b>${S.tests[`${g}-${k+1}`]!=null?ar(S.tests[`${g}-${k+1}`])+'٪':'لم يُجرَ'}</b></p>`).join('')}<p>الاختبار النهائي التجريبي: <b>${S.finals[g]!=null?ar(S.finals[g])+'٪':'لم يُجرَ'}</b></p></div>`).join('')}
+ <div class="card about"><h2>عن المنصة</h2><p>منصة «فيزيائي» التفاعلية لمادة الفيزياء للصفوف العاشر والحادي عشر والثاني عشر (الفصل الدراسي الأول)، مبنية على كتب الطالب والنشاط في سلطنة عُمان.</p><p>فكرة وتصميم وإعداد: <b>المعلم سليمان بن سالم العامري</b></p><p class="note">© ٢٠٢٦ سليمان بن سالم العامري — جميع الحقوق محفوظة.</p></div>
  <div class="card"><h2>الإعدادات</h2><div class="row"><input class="name" id="nm" value="${esc(S.name)}" placeholder="اسمك" aria-label="الاسم" maxlength="30"><button class="btn" id="sv" type="button">حفظ الاسم</button><button class="btn alt" id="rs" type="button">مسح التقدّم</button></div></div>`;
  $('#sv').onclick=()=>{S.name=$('#nm').value.trim();save();toast('تم الحفظ')};
  $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0};save();me();toast('تم مسح التقدّم')};
