@@ -1,7 +1,7 @@
 {
 const $=(s,r=document)=>r.querySelector(s);
 const ar=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const strip=h=>String(h).replace(/<[^>]+>/g,'');
+const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<[^>]+>/g,'');
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const LIST=[
  ['memory','مطابقة المصطلحات','اقلب البطاقات وطابق كل مصطلح مع تعريفه',d=>d.terms.length>=3],
@@ -42,14 +42,14 @@ const G={
      if(built.length===target.length){if(built===target){score+=Math.max(2,10-hints*3);PHY.toast('أحسنت! '+word);i++;setTimeout(next,700)}else{PHY.toast('ليست الكلمة الصحيحة، حاول مجددًا');setTimeout(()=>{picked=[];draw()},600)}}}
     const a=b.dataset.a;if(a==='undo'){picked.pop();draw()}if(a==='clr'){picked=[];draw()}if(a==='hint'){hints++;PHY.toast('الحرف الأول: '+word[0]+' — والأخير: '+word[word.length-1])}if(a==='skip'){PHY.toast('الكلمة: '+word);i++;setTimeout(next,900)}}};next()},
  catch(st,d,name){const qs=sh(d.mc()).slice(0,8);let i=0,score=0,raf,items=[],lives=3;
-  st.innerHTML=`<div class="hud"><span id="ch">السؤال ١</span><span id="cs">النقاط ٠</span><span id="cl">❤❤❤</span></div><p id="cq" style="font-weight:700;font-size:17px;min-height:3em"></p><canvas id="cc" style="width:100%;height:min(60vh,420px);background:var(--navy);border-radius:16px;display:block;touch-action:none"></canvas>`;
+  st.innerHTML=`<div class="hud"><span id="ch">السؤال ١</span><span id="cs">النقاط ٠</span><span id="cl">❤❤❤</span></div><p id="cq" style="font-weight:700;font-size:17px;min-height:3em"></p><canvas id="cc" style="width:100%;height:min(60vh,420px);background:linear-gradient(#f0f9ff,#f5f3ff);border:1px solid var(--line);border-radius:16px;display:block;touch-action:none"></canvas>`;
   const cv=$('#cc',st),ctx=cv.getContext('2d');const dpr=devicePixelRatio||1;
   const fit=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};fit();
   const wrap=(t,max)=>{const w=t.split(' ');const lines=[];let cur='';w.forEach(x=>{const tr=cur?cur+' '+x:x;if(ctx.measureText(tr).width>max&&cur){lines.push(cur);cur=x}else cur=tr});lines.push(cur);return lines.slice(0,3)};
   const load=()=>{if(i>=qs.length||lives<=0){cancelAnimationFrame(raf);return end(st,score,qs.length*10,()=>G.catch(st,d,name),name)}const q=qs[i];$('#cq',st).innerHTML=q.q;$('#ch',st).textContent='السؤال '+ar(i+1)+' / '+ar(qs.length);
    const W=cv.width,n=q.opts.length,col=W/n;items=sh(q.opts.map((t,k)=>({t:strip(t),ok:k===q.ans}))).map((o,k)=>({...o,x:col*k+col/2,y:-40*dpr-k*70*dpr,v:(0.55+Math.random()*.35)*dpr,w:col-12*dpr}))};
   const loop=()=>{const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.font=`700 ${14*dpr}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
-   let miss=false;items.forEach(o=>{if(o.hit)return;o.y+=o.v;const lines=wrap(o.t,o.w-14*dpr);const h=(lines.length*18+16)*dpr;o.h=h;ctx.fillStyle=o.flash||'#12a4d9';ctx.beginPath();ctx.roundRect(o.x-o.w/2,o.y-h/2,o.w,h,12*dpr);ctx.fill();ctx.fillStyle='#fff';lines.forEach((ln,j)=>ctx.fillText(ln,o.x,o.y-h/2+(12+9+j*18)*dpr));if(o.y-h/2>H&&o.ok)miss=true});
+   let miss=false;items.forEach(o=>{if(o.hit)return;o.y+=o.v;const lines=wrap(o.t,o.w-14*dpr);const h=(lines.length*18+16)*dpr;o.h=h;ctx.fillStyle=o.flash||'#0284c7';ctx.beginPath();ctx.roundRect(o.x-o.w/2,o.y-h/2,o.w,h,12*dpr);ctx.fill();ctx.fillStyle='#fff';lines.forEach((ln,j)=>ctx.fillText(ln,o.x,o.y-h/2+(12+9+j*18)*dpr));if(o.y-h/2>H&&o.ok)miss=true});
    if(miss){lives--;$('#cl',st).textContent='❤'.repeat(lives)+'♡'.repeat(3-lives);PHY.toast('سقطت الإجابة الصحيحة!');i++;load()}
    raf=requestAnimationFrame(loop)};
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;const o=items.find(o=>!o.hit&&Math.abs(x-o.x)<o.w/2&&Math.abs(y-o.y)<(o.h||40)/2);if(!o)return;

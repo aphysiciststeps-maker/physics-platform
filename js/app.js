@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const app=$('#app');
 const AR='٠١٢٣٤٥٦٧٨٩';
 const ar=s=>String(s).replace(/\d/g,d=>AR[d]);
-const strip=h=>String(h).replace(/<[^>]+>/g,'');
+const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<[^>]+>/g,'');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const GNAME={10:'الصف العاشر',11:'الصف الحادي عشر',12:'الصف الثاني عشر'};
 const UNAME=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة'];
@@ -30,6 +30,13 @@ window.PHY={toast,addXP:n=>{S.xp+=n;save()},ar,shuffle};
 
 /* ---------- curriculum helpers ---------- */
 const C=window.CURR;
+/* القسمة على شكل بسط ومقام */
+if(window.FRAC)for(const g in C)for(const u of C[g].units)for(const l of u.L){
+ if(l.e)l.e=l.e.map(([f,d])=>[FRAC.render(f),d]);
+ if(l.p)l.p=l.p.map(FRAC.text);
+ if(l.q)l.q=l.q.map(([q,o,e])=>[FRAC.text(q),o.split('|').map(FRAC.text).join('|'),e?FRAC.text(e):e]);
+ if(l.n)l.n=l.n.map(([q,a,u2,so])=>[FRAC.text(q),a,u2,FRAC.text(so)]);
+}
 function lessonsOf(g){const out=[];C[g].units.forEach((u,ui)=>u.L.forEach((l,li)=>out.push({g,u:ui+1,i:li+1,l,unit:u,id:`${g}-${ui+1}-${li+1}`})));return out}
 function getLesson(g,u,i){const unit=C[g]&&C[g].units[u-1];const l=unit&&unit.L[i-1];return l?{g,u,i,l,unit,id:`${g}-${u}-${i}`}:null}
 function stars(id){const r=S.les[id];if(!r)return 0;return r.q>=90?3:r.q>=70?2:r.q>=40?1:0}
@@ -81,7 +88,7 @@ function slidesOf(x){const l=x.l,s=[];
  s.push({h:`<span class="k">الخلاصة</span><h2>أحسنت!</h2><p>انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حلّ تمارين الدرس.</p>`,say:'أحسنت. انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حل تمارين الدرس.'});
  return s}
 function deck(box,x,video){const sl=slidesOf(x);let cur=0,playing=false,tm=null;
- box.innerHTML=`<div class="deck">${video?'<div class="prog"><i></i></div>':''}<div class="slides" tabindex="0" aria-label="شرائح العرض">${sl.map(s=>`<section class="slide">${s.h}<div class="deco"></div></section>`).join('')}</div>${video?'<div class="cap" aria-live="polite"></div>':''}<div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button>${video?'<button type="button" data-a="play">▶ تشغيل</button><select aria-label="السرعة" style="background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:12px;height:44px;padding:0 8px"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select>':''}<button type="button" data-a="next" aria-label="التالي">←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div>${video?`<p class="note">الفيديو التعليمي يُشغَّل بصوت عربي من جهازك (إن توفّر) مع ترجمة نصية. للمزيد: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح '+x.l.t+' فيزياء')}" target="_blank" rel="noopener">فيديوهات إضافية عن «${x.l.t}» على يوتيوب</a> (يتطلب إنترنت).</p>`:''}`;
+ box.innerHTML=`<div class="deck">${video?'<div class="prog"><i></i></div>':''}<div class="slides" tabindex="0" aria-label="شرائح العرض">${sl.map(s=>`<section class="slide">${s.h}<div class="deco"></div></section>`).join('')}</div>${video?'<div class="cap" aria-live="polite"></div>':''}<div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button>${video?'<button type="button" data-a="play">▶ تشغيل</button><select aria-label="السرعة" style="background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;height:44px;padding:0 8px"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select>':''}<button type="button" data-a="next" aria-label="التالي">←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div>${video?`<p class="note">الفيديو التعليمي يُشغَّل بصوت عربي من جهازك (إن توفّر) مع ترجمة نصية. للمزيد: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح '+x.l.t+' فيزياء')}" target="_blank" rel="noopener">فيديوهات إضافية عن «${x.l.t}» على يوتيوب</a> (يتطلب إنترنت).</p>`:''}`;
  const wrap=$('.slides',box),pg=$('.pg',box),cap=$('.cap',box),bar=$('.prog i',box),pb=$('[data-a=play]',box),sel=$('select',box);
  const go=(n,scroll=true)=>{cur=Math.max(0,Math.min(sl.length-1,n));if(scroll)wrap.children[cur].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});pg.textContent=`${ar(cur+1)} / ${ar(sl.length)}`;if(bar)bar.style.width=((cur+1)/sl.length*100)+'%';if(cap)cap.textContent=sl[cur].say};
  const synth=window.speechSynthesis;let voice=null;
@@ -107,11 +114,13 @@ const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">�
 
 function home(){setG(10);
  const last=S.last&&getLesson(...S.last.split('-').map(Number));
- app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء بالتجربة واللعب</h1><p>منصة تفاعلية لمنهج الفيزياء للصفوف العاشر والحادي عشر والثاني عشر (الفصل الدراسي الأول): ملخصات وعروض وفيديوهات ومختبرات افتراضية وألعاب وتمارين لكل درس، مع مراجعة واختبار لكل وحدة واختبار نهائي تجريبي.</p>
- <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} — رصيدك <b>${ar(S.xp)}</b> نقطة</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
- ${last?`<p style="margin-top:14px"><a class="btn w" href="#l${last.id}">تابع: ${last.l.t}</a></p>`:''}</div><canvas id="heroc" aria-label="رسم متحرك لذرة ومجالات" role="img"></canvas></section>
- <div class="grades">${[10,11,12].map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<a class="gcard" href="#g${g}" style="--g:${c.color}"><div class="band"><span>${GNAME[g]}</span><b>${ar(g)}</b></div><div class="body"><ul>${c.units.map(u=>`<li>${u.t}</li>`).join('')}</ul><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${ar(c.units.length)} وحدات · ${ar(n)} درسًا · أنجزت ${ar(p)}٪</small></div></a>`}).join('')}</div>
- <div class="feat">${[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','لكل وحدة واختبار نهائي تجريبي']].map(([i,a,b])=>`<div>${ic(i,'ico')}<b>${a}</b><small>${b}</small></div>`).join('')}</div>
+ app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصفوف العاشر والحادي عشر والثاني عشر · الفصل الدراسي الأول</p>
+ <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} 👋 رصيدك <b>${ar(S.xp)}</b> نقطة</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
+ ${last?`<p style="margin-top:14px"><a class="btn" href="#l${last.id}">تابع من حيث توقفت: ${last.l.t} ←</a></p>`:''}</div><canvas id="heroc" aria-label="رسم متحرك لذرة" role="img"></canvas></section>
+ <ol class="steps3"><li><b>١</b><span>اختر صفك</span></li><li><b>٢</b><span>اختر الدرس</span></li><li><b>٣</b><span>تعلّم بالترتيب: ملخص ← عرض ← فيديو ← مختبر ← لعبة ← تمارين</span></li></ol>
+ <h2 class="sec">١. اختر صفك</h2>
+ <div class="grades">${[10,11,12].map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<a class="gcard" href="#g${g}" style="--g:${c.color}"><div class="band"><span>${GNAME[g]}</span><b>${ar(g)}</b></div><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${ar(c.units.length)} وحدات · ${ar(n)} درسًا · أنجزت ${ar(p)}٪</small></div></a>`}).join('')}</div>
+ <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
  <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان). يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
  heroAnim($('#heroc'));
@@ -121,13 +130,25 @@ function heroAnim(cv){const ctx=cv.getContext('2d');let raf,t=0;const red=matchM
  const draw=()=>{const w=cv.width=cv.clientWidth*devicePixelRatio,h=cv.height=cv.clientHeight*devicePixelRatio;const s=Math.min(w,h)/2.4,cx=w/2,cy=h/2;ctx.clearRect(0,0,w,h);
   ctx.lineWidth=2*devicePixelRatio;
   for(let k=0;k<7;k++){ctx.strokeStyle=`rgba(18,164,217,${.08+k*.03})`;ctx.beginPath();for(let x=0;x<=w;x+=6){const y=h*.85+Math.sin(x/(40*devicePixelRatio)+t*2+k)*(8+k*3)*devicePixelRatio-k*10*devicePixelRatio;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
-  [0,60,120].forEach((a,k)=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(a*Math.PI/180);ctx.strokeStyle='rgba(18,164,217,.75)';ctx.beginPath();ctx.ellipse(0,0,s,s*.38,0,0,7);ctx.stroke();const ph=t*(1.2+k*.3)+k*2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(Math.cos(ph)*s,Math.sin(ph)*s*.38,6*devicePixelRatio,0,7);ctx.fill();ctx.restore()});
-  const cols=['#e0115f','#f29c1f','#e0115f','#f29c1f','#e0115f'];[[0,0],[1,0],[-.5,.9],[.5,.9],[0,-.9]].forEach(([x,y],k)=>{ctx.fillStyle=cols[k];ctx.beginPath();ctx.arc(cx+x*9*devicePixelRatio,cy+y*9*devicePixelRatio,9*devicePixelRatio,0,7);ctx.fill()});
+  [0,60,120].forEach((a,k)=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(a*Math.PI/180);ctx.strokeStyle='rgba(2,132,199,.45)';ctx.beginPath();ctx.ellipse(0,0,s,s*.38,0,0,7);ctx.stroke();const ph=t*(1.2+k*.3)+k*2;ctx.fillStyle='#0284c7';ctx.beginPath();ctx.arc(Math.cos(ph)*s,Math.sin(ph)*s*.38,6*devicePixelRatio,0,7);ctx.fill();ctx.restore()});
+  const cols=['#f472b6','#94a3b8','#f472b6','#94a3b8','#f472b6'];[[0,0],[1,0],[-.5,.9],[.5,.9],[0,-.9]].forEach(([x,y],k)=>{ctx.fillStyle=cols[k];ctx.beginPath();ctx.arc(cx+x*9*devicePixelRatio,cy+y*9*devicePixelRatio,9*devicePixelRatio,0,7);ctx.fill()});
   t+=.012;if(!red)raf=requestAnimationFrame(draw)};draw();CLEAN.push(()=>cancelAnimationFrame(raf))}
 
-function grade(g){setG(g);const c=C[g];
+const FEATS=[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','لكل وحدة واختبار نهائي تجريبي']];
+function hub(kind){const f=FEATS.find(x=>x[0]===kind);if(!f||kind==='lab')return notFound();
+ app.innerHTML=crumbs([[f[1]]])+`<div class="ghead"><div><h1>${f[1]}</h1><p>${kind==='test'?'اختر اختبار الوحدة أو الاختبار النهائي التجريبي لصفك.':'اختر الصف ثم الدرس.'}</p></div></div>
+ <div class="hubtabs">${[10,11,12].map(g=>`<a class="btn alt" href="#x-${kind}" data-g="${g}">${GNAME[g]}</a>`).join('')}</div>
+ ${[10,11,12].map(g=>`<div class="hubg" data-g="${g}" hidden><div class="units">${C[g].units.map((u,ui)=>`<section class="unit"><h3><span class="n">الوحدة ${UNAME[ui+1]}</span>${u.t}</h3>${kind==='test'
+  ?`<div class="row"><a class="btn sm" href="#t${g}-${ui+1}">${ic('test')} اختبار الوحدة</a><a class="btn alt sm" href="#r${g}-${ui+1}">${ic('rev')} مراجعة الوحدة</a></div>`
+  :`<div class="lessons">${u.L.map((l,li)=>`<a class="lesson" href="#l${g}-${ui+1}-${li+1}-${kind}"><span class="c">${ar(l.c)}</span><span>${l.t}</span></a>`).join('')}</div>`}</section>`).join('')}</div>${kind==='test'?`<p style="margin-top:14px"><a class="btn" href="#f${g}">${ic('test')} الاختبار النهائي التجريبي – ${GNAME[g]}</a></p>`:''}</div>`).join('')}`;
+ const pick=g=>{setG(g);$$('.hubg').forEach(d=>d.hidden=+d.dataset.g!==g);$$('.hubtabs a').forEach(a=>a.classList.toggle('alt',+a.dataset.g!==g));HUBG=g};
+ $('.hubtabs').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();pick(+a.dataset.g)};
+ pick(HUBG);
+}
+let HUBG=10;
+function grade(g){HUBG=g;setG(g);const c=C[g];
  app.innerHTML=crumbs([[GNAME[g]]])+`<div class="ghead"><div><h1>فيزياء ${GNAME[g]}</h1><p>الفصل الدراسي الأول · ${ar(c.units.length)} وحدات · ${ar(lessonsOf(g).length)} درسًا · أنجزت ${ar(gradeProgress(g))}٪</p></div><a class="btn w" href="#f${g}">${ic('test')} الاختبار النهائي التجريبي</a></div>
- <div class="units">${c.units.map((u,ui)=>{const best=S.tests[`${g}-${ui+1}`];return `<section class="unit" id="u${g}-${ui+1}"><h3><span class="n">الوحدة ${UNAME[ui+1]}</span>${u.t}</h3><div class="lessons">${u.L.map((l,li)=>{const id=`${g}-${ui+1}-${li+1}`;const st=stars(id);return `<a class="lesson" href="#l${id}"><span class="c">${ar(l.c)}</span><span>${l.t}</span><span class="s" aria-label="${st} نجوم">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></a>`}).join('')}</div>
+ <h2 class="sec">٢. اختر الدرس</h2><div class="units">${c.units.map((u,ui)=>{const best=S.tests[`${g}-${ui+1}`];return `<section class="unit" id="u${g}-${ui+1}"><h3><span class="n">الوحدة ${UNAME[ui+1]}</span>${u.t}</h3><div class="lessons">${u.L.map((l,li)=>{const id=`${g}-${ui+1}-${li+1}`;const st=stars(id);return `<a class="lesson" href="#l${id}"><span class="c">${ar(l.c)}</span><span>${l.t}</span><span class="s" aria-label="${st} نجوم">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></a>`}).join('')}</div>
  <div class="row"><a class="btn alt sm" href="#r${g}-${ui+1}">${ic('rev')} مراجعة الوحدة</a><a class="btn sm" href="#t${g}-${ui+1}">${ic('test')} اختبار الوحدة</a>${best!=null?`<span class="note">أفضل نتيجة: ${ar(best)}٪</span>`:''}</div></section>`}).join('')}</div>`;
 }
 
@@ -135,9 +156,12 @@ const TABS=[['sum','الملخص'],['show','العرض'],['video','الفيدي�
 function lesson(g,u,i,tab){const x=getLesson(g,u,i);if(!x)return notFound();setG(g);tab=TABS.some(t=>t[0]===tab)?tab:'sum';S.last=x.id;save();
  const all=lessonsOf(g),k=all.findIndex(y=>y.id===x.id),prev=all[k-1],next=all[k+1];
  app.innerHTML=crumbs([[GNAME[g],'g'+g],[`الوحدة ${UNAME[u]}`,`g${g}`],[x.l.t]])+`<div class="lhead"><div><span class="code">الدرس ${ar(x.l.c)} · ${x.unit.t}</span><h1>${x.l.t}</h1></div><span class="note">نجوم التمارين: <b style="color:var(--warn)">${'★'.repeat(stars(x.id))}${'☆'.repeat(3-stars(x.id))}</b></span></div>
- <div class="tabs" role="tablist">${TABS.map(([k,t])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}">${ic(k)}${t}${S.les[x.id]&&S.les[x.id].v[k]?' ✓':''}</button>`).join('')}</div><div id="pane"></div>
- <div class="row" style="justify-content:space-between;margin-top:22px">${prev?`<a class="btn alt" href="#l${prev.id}">→ ${prev.l.t}</a>`:'<span></span>'}${next?`<a class="btn alt" href="#l${next.id}">${next.l.t} ←</a>`:`<a class="btn" href="#t${g}-${u}">اختبار الوحدة</a>`}</div>`;
- $('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){history.replaceState(null,'',`#l${x.id}${b.dataset.t==='sum'?'':'-'+b.dataset.t}`);route()}};
+ <div class="tabs stepper" role="tablist">${TABS.map(([k,t],n)=>{const done=S.les[x.id]&&S.les[x.id].v[k];return `<button type="button" role="tab" data-t="${k}" aria-selected="${k===tab}" class="${done?'done':''}"><i>${done?'✓':ar(n+1)}</i>${t}</button>`}).join('')}</div><div id="pane"></div>
+ ${(()=>{const n=TABS.findIndex(t=>t[0]===tab),pv=TABS[n-1],nx=TABS[n+1];return `<div class="stepnav">${pv?`<button type="button" class="btn alt" data-t="${pv[0]}">→ ${pv[1]}</button>`:'<span></span>'}<span class="note">الخطوة ${ar(n+1)} من ${ar(TABS.length)}</span>${nx?`<button type="button" class="btn" data-t="${nx[0]}">التالي: ${nx[1]} ←</button>`:(next?`<a class="btn" href="#l${next.id}">الدرس التالي ←</a>`:`<a class="btn" href="#t${g}-${u}">اختبار الوحدة ←</a>`)}</div>`})()}
+ <div class="row lnav">${prev?`<a class="btn alt sm" href="#l${prev.id}">→ الدرس السابق</a>`:'<span></span>'}${next?`<a class="btn alt sm" href="#l${next.id}">الدرس التالي ←</a>`:`<a class="btn alt sm" href="#t${g}-${u}">اختبار الوحدة</a>`}</div>`;
+ const goTab=e=>{const b=e.target.closest('[data-t]');if(b){const bottom=!!e.target.closest('.stepnav');history.replaceState(null,'',`#l${x.id}${b.dataset.t==='sum'?'':'-'+b.dataset.t}`);route();if(bottom){const t=$('.tabs');if(t)window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-80),behavior:'smooth'})}}};
+ $('.tabs').onclick=goTab;$('.stepnav').onclick=goTab;
+ {const sb=$('.tabs [aria-selected=true]');if(sb)sb.scrollIntoView({block:'nearest',inline:'center'})}
  const pane=$('#pane'),l=x.l;
  if(tab==='sum'){mark(x.id,'sum');pane.innerHTML=`${l.o?`<div class="card"><h2>أهداف التعلّم</h2><ul class="obj">${l.o.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
   <div class="card"><h2>ملخص الدرس</h2><ul class="pts">${l.p.map((p,k)=>`<li><b>${ar(k+1)}</b><span>${p}</span></li>`).join('')}</ul></div>
@@ -181,7 +205,7 @@ function exam(g,u){const final=!u;const units=final?C[g].units:[C[g].units[u-1]]
   const iv=setInterval(tick,1000);tick();CLEAN.push(()=>clearInterval(iv))};
 }
 function labsView(){setG(12);const gs=[10,11,12];
- app.innerHTML=crumbs([['المختبرات الافتراضية']])+`<div class="ghead" style="--g:var(--navy);background:var(--navy)"><div><h1>المختبرات الافتراضية</h1><p>${ar(Object.keys(LABS).length)} محاكاة تفاعلية: غيّر المتغيرات، شاهد النتائج، وسجّل القراءات.</p></div></div>`+
+ app.innerHTML=crumbs([['المختبرات الافتراضية']])+`<div class="ghead"><div><h1>المختبرات الافتراضية</h1><p>${ar(Object.keys(LABS).length)} محاكاة تفاعلية: غيّر المتغيرات، شاهد النتائج، وسجّل القراءات.</p></div></div>`+
  gs.map(g=>`<h2 class="sec" style="color:${C[g].color}">${GNAME[g]}</h2><div class="labgrid">${Object.entries(LABS).filter(([k,v])=>v.g.includes(g)).map(([k,v])=>`<a class="labcard" href="#lab-${k}" style="--g:${C[g].color}"><span>${ic('lab','ico')}</span><b>${v.t}</b><small>${v.d}</small></a>`).join('')}</div>`).join('');
 }
 function labView(id){if(!LABS[id])return notFound();setG(LABS[id].g[0]);app.innerHTML=crumbs([['المختبرات','labs'],[LABS[id].t]])+'<div id="labbox"></div>';CLEAN.push(LABMOUNT($('#labbox'),id))}
@@ -195,6 +219,8 @@ function me(){setG(10);const done=Object.keys(S.les).length;
 }
 function notFound(){app.innerHTML='<div class="empty"><h2>الصفحة غير موجودة</h2><a class="btn" href="#home">العودة للرئيسية</a></div>'}
 
+let LASTBASE=null;
+function animIn(el){if(!el)return;el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
 function route(){runClean();const h=location.hash.slice(1)||'home';let m;
  if(h==='home')home();
  else if(m=h.match(/^g(\d+)$/))C[m[1]]?grade(+m[1]):notFound();
@@ -203,10 +229,13 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m;
  else if(m=h.match(/^t(\d+)-(\d+)$/))exam(+m[1],+m[2]);
  else if(m=h.match(/^f(\d+)$/))C[m[1]]?exam(+m[1],0):notFound();
  else if(h==='labs')labsView();
+ else if(m=h.match(/^x-(\w+)$/))hub(m[1]);
  else if(m=h.match(/^lab-(\w+)$/))labView(m[1]);
  else if(h==='me')me();
  else notFound();
- if(!/^l\d+-\d+-\d+-[a-z]+$/.test(h))window.scrollTo(0,0);
+ const base=h.replace(/^(l\d+-\d+-\d+)(-[a-z]+)?$/,'$1');
+ if(base===LASTBASE&&$('#pane'))animIn($('#pane'));else{animIn(app);window.scrollTo(0,0)}
+ LASTBASE=base;
 }
 addEventListener('hashchange',route);route();
 
