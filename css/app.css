@@ -279,3 +279,21 @@ dialog[open]{animation:pop .3s var(--ease) both}
 .credit b{color:var(--ink)}
 .about p{margin:6px 0}
 .slide b.kt{color:var(--g);font-weight:800}
+
+/* رسوم توضيحية متحركة */
+svg.ill{display:block;width:100%;height:auto;max-height:100%}
+.sfig{margin:0;display:flex;align-items:center;justify-content:center;min-height:0}
+.sfig svg{background:#fff;border-radius:18px;border:1px solid var(--line);box-shadow:var(--sh)}
+.slide.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center}
+.slide.split .stxt{display:flex;flex-direction:column;gap:10px;min-width:0}
+.slide.split .sfig svg{max-height:calc(62vh - 70px)}
+.slide.watch{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;align-items:stretch;justify-items:center}
+.slide.watch .sfig{height:100%;min-height:0;width:100%}
+.slide.watch .sfig svg{height:100%;width:auto;max-width:100%;margin:auto}
+.slide.watch .k{justify-self:start}
+.slide .scap{text-align:center;font-size:clamp(14px,2vw,20px)!important;color:var(--ink)!important;margin:0;font-weight:600}
+@media(max-width:700px){.slide.split{grid-template-columns:1fr}.slide.split .sfig.opt{display:none}.slide.split:not(.side) .sfig svg{max-height:120px;width:auto;margin:auto}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),480px));gap:12px;justify-content:center}
+.sumfig{margin:0;background:var(--soft);border-radius:16px;padding:10px}
+.sumfig svg{background:#fff;border-radius:12px}
+.sumfig figcaption{font-size:15px;color:var(--ink);padding:8px 4px 2px;text-align:center}

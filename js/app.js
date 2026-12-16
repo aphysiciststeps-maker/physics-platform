@@ -79,17 +79,19 @@ function fmt(x){if(Math.abs(x)>=1e5||(Math.abs(x)<1e-3&&x!==0)){const e=Math.flo
 window.PHY.quiz=quiz;window.PHY.allItems=allItems;
 
 /* ---------- slides & video ---------- */
-function slidesOf(x){const l=x.l,s=[];
- s.push({h:`<span class="k">${GNAME[x.g]} · الوحدة ${UNAME[x.u]}: ${x.unit.t}</span><h2>${l.t}</h2><p>الدرس ${ar(l.c)}</p>`,say:`درس ${l.t}`});
+function slidesOf(x){const l=x.l,s=[];const IL=window.ILLUS?ILLUS.forLesson(x.id):[];
+ const fig=(i,cls='')=>IL.length?`<figure class="sfig ${cls}">${IL[i%IL.length].svg}</figure>`:'';
+ s.push({c:IL.length?'split':'',h:`<div class="stxt"><span class="k">${GNAME[x.g]} · الوحدة ${UNAME[x.u]}: ${x.unit.t}</span><h2>${l.t}</h2><p>الدرس ${ar(l.c)}</p></div>${fig(0)}`,say:`درس ${l.t}`});
  if(l.o&&l.o.length)s.push({h:`<span class="k">أهداف الدرس</span><h2>في نهاية هذا الدرس ستكون قادرًا على</h2><ul>${l.o.map(o=>`<li>${o}</li>`).join('')}</ul>`,say:'في نهاية هذا الدرس ستكون قادرًا على: '+l.o.join('. ')});
- l.p.forEach((p,k)=>s.push({h:`<span class="k">الفكرة ${ar(k+1)} من ${ar(l.p.length)}</span><p style="font-size:clamp(18px,3vw,32px);color:var(--ink);font-weight:600">${p}</p>`,say:strip(p)}));
+ IL.forEach((il,k)=>s.push({c:'watch',h:`<span class="k">شاهد وافهم${IL.length>1?` (${ar(k+1)})`:''}</span><figure class="sfig wide">${il.svg}</figure><p class="scap">${il.cap}</p>`,say:il.cap}));
+ l.p.forEach((p,k)=>{const side=IL.length&&k%2===1;s.push({c:side?'split side':'',h:`<div class="stxt"><span class="k">الفكرة ${ar(k+1)} من ${ar(l.p.length)}</span><p style="font-size:clamp(18px,3vw,32px);color:var(--ink);font-weight:600">${p}</p></div>${side?fig(k>>1,'opt'):''}`,say:strip(p)})});
  (l.e||[]).forEach(([f,d])=>s.push({h:`<span class="k">العلاقة الرياضية</span><div class="big">${f}</div><p style="text-align:center">${d}</p>`,say:strip(d)}));
  if(l.k&&l.k.length)s.push({h:`<span class="k">مصطلحات الدرس</span><ul>${l.k.slice(0,5).map(([a,b])=>`<li><b class="kt">${a}:</b> ${b}</li>`).join('')}</ul>`,say:l.k.slice(0,5).map(([a,b])=>a+': '+strip(b)).join('. ')});
  const q=l.q&&l.q[0];if(q){const o=shuffle(q[1].split('|'));s.push({h:`<span class="k">تحقّق من فهمك</span><h2 style="font-size:clamp(20px,3vw,32px)">${q[0]}</h2><ul>${o.map(t=>`<li>${t}</li>`).join('')}</ul><details><summary style="cursor:pointer;font-weight:700">اعرض الإجابة</summary><p>${q[1].split('|')[0]}</p></details>`,say:strip(q[0])+'. فكّر في الإجابة. الإجابة الصحيحة هي: '+strip(q[1].split('|')[0])})}
  s.push({h:`<span class="k">الخلاصة</span><h2>أحسنت!</h2><p>انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حلّ تمارين الدرس.</p>`,say:'أحسنت. انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حل تمارين الدرس.'});
  return s}
 function deck(box,x,video){const sl=slidesOf(x);let cur=0,playing=false,tm=null;
- box.innerHTML=`<div class="deck">${video?'<div class="prog"><i></i></div>':''}<div class="slides" tabindex="0" aria-label="شرائح العرض">${sl.map(s=>`<section class="slide">${s.h}<div class="deco"></div></section>`).join('')}</div>${video?'<div class="cap" aria-live="polite"></div>':''}<div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button>${video?'<button type="button" data-a="play">▶ تشغيل</button><select aria-label="السرعة" style="background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;height:44px;padding:0 8px"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select>':''}<button type="button" data-a="next" aria-label="التالي">←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div>${video?`<p class="note">الفيديو التعليمي يُشغَّل بصوت عربي من جهازك (إن توفّر) مع ترجمة نصية. للمزيد: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح '+x.l.t+' فيزياء')}" target="_blank" rel="noopener">فيديوهات إضافية عن «${x.l.t}» على يوتيوب</a> (يتطلب إنترنت).</p>`:''}`;
+ box.innerHTML=`<div class="deck">${video?'<div class="prog"><i></i></div>':''}<div class="slides" tabindex="0" aria-label="شرائح العرض">${sl.map(s=>`<section class="slide ${s.c||''}">${s.h}<div class="deco"></div></section>`).join('')}</div>${video?'<div class="cap" aria-live="polite"></div>':''}<div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button>${video?'<button type="button" data-a="play">▶ تشغيل</button><select aria-label="السرعة" style="background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;height:44px;padding:0 8px"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select>':''}<button type="button" data-a="next" aria-label="التالي">←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div>${video?`<p class="note">الفيديو التعليمي يُشغَّل بصوت عربي من جهازك (إن توفّر) مع ترجمة نصية. للمزيد: <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح '+x.l.t+' فيزياء')}" target="_blank" rel="noopener">فيديوهات إضافية عن «${x.l.t}» على يوتيوب</a> (يتطلب إنترنت).</p>`:''}`;
  const wrap=$('.slides',box),pg=$('.pg',box),cap=$('.cap',box),bar=$('.prog i',box),pb=$('[data-a=play]',box),sel=$('select',box);
  const go=(n,scroll=true)=>{cur=Math.max(0,Math.min(sl.length-1,n));if(scroll)wrap.children[cur].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});pg.textContent=`${ar(cur+1)} / ${ar(sl.length)}`;if(bar)bar.style.width=((cur+1)/sl.length*100)+'%';if(cap)cap.textContent=sl[cur].say};
  const synth=window.speechSynthesis;let voice=null;
@@ -165,6 +167,7 @@ function lesson(g,u,i,tab){const x=getLesson(g,u,i);if(!x)return notFound();setG
  {const sb=$('.tabs [aria-selected=true]');if(sb)sb.scrollIntoView({block:'nearest',inline:'center'})}
  const pane=$('#pane'),l=x.l;
  if(tab==='sum'){mark(x.id,'sum');pane.innerHTML=`${l.o?`<div class="card"><h2>أهداف التعلّم</h2><ul class="obj">${l.o.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
+  ${window.ILLUS&&ILLUS.forLesson(x.id).length?`<div class="card"><h2>توضيح متحرك</h2><div class="figs">${ILLUS.forLesson(x.id).map(il=>`<figure class="sumfig">${il.svg}<figcaption>${il.cap}</figcaption></figure>`).join('')}</div></div>`:''}
   <div class="card"><h2>ملخص الدرس</h2><ul class="pts">${l.p.map((p,k)=>`<li><b>${ar(k+1)}</b><span>${p}</span></li>`).join('')}</ul></div>
   ${l.e&&l.e.length?`<div class="card"><h2>المعادلات والعلاقات</h2><div class="eqs">${l.e.map(([f,d])=>`<div class="eq"><div class="f">${f}</div><small>${d}</small></div>`).join('')}</div></div>`:''}
   ${l.k&&l.k.length?`<div class="card"><h2>المصطلحات العلمية</h2><div class="terms">${l.k.map(([a,b])=>`<div class="term"><b>${a}</b><br>${b}</div>`).join('')}</div></div>`:''}
@@ -237,7 +240,7 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m;
  else notFound();
  const base=h.replace(/^(l\d+-\d+-\d+)(-[a-z]+)?$/,'$1');
  if(base===LASTBASE&&$('#pane'))animIn($('#pane'));else{animIn(app);window.scrollTo(0,0)}
- LASTBASE=base;
+ LASTBASE=base;if(window.ILLUS)ILLUS.settle(app);
 }
 addEventListener('hashchange',route);route();
 
