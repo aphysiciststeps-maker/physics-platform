@@ -263,5 +263,7 @@ function installHelp(){
  document.body.append(d);d.addEventListener('close',()=>d.remove());$('button',d).onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});d.showModal();
 }
 ib.onclick=async()=>{if(dp){dp.prompt();try{const c=await dp.userChoice;if(c.outcome==='accepted')ib.style.display='none'}catch(e){}dp=null;return}installHelp()};
-try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const had=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});setInterval(()=>r.update().catch(()=>{}),30*60*1000)}).catch(()=>{})}}catch(e){}
 }
