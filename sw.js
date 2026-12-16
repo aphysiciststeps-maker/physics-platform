@@ -1,6 +1,6 @@
 /* منصة «فيزيائي» — تصميم وإعداد: المعلم سليمان بن سالم العامري © 2026 */
-const V='phy-v7';
-const FILES=['./','index.html','manifest.webmanifest','css/app.css','js/content-g10.js','js/content-g11.js','js/content-g12.js','js/frac.js','js/illus.js','js/labs.js','js/games.js','js/app.js','fonts/cairo-ar.woff2','fonts/cairo-lat.woff2','icons/icon-192.png','icons/icon-512.png'];
+const V='phy-v8';
+const FILES=['./','index.html','manifest.webmanifest','css/app.css','js/content-g10.js','js/content-g11.js','js/content-g12.js','js/videos.js','js/frac.js','js/illus.js','js/labs.js','js/games.js','js/app.js','fonts/cairo-ar.woff2','fonts/cairo-lat.woff2','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 /* الشبكة أولًا (لتصل التحديثات فورًا)، والنسخة المحفوظة عند انقطاع الإنترنت */
