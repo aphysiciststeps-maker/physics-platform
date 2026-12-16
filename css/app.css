@@ -342,6 +342,7 @@ table.bp td:first-child{text-align:start}
 .bankunit p{margin:4px 0 8px}
 .guide p{margin:0 0 10px}
 /* اسم المعلم في واجهة الرئيسية */
-.hero .by{display:inline-flex;flex-direction:column;margin:14px 0 16px;padding:8px 16px;background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--g);border-radius:12px;box-shadow:var(--sh);line-height:1.5}
+.hero .by{display:inline-flex;flex-direction:column;margin:10px 0 0;padding:8px 20px;background:#fff;border:1px solid var(--line);border-bottom:3px solid var(--g);border-radius:12px;box-shadow:var(--sh);line-height:1.5}
+.hero .atom{text-align:center}
 .hero .by span{font-size:14px}
 .hero .by b{font-size:clamp(18px,2.4vw,23px);color:var(--g);font-weight:800}

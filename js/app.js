@@ -141,9 +141,9 @@ const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">�
 
 function home(){setG(10);
  const last=S.last&&getLesson(...S.last.split('-').map(Number));
- app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصفوف العاشر والحادي عشر والثاني عشر · الفصل الدراسي الأول</p><p class="by"><span>تصميم وإعداد</span><b>المعلم سليمان بن سالم العامري</b></p>
+ app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصفوف العاشر والحادي عشر والثاني عشر · الفصل الدراسي الأول</p>
  <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} 👋 رصيدك <b>${ar(S.xp)}</b> نقطة</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
- ${last?`<p style="margin-top:14px"><a class="btn" href="#l${last.id}">تابع من حيث توقفت: ${last.l.t} ←</a></p>`:''}</div><canvas id="heroc" aria-label="رسم متحرك لذرة" role="img"></canvas></section>
+ ${last?`<p style="margin-top:14px"><a class="btn" href="#l${last.id}">تابع من حيث توقفت: ${last.l.t} ←</a></p>`:''}</div><div class="atom"><canvas id="heroc" aria-label="رسم متحرك لذرة" role="img"></canvas><p class="by"><span>تصميم وإعداد</span><b>المعلم سليمان بن سالم العامري</b></p></div></section>
  <ol class="steps3"><li><b>١</b><span>اختر صفك</span></li><li><b>٢</b><span>اختر الدرس</span></li><li><b>٣</b><span>تعلّم بالترتيب: ملخص ← عرض ← فيديو ← مختبر ← لعبة ← تمارين</span></li></ol>
  <h2 class="sec">١. اختر صفك</h2>
  <div class="grades">${[10,11,12].map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<a class="gcard" href="#g${g}" style="--g:${c.color}"><div class="band"><span>${GNAME[g]}</span><b>${ar(g)}</b></div><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${ar(c.units.length)} وحدات · ${ar(n)} درسًا · أنجزت ${ar(p)}٪</small></div></a>`}).join('')}</div>
