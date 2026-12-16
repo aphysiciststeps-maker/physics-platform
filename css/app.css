@@ -278,3 +278,4 @@ dialog[open]{animation:pop .3s var(--ease) both}
 .credit{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;text-align:center;color:var(--mute);font-size:14px;padding:18px 16px calc(22px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;margin-top:10px}
 .credit b{color:var(--ink)}
 .about p{margin:6px 0}
+.slide b.kt{color:var(--g);font-weight:800}

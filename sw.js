@@ -1,4 +1,4 @@
-const V='phy-v4';
+const V='phy-v5';
 const FILES=['./','index.html','manifest.webmanifest','css/app.css','js/content-g10.js','js/content-g11.js','js/content-g12.js','js/frac.js','js/labs.js','js/games.js','js/app.js','fonts/cairo-ar.woff2','fonts/cairo-lat.woff2','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

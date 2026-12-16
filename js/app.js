@@ -82,9 +82,9 @@ window.PHY.quiz=quiz;window.PHY.allItems=allItems;
 function slidesOf(x){const l=x.l,s=[];
  s.push({h:`<span class="k">${GNAME[x.g]} · الوحدة ${UNAME[x.u]}: ${x.unit.t}</span><h2>${l.t}</h2><p>الدرس ${ar(l.c)}</p>`,say:`درس ${l.t}`});
  if(l.o&&l.o.length)s.push({h:`<span class="k">أهداف الدرس</span><h2>في نهاية هذا الدرس ستكون قادرًا على</h2><ul>${l.o.map(o=>`<li>${o}</li>`).join('')}</ul>`,say:'في نهاية هذا الدرس ستكون قادرًا على: '+l.o.join('. ')});
- l.p.forEach((p,k)=>s.push({h:`<span class="k">الفكرة ${ar(k+1)} من ${ar(l.p.length)}</span><p style="font-size:clamp(18px,3vw,32px);color:#fff;font-weight:600">${p}</p>`,say:strip(p)}));
+ l.p.forEach((p,k)=>s.push({h:`<span class="k">الفكرة ${ar(k+1)} من ${ar(l.p.length)}</span><p style="font-size:clamp(18px,3vw,32px);color:var(--ink);font-weight:600">${p}</p>`,say:strip(p)}));
  (l.e||[]).forEach(([f,d])=>s.push({h:`<span class="k">العلاقة الرياضية</span><div class="big">${f}</div><p style="text-align:center">${d}</p>`,say:strip(d)}));
- if(l.k&&l.k.length)s.push({h:`<span class="k">مصطلحات الدرس</span><ul>${l.k.slice(0,5).map(([a,b])=>`<li><b style="color:#fff">${a}:</b> ${b}</li>`).join('')}</ul>`,say:l.k.slice(0,5).map(([a,b])=>a+': '+strip(b)).join('. ')});
+ if(l.k&&l.k.length)s.push({h:`<span class="k">مصطلحات الدرس</span><ul>${l.k.slice(0,5).map(([a,b])=>`<li><b class="kt">${a}:</b> ${b}</li>`).join('')}</ul>`,say:l.k.slice(0,5).map(([a,b])=>a+': '+strip(b)).join('. ')});
  const q=l.q&&l.q[0];if(q){const o=shuffle(q[1].split('|'));s.push({h:`<span class="k">تحقّق من فهمك</span><h2 style="font-size:clamp(20px,3vw,32px)">${q[0]}</h2><ul>${o.map(t=>`<li>${t}</li>`).join('')}</ul><details><summary style="cursor:pointer;font-weight:700">اعرض الإجابة</summary><p>${q[1].split('|')[0]}</p></details>`,say:strip(q[0])+'. فكّر في الإجابة. الإجابة الصحيحة هي: '+strip(q[1].split('|')[0])})}
  s.push({h:`<span class="k">الخلاصة</span><h2>أحسنت!</h2><p>انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حلّ تمارين الدرس.</p>`,say:'أحسنت. انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حل تمارين الدرس.'});
  return s}
