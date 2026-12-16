@@ -16,6 +16,10 @@ function tagNum(q,sol){const s=txt(sol||''),t=txt(q);const steps=(s.match(/=/g)|
 const GOALS10={k:'المعرفة',a:'التطبيق',r:'الاستدلال'};
 const LV={l:'منخفض',m:'متوسط',h:'مرتفع'};
 const BP={
+ // التاسع: الفصل الأول مستخلص من نماذج إجابة الاختبارات الرسمية ٢٠٢٥/٢٠٢٦، والفصل الثاني توزيع مقترح (لا يوجد له نموذج رسمي هنا)
+ 9:{goals:{k:16,a:16,r:8},goalNames:GOALS10,total:40,items:'١٩–٢٢ مفردة',time:90,singles:8,longN:3,
+  units:[3,7,4,2,7,2,3,5,6,1, 10,5,7,5,8,5],sems:{1:[1,10],2:[11,16]},quiz:{k:4,a:4,r:2},
+  note:'امتحان نهاية الفصل الأول للصف التاسع: ٤٠ درجة، ساعة ونصف، المعرفة ١٦ والتطبيق ١٦ والاستدلال ٨.'},
  10:{goals:{k:24,a:24,r:12},goalNames:GOALS10,total:60,items:'٣٠–٤٠ مفردة',time:120,
   units:[6,12,3,11,7,3,2,4,7,3,2],quiz:{k:4,a:4,r:2},
   note:'جدول مواصفات امتحان نهاية الفصل للصف العاشر: ٦٠ درجة، ساعتان، المعرفة ٢٤ والتطبيق ٢٤ والاستدلال ١٢.'},
@@ -27,7 +31,7 @@ const BP={
   note:'جدول مواصفات امتحان نهاية الفصل للصف الثاني عشر: ٧٠ درجة، ثلاث ساعات، AO1 = ٢٤ وAO2 = ٤٦.'}
 };
 // بالنسبة للصفين ١١ و١٢: التطبيق والاستدلال يندرجان تحت هدف التقويم الثاني AO2
-const gk=(g,goal)=>g===10?goal:(goal==='k'?'k':'ar');
+const gk=(g,goal)=>g<=10?goal:(goal==='k'?'k':'ar');
 const RANK={l:0,m:1,h:2};
 
 /* ---- بناء ورقة اختبار وفق جدول المواصفات ----
@@ -64,8 +68,8 @@ function compose(g,parts,{unitMarks,goalT,singles,longN,itemMax,total}){
  rnd(B).sort((a,b)=>a.reduce((s,p)=>s+p.marks,0)-b.reduce((s,p)=>s+p.marks,0)).forEach((item,k)=>{n++;item.forEach((p,j)=>out.push(Object.assign({},p,{no:n,part:item.length>1?LET[j]:'',sec:k===0&&j===0?'القسم الثاني: أسئلة الإجابة القصيرة والطويلة':''})))});
  return{parts:out,singles:A.length,items:n,marks:out.reduce((s,p)=>s+p.marks,0),got,lvGot,longs};
 }
-function plan(g,kind,unitIdx){const bp=BP[g];
- if(kind==='final'){const um={};bp.units.forEach((m,i)=>um[i+1]=m);return{unitMarks:um,goalT:bp.goals,singles:10,longN:2,itemMax:6,total:bp.total}}
+function plan(g,kind,unitIdx,sem=1){const bp=BP[g];
+ if(kind==='final'){const um={},[a,b]=bp.sems?bp.sems[sem]:[1,99];bp.units.forEach((m,i)=>{if(i+1>=a&&i+1<=b)um[i+1]=m});return{unitMarks:um,goalT:bp.goals,singles:bp.singles||10,longN:bp.longN||2,itemMax:6,total:bp.total}}
  const um={};um[unitIdx]=10;return{unitMarks:um,goalT:bp.quiz,singles:2,longN:1,itemMax:5,total:10}}
 window.ASSESS={tagMC,tagNum,BP,GOALS10,LV,gk,RANK,txt,compose,plan,LET};
 })();

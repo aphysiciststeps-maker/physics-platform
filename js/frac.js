@@ -1,7 +1,7 @@
 /* يحوّل القسمة a / b إلى كسر (بسط ومقام) */
 (function(){
 const OPS=new Set(['=','+','−','-','→','⇒','±','≈','×','·',',','،']);
-const UL='(?:m|km|cm|mm|N|kN|J|kJ|V|C|kg|g|W|kW|Pa|s|A|Ω|mol|K|°C|rad|Hz|μC|mC)',UR='(?:s|s²|h|kg|m|m²|m³|cm³|C|A|K|°C|mol|min|kg°C|kg K)';
+const UL='(?:m|km|cm|mm|N|kN|J|kJ|V|C|kg|g|W|kW|Pa|s|A|Ω|mol|K|°C|rad|Hz|μC|mC)',UR='(?:s|s²|h|kg|m|m²|m³|cm³|mL|L|C|A|K|°C|mol|min|kg°C|kg K)';
 const UNIT=new RegExp('^'+UL+'/'+UR+'$');
 const AR=/[؀-ۿ]/;
 function tok(s){const t=[];let cur='',d=0,tag=0;for(let i=0;i<s.length;i++){const c=s[i];

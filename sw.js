@@ -1,6 +1,6 @@
 /* منصة «فيزيائي» — تصميم وإعداد: المعلم سليمان بن سالم العامري © 2026 */
-const V='phy-v12';
-const FILES=['./','index.html','manifest.webmanifest','css/app.css','js/content-g10.js','js/content-g11.js','js/content-g12.js','js/videos.js','js/frac.js','js/illus.js','js/labs.js','js/assess.js','js/bank-g10.js','js/games.js','js/cheer.js','js/app.js','fonts/cairo-ar.woff2','fonts/cairo-lat.woff2','icons/icon-192.png','icons/icon-512.png',...Array.from({length:21},(_,i)=>`assets/maps10/m-${String(i+1).padStart(2,'0')}.webp`)];
+const V='phy-v13';
+const FILES=['./','index.html','manifest.webmanifest','css/app.css','js/content-g9.js','js/content-g9-2.js','js/content-g10.js','js/content-g11.js','js/content-g12.js','js/videos.js','js/frac.js','js/illus.js','js/illus9.js','js/labs.js','js/labs9.js','js/assess.js','js/bank-g9.js','js/bank-g10.js','js/games.js','js/cheer.js','js/app.js','fonts/cairo-ar.woff2','fonts/cairo-lat.woff2','icons/icon-192.png','icons/icon-512.png',...Array.from({length:21},(_,i)=>`assets/maps10/m-${String(i+1).padStart(2,'0')}.webp`)];
 /* صور بنك الأسئلة تُحفظ تلقائيًا عند فتحها أول مرة */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>r.ok&&c.put(f,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
