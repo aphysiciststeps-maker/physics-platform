@@ -2,6 +2,7 @@
 const $=(s,r=document)=>r.querySelector(s);
 const ar=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<[^>]+>/g,'');
+const ord=a=>a.slice().sort((x,y)=>(x.lv?'lmh'.indexOf(x.lv):1)-(y.lv?'lmh'.indexOf(y.lv):1));
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const LIST=[
  ['memory','مطابقة المصطلحات','اقلب البطاقات وطابق كل مصطلح مع تعريفه',d=>d.terms.length>=3],
@@ -22,14 +23,14 @@ const G={
   draw();st.onclick=e=>{const b=e.target.closest('.mc');if(!b||lock)return;const c=cards[+b.dataset.i];if(c.done||c.o)return;c.o=1;open.push(c);draw();
    if(open.length===2){moves++;lock=true;const [x,y]=open;setTimeout(()=>{if(x.k===y.k&&x.term!==y.term){x.done=y.done=1;found++}x.o=y.o=0;open=[];lock=false;draw();
     if(found===pairs.length){const sec=Math.round((Date.now()-t0)/1000);const sc=Math.max(10,pairs.length*20-(moves-pairs.length)*4);st.onclick=null;end(st,sc,pairs.length*20,()=>G.memory(st,d,name),name);st.insertAdjacentHTML('beforeend',`<p class="note" style="text-align:center">الزمن: ${ar(sec)} ثانية · المحاولات: ${ar(moves)}</p>`)}},x.k===y.k&&x.term!==y.term?350:900)}}},
- speed(st,d,name){const qs=sh(d.mc()).slice(0,10);let i=0,score=0,lives=3,streak=0,tl,iv;
+ speed(st,d,name){const qs=ord(sh(d.mc()).slice(0,10));let i=0,score=0,lives=3,streak=0,tl,iv;
   const next=()=>{clearInterval(iv);if(i>=qs.length||lives<=0)return end(st,score,qs.length*15,()=>G.speed(st,d,name),name);const q=qs[i];tl=15;
    st.innerHTML=`<div class="hud"><span>السؤال ${ar(i+1)} / ${ar(qs.length)}</span><span>النقاط ${ar(score)}</span><span>${'❤'.repeat(lives)}${'♡'.repeat(3-lives)}</span>${streak>1?`<span>سلسلة ×${ar(streak)}</span>`:''}</div><div class="bar"><i id="tb" style="width:100%"></i></div><div class="q" style="border:0;padding:12px 0"><div class="qt">${q.q}</div><div class="opts">${q.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${o}</button>`).join('')}</div></div>`;
    iv=setInterval(()=>{tl-=.1;const b=$('#tb',st);if(b)b.style.width=(tl/15*100)+'%';if(tl<=0){clearInterval(iv);lives--;streak=0;reveal(-1)}},100)};
   const reveal=k=>{const q=qs[i];[...st.querySelectorAll('.opt')].forEach((b,j)=>{b.disabled=true;if(j===q.ans)b.classList.add('ok');else if(j===k)b.classList.add('no')});i++;setTimeout(next,k===q.ans?700:1600)};
   st.onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;clearInterval(iv);const k=+b.dataset.k;if(k===qs[i].ans){streak++;score+=Math.round(5+tl*(streak>2?1.2:1)*.66)}else{lives--;streak=0}reveal(k)};
   stop=()=>clearInterval(iv);next()},
- tf(st,d,name){const base=sh(d.mc()).slice(0,10);const rounds=base.map(q=>{const truth=Math.random()<.5;let k=q.ans;if(!truth){const w=q.opts.map((_,j)=>j).filter(j=>j!==q.ans);k=w[Math.random()*w.length|0]}return{q:q.q,a:q.opts[k],truth,right:q.opts[q.ans]}});let i=0,score=0,tl,iv;
+ tf(st,d,name){const base=ord(sh(d.mc()).slice(0,10));const rounds=base.map(q=>{const truth=Math.random()<.5;let k=q.ans;if(!truth){const w=q.opts.map((_,j)=>j).filter(j=>j!==q.ans);k=w[Math.random()*w.length|0]}return{q:q.q,a:q.opts[k],truth,right:q.opts[q.ans]}});let i=0,score=0,tl,iv;
   const next=()=>{clearInterval(iv);if(i>=rounds.length)return end(st,score,rounds.length*10,()=>G.tf(st,d,name),name);const r=rounds[i];tl=10;
    st.innerHTML=`<div class="hud"><span>${ar(i+1)} / ${ar(rounds.length)}</span><span>النقاط ${ar(score)}</span></div><div class="bar"><i id="tb" style="width:100%"></i></div><p class="qt" style="font-weight:700;font-size:18px;margin-top:12px">${r.q}</p><p style="font-size:20px;background:var(--panel2);padding:12px;border-radius:12px">الإجابة: <b>${r.a}</b></p><div class="tf"><button type="button" data-v="1" style="background:var(--ok)">صح ✓</button><button type="button" data-v="0" style="background:var(--bad)">خطأ ✗</button></div><div class="fb" id="tfb"></div>`;
    iv=setInterval(()=>{tl-=.1;const b=$('#tb',st);if(b)b.style.width=(tl*10)+'%';if(tl<=0)ans(null)},100)};
@@ -41,7 +42,7 @@ const G={
    draw();st.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.j!=null){picked.push(mix[+b.dataset.j]);draw();const built=picked.map(x=>x.c).join(''),target=word.replace(/ /g,'');
      if(built.length===target.length){if(built===target){score+=Math.max(2,10-hints*3);PHY.toast('أحسنت! '+word);i++;setTimeout(next,700)}else{PHY.toast('ليست الكلمة الصحيحة، حاول مجددًا');setTimeout(()=>{picked=[];draw()},600)}}}
     const a=b.dataset.a;if(a==='undo'){picked.pop();draw()}if(a==='clr'){picked=[];draw()}if(a==='hint'){hints++;PHY.toast('الحرف الأول: '+word[0]+' — والأخير: '+word[word.length-1])}if(a==='skip'){PHY.toast('الكلمة: '+word);i++;setTimeout(next,900)}}};next()},
- catch(st,d,name){const qs=sh(d.mc()).slice(0,8);let i=0,score=0,raf,items=[],lives=3;
+ catch(st,d,name){const qs=ord(sh(d.mc()).slice(0,8));let i=0,score=0,raf,items=[],lives=3;
   st.innerHTML=`<div class="hud"><span id="ch">السؤال ١</span><span id="cs">النقاط ٠</span><span id="cl">❤❤❤</span></div><p id="cq" style="font-weight:700;font-size:17px;min-height:3em"></p><canvas id="cc" style="width:100%;height:min(60vh,420px);background:linear-gradient(#f0f9ff,#f5f3ff);border:1px solid var(--line);border-radius:16px;display:block;touch-action:none"></canvas>`;
   const cv=$('#cc',st),ctx=cv.getContext('2d');const dpr=devicePixelRatio||1;
   const fit=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};fit();
