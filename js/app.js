@@ -94,50 +94,22 @@ function fmt(x){if(Math.abs(x)>=1e5||(Math.abs(x)<1e-3&&x!==0)){const e=Math.flo
 window.PHY.quiz=quiz;window.PHY.allItems=allItems;
 
 /* ---------- slides & video ---------- */
-function slidesOf(x){const l=x.l,s=[];const IL=window.ILLUS?ILLUS.forLesson(x.id):[];
- const fig=(i,cls='')=>IL.length?`<figure class="sfig ${cls}">${IL[i%IL.length].svg}</figure>`:'';
- s.push({c:IL.length?'split':'',h:`<div class="stxt"><span class="k">${GNAME[x.g]} · الوحدة ${UNAME[x.u]}: ${x.unit.t}</span><h2>${l.t}</h2><p>الدرس ${ar(l.c)}</p></div>${fig(0)}`,say:`درس ${l.t}`});
- if(l.o&&l.o.length)s.push({h:`<span class="k">أهداف الدرس</span><h2>في نهاية هذا الدرس ستكون قادرًا على</h2><ul>${l.o.map(o=>`<li>${o}</li>`).join('')}</ul>`,say:'في نهاية هذا الدرس ستكون قادرًا على: '+l.o.join('. ')});
- IL.forEach((il,k)=>s.push({c:'watch',h:`<span class="k">شاهد وافهم${IL.length>1?` (${ar(k+1)})`:''}</span><figure class="sfig wide">${il.svg}</figure><p class="scap">${il.cap}</p>`,say:il.cap}));
- l.p.forEach((p,k)=>{const side=IL.length&&k%2===1;s.push({c:side?'split side':'',h:`<div class="stxt"><span class="k">الفكرة ${ar(k+1)} من ${ar(l.p.length)}</span><p style="font-size:clamp(18px,3vw,32px);color:var(--ink);font-weight:600">${p}</p></div>${side?fig(k>>1,'opt'):''}`,say:strip(p)})});
- (l.e||[]).forEach(([f,d])=>s.push({h:`<span class="k">العلاقة الرياضية</span><div class="big">${f}</div><p style="text-align:center">${d}</p>`,say:strip(d)}));
- if(l.k&&l.k.length)s.push({h:`<span class="k">مصطلحات الدرس</span><ul>${l.k.slice(0,5).map(([a,b])=>`<li><b class="kt">${a}:</b> ${b}</li>`).join('')}</ul>`,say:l.k.slice(0,5).map(([a,b])=>a+': '+strip(b)).join('. ')});
- const q=l.q&&l.q[0];if(q){const o=shuffle(q[1].split('|'));s.push({h:`<span class="k">تحقّق من فهمك</span><h2 style="font-size:clamp(20px,3vw,32px)">${q[0]}</h2><ul>${o.map(t=>`<li>${t}</li>`).join('')}</ul><details><summary style="cursor:pointer;font-weight:700">اعرض الإجابة</summary><p>${q[1].split('|')[0]}</p></details>`,say:strip(q[0])+'. فكّر في الإجابة. الإجابة الصحيحة هي: '+strip(q[1].split('|')[0])})}
- s.push({h:`<span class="k">الخلاصة</span><h2>أحسنت!</h2><p>انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حلّ تمارين الدرس.</p>`,say:'أحسنت. انتقل الآن إلى المختبر الافتراضي والألعاب، ثم حل تمارين الدرس.'});
- return s}
 const ytId=x=>window.YT&&YT.v[x.id];
 /* فيديو الدرس من قناة المعلم، ومعه الشرح المتحرك الذي يعمل دون إنترنت */
-function videoPane(pane,x){const id=ytId(x);if(!id)return deck(pane,x,true);
+const PANEAPI=x=>({ar,strip,shuffle,mark,GNAME,UNAME,onClean:f=>CLEAN.push(f),goTab:t=>{const b=$(`.tabs [data-t="${t}"]`);if(b)b.click()},full:d=>{try{document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(e){toast('ملء الشاشة غير متاح هنا')}}});
+function videoPane(pane,x){const id=ytId(x);if(!id){FILM.mount(pane,x,PANEAPI(x));return}
+ if(FILM.S[x.id]){pane.innerHTML='<div class="fm"></div><h2 class="sec">شرح المعلم على القناة</h2><div class="yt"></div>';FILM.mount($('.fm',pane),x,PANEAPI(x));return ytPane($('.yt',pane),x,id)}
+ return ytPane(pane,x,id)}
+function ytPane(pane,x,id){
  const off=navigator.onLine===false,url='https://www.youtube.com/watch?v='+id,org='https://www.youtube-nocookie.com';
  pane.innerHTML=`${off?'<p class="note">فيديو القناة يحتاج إلى إنترنت. يمكنك متابعة الشرح المتحرك أدناه دون اتصال.</p>':`<div class="ytbox"><iframe src="${org}/embed/${id}?rel=0&hl=ar&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" title="فيديو درس ${x.l.t}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`}
  <div class="row" style="margin:12px 0"><a class="btn sm" href="${url}" target="_blank" rel="noopener">شاهد على يوتيوب</a><a class="btn alt sm" href="${YT.channel}" target="_blank" rel="noopener">قناة خُطى فيزيائي</a></div>
- <details class="card" ${off?'open':''}><summary style="cursor:pointer;font-weight:800">الشرح المتحرك بصوت الجهاز (يعمل دون إنترنت)</summary><div class="ytalt" style="margin-top:12px"></div></details>`;
- const det=$('details',pane);let made=false;const mk=()=>{if(det.open&&!made){made=true;deck($('.ytalt',pane),x,true)}};det.addEventListener('toggle',mk);mk();
+ <details class="card" ${FILM.S[x.id]?'hidden':''} ${off?'open':''}><summary style="cursor:pointer;font-weight:800">فيلم الدرس المتحرك (يعمل دون إنترنت)</summary><div class="ytalt" style="margin-top:12px"></div></details>`;
+ const det=$('details',pane);let made=false;const mk=()=>{if(det.open&&!made){made=true;FILM.mount($('.ytalt',pane),x,PANEAPI(x))}};det.addEventListener('toggle',mk);mk();
  const fr=$('iframe',pane);if(!fr)return;
  fr.addEventListener('load',()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),org)}catch(e){}});
  const onMsg=e=>{if(e.origin!==org||e.source!==fr.contentWindow)return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,s=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(s===0)mark(x.id,'video')}catch(err){}};
  window.addEventListener('message',onMsg);CLEAN.push(()=>window.removeEventListener('message',onMsg))}
-function deck(box,x,video){const sl=slidesOf(x);let cur=0,playing=false,tm=null;
- box.innerHTML=`<div class="deck">${video?'<div class="prog"><i></i></div>':''}<div class="slides" tabindex="0" aria-label="شرائح العرض">${sl.map(s=>`<section class="slide ${s.c||''}">${s.h}<div class="deco"></div></section>`).join('')}</div>${video?'<div class="cap" aria-live="polite"></div>':''}<div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button>${video?'<button type="button" data-a="play">▶ تشغيل</button><select aria-label="السرعة" style="background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;height:44px;padding:0 8px"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.25">سريع</option></select>':''}<button type="button" data-a="next" aria-label="التالي">←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div>${video?`<p class="note">الفيديو التعليمي يُشغَّل بصوت عربي من جهازك (إن توفّر) مع ترجمة نصية. للمزيد: ${ytId(x)?`<a href="${YT.channel}" target="_blank" rel="noopener">قناة «خُطى فيزيائي» على يوتيوب</a>`:`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent('شرح '+x.l.t+' فيزياء')}" target="_blank" rel="noopener">فيديوهات إضافية عن «${x.l.t}» على يوتيوب</a>`} (يتطلب إنترنت).</p>`:''}`;
- const wrap=$('.slides',box),pg=$('.pg',box),cap=$('.cap',box),bar=$('.prog i',box),pb=$('[data-a=play]',box),sel=$('select',box);
- const go=(n,scroll=true)=>{cur=Math.max(0,Math.min(sl.length-1,n));if(scroll)wrap.children[cur].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});pg.textContent=`${ar(cur+1)} / ${ar(sl.length)}`;if(bar)bar.style.width=((cur+1)/sl.length*100)+'%';if(cap)cap.textContent=sl[cur].say};
- const synth=window.speechSynthesis;let voice=null;
- const pickVoice=()=>{try{voice=synth.getVoices().find(v=>/^ar/i.test(v.lang))||null}catch(e){}};
- if(synth){pickVoice();try{synth.onvoiceschanged=pickVoice}catch(e){}}
- const stop=()=>{playing=false;clearTimeout(tm);try{synth&&synth.cancel()}catch(e){}if(pb)pb.textContent='▶ تشغيل'};
- const speak=()=>{if(!playing)return;go(cur);const txt=sl[cur].say,rate=+sel.value;
-  const next=()=>{if(!playing)return;if(cur<sl.length-1){cur++;speak()}else{stop();mark(x.id,'video');toast('انتهى الفيديو')}};
-  if(synth&&voice){try{const u=new SpeechSynthesisUtterance(txt);u.lang='ar';u.voice=voice;u.rate=rate;u.onend=()=>{tm=setTimeout(next,600)};u.onerror=()=>{tm=setTimeout(next,600)};synth.cancel();synth.speak(u);return}catch(e){}}
-  tm=setTimeout(next,Math.max(3500,txt.length*75/rate))};
- box.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-  if(k==='prev'){if(playing){stop()}go(cur-1)}if(k==='next'){if(playing){stop()}go(cur+1);if(cur===sl.length-1&&!video)mark(x.id,'show')}
-  if(k==='fs'){const d=$('.deck',box);try{document.fullscreenElement?document.exitFullscreen():d.requestFullscreen().catch(()=>toast('ملء الشاشة غير متاح هنا'))}catch(e){toast('ملء الشاشة غير متاح هنا')}}
-  if(k==='play'){if(playing){stop()}else{playing=true;pb.textContent='⏸ إيقاف';if(!voice)toast('لا يتوفر صوت عربي في جهازك؛ سيُعرض الفيديو مع الترجمة النصية');speak()}}});
- wrap.addEventListener('scroll',()=>{clearTimeout(wrap.t);wrap.t=setTimeout(()=>{const n=Math.round(Math.abs(wrap.scrollLeft)/wrap.clientWidth);if(n!==cur&&!playing){go(n,false);if(n===sl.length-1&&!video)mark(x.id,'show')}},80)});
- wrap.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});
- go(0,false);CLEAN.push(stop);
-}
-
 /* ---------- views ---------- */
 let CLEAN=[];
 const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">الرئيسية</a>${a.map(([t,h])=>` / ${h?`<a href="#${h}">${t}</a>`:`<span>${t}</span>`}`).join('')}</nav>`;
@@ -214,7 +186,7 @@ function lesson(g,u,i,tab){const x=getLesson(g,u,i);if(!x)return notFound();setG
   ${l.e&&l.e.length?`<div class="card"><h2>المعادلات والعلاقات</h2><div class="eqs">${l.e.map(([f,d])=>`<div class="eq"><div class="f">${f}</div><small>${d}</small></div>`).join('')}</div></div>`:''}
   ${l.k&&l.k.length?`<div class="card"><h2>المصطلحات العلمية</h2><div class="terms">${l.k.map(([a,b])=>`<div class="term"><b>${a}</b><br>${b}</div>`).join('')}</div></div>`:''}
   ${l.x?`<div class="card"><h2>مثال محلول</h2>${l.x}</div>`:''}`}
- if(tab==='show'){deck(pane,x,false)}
+ if(tab==='show'){SHOW.mount(pane,x,PANEAPI(x))}
  if(tab==='video'){videoPane(pane,x)}
  if(tab==='lab'){mark(x.id,'lab');const ids=[].concat(l.lab||[]);pane.innerHTML=ids.length>1?`<div class="row" style="margin:8px 0">${ids.map((id,n)=>`<button class="btn ${n?'alt':''} sm" data-lab="${id}" type="button">${LABS[id].t}</button>`).join('')}</div><div id="labbox"></div>`:'<div id="labbox"></div>';
   const open=id=>{runClean();CLEAN.push(LABMOUNT($('#labbox'),id))};open(ids[0]);
