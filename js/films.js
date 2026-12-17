@@ -11,8 +11,10 @@ const at=(c,x,y,s,f,r=0)=>{c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);f(
 const al=(c,a,f)=>{if(a<=0)return;c.save();c.globalAlpha*=cl(a);f();c.restore()};
 const sky=(c,...s)=>{const g=c.createLinearGradient(0,0,0,H);s.forEach((k,i)=>g.addColorStop(i/(s.length-1),k));c.fillStyle=g;c.fillRect(0,0,W,H)};
 const glow=(c,x,y,r,col,a=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');al(c,a,()=>{c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)})};
-const T=(c,s,x,y,z=36,f='#fff',o={})=>{const ar=/[\u0600-\u06FF]/.test(s);c.font=`${o.w||800} ${z}px ${o.m?"'Cambria Math','Times New Roman',serif":'Cairo,Tahoma,sans-serif'}`;c.direction=ar?'rtl':'ltr';c.textAlign=o.a||'center';c.textBaseline='middle';if(o.o){c.strokeStyle=o.o;c.lineWidth=z*.22;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)};
-const tag=(c,s,x,y,z=30,bg='rgba(5,7,15,.78)',f='#fff')=>{c.font=`800 ${z}px Cairo,Tahoma,sans-serif`;const w=c.measureText(s).width+z*1.2;R(c,x-w/2,y-z*.85,w,z*1.7,bg,z*.85);T(c,s,x,y+z*.05,z,f)};
+/* الأعداد مع وحداتها تبقى من اليسار إلى اليمين داخل النص العربي */
+const iso=s=>/[\u0600-\u06FF]/.test(s)&&!s.includes('\u2066')?s.replace(/[−+]?\d[\d.]*\s?[°A-Za-z][A-Za-z°\/³²]*/g,m=>'\u2066'+m+'\u2069'):s;
+const T=(c,s,x,y,z=36,f='#fff',o={})=>{s=iso(s);const ar=/[\u0600-\u06FF]/.test(s);c.font=`${o.w||800} ${z}px ${o.m?"'Cambria Math','Times New Roman',serif":'Cairo,Tahoma,sans-serif'}`;c.direction=ar?'rtl':'ltr';c.textAlign=o.a||'center';c.textBaseline='middle';if(o.o){c.strokeStyle=o.o;c.lineWidth=z*.22;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)};
+const tag=(c,s,x,y,z=30,bg='rgba(5,7,15,.78)',f='#fff')=>{s=iso(s);c.font=`800 ${z}px Cairo,Tahoma,sans-serif`;const w=c.measureText(s).width+z*1.2;R(c,x-w/2,y-z*.85,w,z*1.7,bg,z*.85);T(c,s,x,y+z*.05,z,f)};
 const Ar=(c,x1,y1,x2,y2,col,w=8)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(L,w*3.2),bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a);Ln(c,[[x1,y1],[bx,by]],col,w);Pg(c,[[x2,y2],[bx+h*.6*Math.sin(a),by-h*.6*Math.cos(a)],[bx-h*.6*Math.sin(a),by+h*.6*Math.cos(a)]],col)};
 const frac=(c,n,d,x,y,z,f)=>{c.font=`700 ${z}px 'Cambria Math','Times New Roman',serif`;const w=Math.max(c.measureText(n).width,c.measureText(d).width)+z*.4;T(c,n,x,y-z*.62,z,f,{m:1,w:700});T(c,d,x,y+z*.66,z,f,{m:1,w:700});Ln(c,[[x-w/2,y],[x+w/2,y]],f,z*.07);return w};
 const stars=(c,t,n=120,h=H)=>{for(let i=0;i<n;i++){const a=.35+.65*Math.abs(Math.sin(t*(.4+rnd(i))+i));O(c,rnd(i+3)*W,rnd(i+77)*h,.8+rnd(i+5)*1.9,`rgba(255,255,255,${(a*.9).toFixed(2)})`)}};
@@ -221,4 +223,5 @@ S['9-9-3']={t:'رسالة من الشمس',poster:3.2,sc:[
 {draw(c,t,i,lt){sky(c,'#7dd3fc','#e0f2fe');sun(c,170,90,74,t,1);R(c,0,560,W,160,'#57534e');R(c,0,552,W,10,'#d6b07a');car(c,690,655,1.75,'#0f766e',{shade:t>1.2,line:'#115e59'});who(c,330,676,1.1,{t,girl:1,look:1,mood:t>1.6?'happy':'calm',hand:[mix(62,150,seg(t,.3,1.2)),mix(-92,-205,seg(t,.3,1.2))]});if(t>1.6)for(let k=0;k<3;k++){const x=565+k*28,y=468-k*22;wav(c,250+k*18,150+k*20,x,y,t,'#ea580c',6,9);wav(c,x,y-8,x-40+k*55,y-250,t,'#f59e0b',6,9)}if(t>2)tag(c,'واقٍ لامع يعكس الأشعة',980,300,32,'#9a3412')},
  lines:[{s:'ولهذا وضعت مريم واقيًا لامعًا خلف زجاج السيارة. يعكس الأشعة، فتبقى السيارة أقل سخونة.',m:6,fx:'ding'}]},
 {draw:endCard('الإشعاع يعبر الفراغ','أي لون تختار لخزان الماء فوق بيتكم؟'),lines:[{s:'انظر إلى خزان الماء فوق بيتكم: أي لون تختار له في الصيف؟ ولماذا؟',fx:'ding'}]}]};
+FILM.k={PI,TAU,O,E,R,Ln,Pg,at,al,sky,glow,T,tag,Ar,frac,stars,pop,charge,who,flame,dune,endCard,earth,sat,car,sun,halo,thermo,puff,hot,loop,cat,wav,crate,ball,pot};
 })();
