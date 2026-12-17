@@ -12,7 +12,7 @@ const al=(c,a,f)=>{if(a<=0)return;c.save();c.globalAlpha*=cl(a);f();c.restore()}
 const sky=(c,...s)=>{const g=c.createLinearGradient(0,0,0,H);s.forEach((k,i)=>g.addColorStop(i/(s.length-1),k));c.fillStyle=g;c.fillRect(0,0,W,H)};
 const glow=(c,x,y,r,col,a=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');al(c,a,()=>{c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)})};
 /* الأعداد مع وحداتها تبقى من اليسار إلى اليمين داخل النص العربي */
-const iso=s=>/[\u0600-\u06FF]/.test(s)&&!s.includes('\u2066')?s.replace(/[−+]?\d[\d.]*\s?[°A-Za-z][A-Za-z°\/³²]*/g,m=>'\u2066'+m+'\u2069'):s;
+const iso=s=>/[\u0600-\u06FF]/.test(s)&&!s.includes('\u2066')?s.replace(/[−+]?\d[\d.]*\s?[°A-Za-zμΩ][A-Za-zμΩ°\/³²]*/g,m=>'\u2066'+m+'\u2069'):s;
 const T=(c,s,x,y,z=36,f='#fff',o={})=>{s=iso(s);const ar=/[\u0600-\u06FF]/.test(s);c.font=`${o.w||800} ${z}px ${o.m?"'Cambria Math','Times New Roman',serif":'Cairo,Tahoma,sans-serif'}`;c.direction=ar?'rtl':'ltr';c.textAlign=o.a||'center';c.textBaseline='middle';if(o.o){c.strokeStyle=o.o;c.lineWidth=z*.22;c.strokeText(s,x,y)}c.fillStyle=f;c.fillText(s,x,y)};
 const tag=(c,s,x,y,z=30,bg='rgba(5,7,15,.78)',f='#fff')=>{s=iso(s);c.font=`800 ${z}px Cairo,Tahoma,sans-serif`;const w=c.measureText(s).width+z*1.2;R(c,x-w/2,y-z*.85,w,z*1.7,bg,z*.85);T(c,s,x,y+z*.05,z,f)};
 const Ar=(c,x1,y1,x2,y2,col,w=8)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<4)return;const h=Math.min(L,w*3.2),bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a);Ln(c,[[x1,y1],[bx,by]],col,w);Pg(c,[[x2,y2],[bx+h*.6*Math.sin(a),by-h*.6*Math.cos(a)],[bx-h*.6*Math.sin(a),by+h*.6*Math.cos(a)]],col)};
