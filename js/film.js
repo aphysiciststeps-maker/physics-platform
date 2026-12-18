@@ -29,7 +29,12 @@ function mount(box,x,A){const own=S[x.id],F=own||auto(x,A),{ar}=A;
  let si=0,li=0,t=own?(F.poster||2.2):0,lt=0,play=false,raf=0,last=0,spoken=false,waiting=false,dur=3,started=false,mus=true,cc=true,dead=false,shown=-1,ans=null,key=0,answered=false;
  const synth=window.speechSynthesis;let voice=null;const pick=()=>{try{const v=synth.getVoices().filter(v=>/^ar/i.test(v.lang));voice=v.find(v=>/natural|online|neural|premium/i.test(v.name))||v[0]||null}catch(e){}};
  if(synth){pick();try{synth.addEventListener('voiceschanged',pick)}catch(e){}}
- const note=()=>{q('.note').textContent=(synth&&voice?'يُروى الفيلم بصوت عربي من جهازك.':'لا يوجد صوت عربي في جهازك، فيُعرض الفيلم مع الترجمة النصية.')+' يتوقف الفيلم عند السؤال حتى تختار إجابة.'};
+ /* الراوي: ملف صوتي واحد لكل فيلم (audio/<الدرس>.mp3) ومواضع جمله في js/voice.js. الجملة التي تغيّر نصها بعد التسجيل يقرؤها صوت الجهاز */
+ const VX=window.VOICE&&VOICE.of(x.id),au=VX?new Audio():null;let url=null,vfail=false,hold=false,cut=null;
+ const clip=()=>{if(!VX||vfail)return null;let n=li;for(let k=0;k<si;k++)n+=F.sc[k].lines.length;const v=VX[n];return v&&v.h===VOICE.hash(line().s)?v:null};
+ const vload=VX?fetch(`audio/${x.id}.mp3?v=${VOICE.v}`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(dead)return;url=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{vfail=true;if(!dead)note()}):null;
+ const hush=()=>{cut=null;if(au)try{au.pause()}catch(e){}};
+ const note=()=>{q('.note').textContent=VX&&!vfail?'الراوي صوت اصطناعي. يتوقف الفيلم عند السؤال حتى تختار إجابة.':(synth&&voice?'يُروى الفيلم بصوت عربي من جهازك.':'لا يوجد صوت عربي في جهازك، فيُعرض الفيلم مع الترجمة النصية.')+' يتوقف الفيلم عند السؤال حتى تختار إجابة.'};
  const line=()=>F.sc[si].lines[li];
  const draw=()=>{const s=F.sc[si];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.lineCap=c.lineJoin='round';c.save();s.draw(c,t,li,lt,ans);c.restore();
   if(started&&t<.6){c.globalAlpha=1-t/.6;c.fillStyle='#05070f';c.fillRect(0,0,W,H);c.globalAlpha=1}
@@ -39,14 +44,18 @@ function mount(box,x,A){const own=S[x.id],F=own||auto(x,A),{ar}=A;
  const bars=()=>segs.forEach((b,i)=>{const n=F.sc[i].lines.length;b.style.width=(i<si?100:i>si?0:(li+cl(lt/dur))/n*100)+'%'});
  const say=()=>{const L=line(),r=+sel.value,my=++key;lt=0;spoken=false;waiting=false;ask.hidden=true;dur=Math.max(L.m||0,2.2,L.s.length*.078/r);if(L.fx)fx(L.fx);
   const k=ht.querySelector('.fkey');if(k){k.innerHTML=L.k?`<b>${L.k}</b>`:''}const sn=ht.querySelector('.fscreen');if(sn)sn.dataset.cam=li%3;
+  hush();const v=clip();if(v){
+   if(!url){hold=true;vload.then(()=>{hold=false;if(my===key&&play&&!dead)say()});return}
+   try{if(au.src!==url)au.src=url;const go=()=>{if(my!==key||!play||dead)return;au.currentTime=v.a;au.playbackRate=r;cut=v;dur=Math.max(L.m||0,(v.b-v.a)/r);au.play().catch(()=>{if(my===key){cut=null;spoken=true}})};if(au.readyState>0)go();else{au.addEventListener('loadedmetadata',go,{once:true});au.load()}return}catch(e){}}
   if(synth&&voice){try{synth.cancel();const u=new SpeechSynthesisUtterance(L.v||L.s);u.lang=voice.lang;u.voice=voice;u.rate=r*.95;u.onend=u.onerror=()=>{if(my===key)spoken=true};synth.speak(u)}catch(e){spoken=true}}else spoken=true};
- const openAsk=L=>{waiting=true;answered=false;try{synth&&synth.cancel()}catch(e){}const o=L.ask.o.map((s,i)=>({s,i}));if(!L.ask.ord)L.ask.ord=A.shuffle(o);ask.innerHTML=`<p>${L.s}</p><div>${L.ask.ord.map(z=>`<button type="button" data-an="${z.i}">${z.s}</button>`).join('')}</div><p class="ffb" aria-live="polite"></p>`;ask.hidden=false};
+ const openAsk=L=>{waiting=true;answered=false;hush();try{synth&&synth.cancel()}catch(e){}const o=L.ask.o.map((s,i)=>({s,i}));if(!L.ask.ord)L.ask.ord=A.shuffle(o);ask.innerHTML=`<p>${L.s}</p><div>${L.ask.ord.map(z=>`<button type="button" data-an="${z.i}">${z.s}</button>`).join('')}</div><p class="ffb" aria-live="polite"></p>`;ask.hidden=false};
  const adv=()=>{const s=F.sc[si];if(li<s.lines.length-1){li++;say()}else if(si<F.sc.length-1){si++;li=0;t=0;say()}else{pause();started=false;A.mark(x.id,'video');big.hidden=false;big.querySelector('span').textContent='انتهى الفيلم — أعد المشاهدة';film.classList.add('ended')}};
- const tick=n=>{if(dead||!play)return;const d=Math.min(.05,(n-last)/1000);last=n;t+=d;lt+=d;const L=line();
-  if(!waiting){if(L.ask&&(lt>dur*.35&&(spoken||lt>dur*2.4)))openAsk(L);else if(!L.ask&&((spoken&&lt>=Math.max(L.m||0,voice?1.2:dur)+.45)||lt>dur*2.6+3))adv()}
+ const tick=n=>{if(dead||!play)return;const d=hold?0:Math.min(.05,(n-last)/1000);last=n;t+=d;lt+=d;const L=line();
+  if(cut&&(au.ended||au.currentTime>=cut.b)){hush();spoken=true}
+  if(!waiting){if(hold);else if(L.ask&&(lt>dur*.35&&(spoken||lt>dur*2.4)))openAsk(L);else if(!L.ask&&((spoken&&lt>=Math.max(L.m||0,voice||clip()?1.2:dur)+.45)||lt>dur*2.6+3))adv()}
   if(!play)return;draw();sub();bars();raf=requestAnimationFrame(tick)};
- const pause=()=>{play=false;cancelAnimationFrame(raf);key++;try{synth&&synth.cancel()}catch(e){}music(false);pp.textContent='▶ تشغيل';film.classList.remove('on')};
- const start=()=>{if(film.classList.contains('ended')||!started){if(!started){si=0;li=0;t=0;ans=null}started=true;film.classList.remove('ended')}play=true;big.hidden=true;pp.textContent='⏸ إيقاف';film.classList.add('on');if(mus)music(true);note();last=performance.now();raf=requestAnimationFrame(tick);if(!waiting)say();else if(answered){waiting=false;ask.hidden=true;adv()}};
+ const pause=()=>{play=false;cancelAnimationFrame(raf);key++;hold=false;hush();try{synth&&synth.cancel()}catch(e){}music(false);pp.textContent='▶ تشغيل';film.classList.remove('on')};
+ const start=()=>{/* iOS لا يسمح بالصوت إلا إذا بدأ من اللمسة نفسها */if(au&&!url&&!vfail){au.src=VOICE.silent;au.play().catch(()=>{})}if(film.classList.contains('ended')||!started){if(!started){si=0;li=0;t=0;ans=null}started=true;film.classList.remove('ended')}play=true;big.hidden=true;pp.textContent='⏸ إيقاف';film.classList.add('on');if(mus)music(true);note();last=performance.now();raf=requestAnimationFrame(tick);if(!waiting)say();else if(answered){waiting=false;ask.hidden=true;adv()}};
  box.addEventListener('click',e=>{const b=e.target.closest('[data-f]'),sg=e.target.closest('[data-sc]'),an=e.target.closest('[data-an]');
   if(an&&!an.disabled){const L=line(),i=+an.dataset.an,ok=i===L.ask.a;ans=ok;answered=true;ask.querySelectorAll('[data-an]').forEach(z=>{z.disabled=true;if(+z.dataset.an===L.ask.a)z.classList.add('ok');else if(z===an)z.classList.add('no')});ask.querySelector('.ffb').textContent=(ok?'إجابة صحيحة! ':'ليست هذه. ')+(L.ask.e||'');fx(ok?'ding':'whoosh');const at=key;setTimeout(()=>{if(!dead&&waiting&&at===key){waiting=false;ask.hidden=true;if(play)adv()}},4200);return}
   if(sg){const was=play;if(play)pause();si=+sg.dataset.sc;li=0;t=0;lt=0;started=true;waiting=false;ask.hidden=true;film.classList.remove('ended');start();return}
@@ -57,7 +66,7 @@ function mount(box,x,A){const own=S[x.id],F=own||auto(x,A),{ar}=A;
   if(k==='fs')A.full(film)});
  const hid=()=>{if(document.hidden&&play)pause()};document.addEventListener('visibilitychange',hid);
  const first=()=>{if(!dead&&!started){shown=-1;draw();}};first();if(document.fonts&&document.fonts.load)document.fonts.load('700 40px Cairo','فيزياء').then(first).catch(()=>{});note();
- A.onClean(()=>{dead=true;pause();document.removeEventListener('visibilitychange',hid)});
+ A.onClean(()=>{dead=true;pause();document.removeEventListener('visibilitychange',hid);if(url)URL.revokeObjectURL(url)});
  const api={F,at(i,j,time,l2){si=i;li=j;t=time;lt=l2===undefined?time:l2;started=true;big.hidden=true;dur=5;draw();sub();const k=ht.querySelector('.fkey'),L=line();if(k)k.innerHTML=L.k?`<b>${L.k}</b>`:''}};mount.last=api;return api}
 window.FILM={mount,S,W,H,u:{cl,ez,seg,mix,rnd}};
 })();

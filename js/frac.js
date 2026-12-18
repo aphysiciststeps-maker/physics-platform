@@ -39,7 +39,7 @@ function render(s){let t=[];tok(s).forEach(w=>{const m=w.match(/^(\d{1,2})\/(\d{
  out.forEach(x=>{if(typeof x==='object'){run.push(x.h);has=true;if(x.tail){flush();res[res.length-1]+=x.tail}}else if(AR.test(x)){flush();res.push(inner(x))}else run.push(x==='/'?'/':inner(x))});flush();
  return res.join(' ')}
 let TXT=false;
-function text(h){/* نص مختلط */TXT=true;try{return String(h).split(/(<\/?b>|<\/?span[^>]*>)/).map(p=>/^</.test(p)?p:(p.includes('/')?render(p):p)).join('')}finally{TXT=false}}
+function text(h){/* نص مختلط */TXT=true;try{return String(h).split(/(<\/?b>|<\/?span[^>]*>)/).map(p=>/^</.test(p)?p:(p.includes('/')?p.match(/^\s*/)[0]+render(p)+(/\S/.test(p)?p.match(/\s*$/)[0]:''):p)).join('')}finally{TXT=false}}
 window.FRAC={render,text};
 })();
 
