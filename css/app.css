@@ -428,3 +428,27 @@ a.band{text-decoration:none}
 .gcard .sems a:hover,.gcard .sems a:focus-visible{background:var(--g);color:#fff}
 .gcard .sems a:is(:hover,:focus-visible) small{color:#fff}
 h2.sec[id^=sem]{scroll-margin-top:28px}
+
+/* البحث ودفتر الأخطاء ونسخ التقدّم */
+.sbox{display:flex;gap:8px;margin:14px 0}
+.sbox input{flex:1;min-height:48px;padding:8px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--sh);font-size:16px}
+.sbox .btn{flex:none}
+.sres{display:grid;gap:10px}
+.sr{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;text-decoration:none}
+.sr:hover{border-color:var(--g)}
+.sr svg{flex:none;color:var(--g);margin-top:3px}
+.sr b,.sr small,.sr em{display:block}
+.sr small{color:var(--mute);font-size:13px}
+.sr em{font-style:normal;font-size:14px;margin-top:6px}
+.errnote{justify-content:center;margin:12px 0}
+h3.qsec .btn{margin-inline-start:8px}
+.stat>a{text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.stat>a:hover{border-color:var(--g)}
+textarea.code{display:block;width:100%;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font:13px/1.5 ui-monospace,Consolas,monospace;direction:ltr;resize:vertical;overflow-wrap:anywhere}
+textarea.code[hidden]{display:none}
+textarea.code::placeholder{direction:rtl;font-family:Cairo,sans-serif}
+#bkp h3{margin:18px 0 0;font-size:17px}
+#bmsg.good{color:var(--ok)}#bmsg.bad{color:var(--bad)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+label.btn{position:relative}label.btn:focus-within{outline:3px solid var(--mag);outline-offset:2px}
+@media(max-width:480px){#install .lg{display:none}.top{gap:8px}}
