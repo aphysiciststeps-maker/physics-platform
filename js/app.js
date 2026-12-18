@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const app=$('#app');
 const AR='٠١٢٣٤٥٦٧٨٩';
 const ar=s=>String(s).replace(/\d/g,d=>AR[d]);
-const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<[^>]+>/g,'');
+const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<\/?[a-zA-Z][^>]*>/g,'');
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const GNAME={9:'الصف التاسع',10:'الصف العاشر',11:'الصف الحادي عشر',12:'الصف الثاني عشر'};
 const UNAME=['','الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة','الثالثة عشرة','الرابعة عشرة','الخامسة عشرة','السادسة عشرة','السابعة عشرة','الثامنة عشرة','التاسعة عشرة'];
@@ -30,7 +30,7 @@ const ICON={
 const ic=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- storage ---------- */
-let S={name:'',les:{},tests:{},finals:{},xp:0,bk:{},wr:{}};
+let S={name:'',les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('phy.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('phy.v1',JSON.stringify(S))}catch(e){}};
 const L=id=>S.les[id]||(S.les[id]={v:{},q:0});
@@ -47,6 +47,13 @@ if(window.FRAC)for(const g in C)for(const u of C[g].units)for(const l of u.L){
  if(l.q)l.q=l.q.map(([q,o,e])=>[FRAC.text(q),o.split('|').map(FRAC.text).join('|'),e?FRAC.text(e):e]);
  if(l.n)l.n=l.n.map(([q,a,u2,so])=>[FRAC.text(q),a,u2,FRAC.text(so)]);
 }
+if(window.BIDI)for(const k in LABS)for(const f of ['d','how'])if(LABS[k][f])LABS[k][f]=BIDI.mark(LABS[k][f]);
+/* المقادير والوحدات تُقرأ من اليسار داخل النص العربي: ‎1.8 V‎ لا ‎V 1.8‎ */
+if(window.BIDI){const M=BIDI.mark;for(const g in C)for(const u of C[g].units)for(const l of u.L){
+ if(l.o)l.o=l.o.map(M);if(l.p)l.p=l.p.map(M);if(l.x)l.x=M(l.x);
+ if(l.e)l.e=l.e.map(([f,d])=>[f,M(d)]);if(l.k)l.k=l.k.map(([a,b])=>[a,M(b)]);
+ if(l.q)l.q=l.q.map(([q,o,e])=>[M(q),o.split('|').map(M).join('|'),e?M(e):e]);
+ if(l.n)l.n=l.n.map(([q,a,u2,so])=>[M(q),a,u2,so?M(so):so])}}
 function lessonsOf(g){const out=[];C[g].units.forEach((u,ui)=>u.L.forEach((l,li)=>out.push({g,u:ui+1,i:li+1,l,unit:u,id:`${g}-${ui+1}-${li+1}`})));return out}
 function getLesson(g,u,i){const unit=C[g]&&C[g].units[u-1];const l=unit&&unit.L[i-1];return l?{g,u,i,l,unit,id:`${g}-${u}-${i}`}:null}
 function stars(id){const r=S.les[id];if(!r)return 0;return r.q>=90?3:r.q>=70?2:r.q>=40?1:0}
@@ -89,7 +96,7 @@ function quiz(box,items,{exam=false,onDone,title='',g=0,marks=false,units=null}=
   const pct=Math.round(got/tot*100);
   const tbl=(t,o,nm)=>`<table class="bp"><caption>${t}</caption><tr><th></th><th>درجتك</th><th>من</th></tr>${Object.keys(o).map(k=>`<tr><td>${nm(k)}</td><td>${ar(o[k][0])}</td><td>${ar(o[k][1])}</td></tr>`).join('')}</table>`;
   $('#result',box).innerHTML=`<div class="score" style="margin-top:14px"><b>${ar(pct)}٪</b>${marks?`درجتك ${ar(got)} من ${ar(tot)}`:`${ar(c)} من ${ar(items.length)} إجابات صحيحة`}<br>${pct>=90?'ممتاز! أداء رائع':pct>=70?'جيد جدًا، راجع الأخطاء':pct>=50?'جيد، تحتاج إلى مراجعة بعض المفاهيم':'راجع ملخص الدرس ثم أعد المحاولة'}</div>${marks?`<div class="bps">${tbl('حسب أهداف التقويم',br.goal,k=>g<=10?ASSESS.GOALS10[k]:(k==='k'?'AO1 المعرفة والفهم':'AO2 التطبيق والتحليل والتقييم'))}${tbl('حسب مستوى الصعوبة',br.lv,k=>ASSESS.LV[k])}${units?tbl('حسب الوحدات',br.unit,k=>units[k-1]):''}</div>`:''}${items.some(it=>it.key&&S.wr[it.key])?`<p class="row errnote"><span>حُفظت أسئلتك الخاطئة في دفتر الأخطاء لتعيد حلها.</span><a class="btn alt sm" href="#err">${ic('err')} دفتر الأخطاء</a></p>`:''}`;
-  const s=$('#submit',box);if(s)s.remove();S.xp+=c*2;save();onDone&&onDone(pct);$('#result',box).scrollIntoView({behavior:'smooth',block:'center'})};
+  const s=$('#submit',box);if(s)s.remove();S.xp+=c*2;save();onDone&&onDone(pct,{got,tot,wrong:items.map((it,n)=>(it.type==='mc'?ans[n]===it.ans:numOK(ans[n],it.ans))?0:n+1).filter(Boolean)});$('#result',box).scrollIntoView({behavior:'smooth',block:'center'})};
  const checkAll=()=>{if(!exam&&ans.every(a=>a!==null))finish()};
  box.addEventListener('click',e=>{const q=e.target.closest('.q');if(!q||finished)return;const n=+q.dataset.n,it=items[n];
   const o=e.target.closest('.opt');
@@ -121,7 +128,7 @@ function ytPane(pane,x,id){
  const onMsg=e=>{if(e.origin!==org||e.source!==fr.contentWindow)return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data,s=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(s===0)mark(x.id,'video')}catch(err){}};
  window.addEventListener('message',onMsg);CLEAN.push(()=>window.removeEventListener('message',onMsg))}
 /* أدوات المنصة لصفحات القوانين وأوراق العمل (js/paper.js) */
-const PAPI={get app(){return app},$,$$,C,GR,GNAME,SEM,UNAME,ASSESS,ar,strip,shuffle,hash,qkey,fmt,semOf,setG,toast,ic,nw:(n,k)=>nw(n,k),esc:s=>esc(s),crumbs:a=>crumbs(a)};
+const PAPI={get app(){return app},$,$$,C,GR,GNAME,SEM,UNAME,ASSESS,ar,strip,shuffle,hash,qkey,fmt,semOf,setG,toast,ic,nw:(n,k)=>nw(n,k),esc:s=>esc(s),crumbs:a=>crumbs(a),numOK,getLesson,allItems,quiz,save,get S(){return S}};
 /* ---------- views ---------- */
 let CLEAN=[];
 const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">الرئيسية</a>${a.map(([t,h])=>` / ${h?`<a href="#${h}">${t}</a>`:`<span>${t}</span>`}`).join('')}</nav>`;
@@ -161,7 +168,7 @@ const B12=()=>XB[12].it(),EX12=()=>XEX(12);
 const spr=(d,f,y,h,w,alt)=>`<span class="spr" role="img" aria-label="${alt}" title="اضغط للتكبير" tabindex="0" style="aspect-ratio:${w}/${h}"><img src="assets/${d}/${f}.webp" style="margin-top:-${(y/w*100).toFixed(4)}%" loading="lazy" alt=""></span>`;
 
 const prio=(g,u)=>{const m=ASSESS.BP[g].units[u-1];return g===10?semOf(10,u)===1&&m>=7:g===9?semOf(9,u)===1&&m>=5:false};
-const FEATS=[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','قصيرة لكل وحدة ونهائية وفق جدول المواصفات'],['bank','بنك الاختبارات السابقة',`${nw(bankAll(9).length+bankAll(10).length,'q')} من ${ar(15)} اختبارًا نهائيًا – التاسع والعاشر، و${nw(XEX(11).length+EX12().length,'x')} للحادي عشر والثاني عشر بنماذج إجابتها`],['law','قوانين الفصل','كل قوانين الفصل مجمّعة وجاهزة للطباعة'],['ws','أوراق عمل','ورقة للطباعة مع نموذج إجابتها'],['err','دفتر الأخطاء','أسئلة أخطأت فيها لتعيد حلها']];
+const FEATS=[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','قصيرة لكل وحدة ونهائية وفق جدول المواصفات'],['bank','بنك الاختبارات السابقة',`${nw(bankAll(9).length+bankAll(10).length,'q')} من ${ar(15)} اختبارًا نهائيًا – التاسع والعاشر، و${nw(XEX(11).length+EX12().length,'x')} للحادي عشر والثاني عشر بنماذج إجابتها`],['law','قوانين الفصل','كل قوانين الفصل مجمّعة وجاهزة للطباعة'],['ws','أوراق عمل وواجبات','ورقة للطباعة مع نموذج إجابتها، أو واجب ترسله برابط'],['err','دفتر الأخطاء','أسئلة أخطأت فيها لتعيد حلها']];
 function hub(kind){const f=FEATS.find(x=>x[0]===kind);if(!f||kind==='lab'||kind==='bank'||kind==='err'||kind==='law'||kind==='ws')return notFound();
  app.innerHTML=crumbs([[f[1]]])+`<div class="ghead"><div><h1>${f[1]}</h1><p>${kind==='test'?'الاختبارات مبنية وفق وثيقة تقويم تعلّم الطلبة: اختبار قصير لكل وحدة (١٠ درجات) واختبار نهائي تجريبي بجدول المواصفات.':'اختر الصف ثم الدرس.'}</p></div></div>
  <div class="hubtabs">${GR.map(g=>`<a class="btn alt" href="#x-${kind}" data-g="${g}">${GNAME[g]}</a>`).join('')}</div>
@@ -207,7 +214,8 @@ function lesson(g,u,i,tab){const x=getLesson(g,u,i);if(!x)return notFound();setG
   pane.onclick=e=>{const b=e.target.closest('[data-lab]');if(b){$$('[data-lab]',pane).forEach(z=>z.classList.toggle('alt',z!==b));open(b.dataset.lab)}}}
  if(tab==='game'){mark(x.id,'game');CLEAN.push(GAMES.stop);GAMES.hub(pane,{terms:l.k||[],items:()=>allItems(l),mc:()=>mcItems(l),title:l.t})}
  if(tab==='ex'){mark(x.id,'ex');const box=document.createElement('div');pane.appendChild(box);pane.insertAdjacentHTML('afterbegin',`<p class="note">التمارين مرتبة من الأسهل إلى الأصعب، ولكل سؤال هدف التقويم ومستوى صعوبته. أجب عن الأسئلة لتظهر التغذية الراجعة فورًا. تُحسب أفضل نتيجة لك في نجوم الدرس. للأسئلة العددية: اكتب الرقم فقط (يُقبل فرق بسيط في التقريب).</p>`);
-  quiz(box,leveled(allItems(l)),{g,onDone:p=>{const r=L(x.id);if(p>r.q){r.q=p;save()}const b=document.createElement('button');b.className='btn alt';b.textContent='أعد التمارين بترتيب جديد';b.onclick=()=>route();box.appendChild(b)}})}
+  quiz(box,leveled(allItems(l)),{g,onDone:p=>{const r=L(x.id);if(p>r.q){r.q=p;save()}const b=document.createElement('button');b.className='btn alt';b.textContent='أعد التمارين بترتيب جديد';b.onclick=()=>route();box.appendChild(b)}});
+  if(GEN.has([x.id])){const d=document.createElement('div');d.id='drill';pane.appendChild(d);DRILL.mount(d,[x.id],PAPI);$('.note',pane).insertAdjacentHTML('afterend','<p><button class="btn alt sm" type="button" id="todrill">مسائل بأرقام متجددة ↓</button></p>');$('#todrill').onclick=()=>d.scrollIntoView({behavior:'smooth'})}}
 }
 function runClean(){CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN=[]}
 
@@ -221,9 +229,11 @@ function review(g,u){const unit=C[g]&&C[g].units[u-1];if(!unit)return notFound()
  <div class="card"><h2>ملخص دروس الوحدة</h2>${unit.L.map((l,k)=>`<details ${k?'':'open'} style="margin:8px 0"><summary style="cursor:pointer;font-weight:800;font-size:17px">${ar(l.c)} ${l.t}</summary><ul>${l.p.map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('')}</div>
  ${eqs.length?`<div class="card"><h2>معادلات الوحدة</h2><div class="eqs">${eqs.map(([f,d])=>`<div class="eq"><div class="f">${f}</div><small>${d}</small></div>`).join('')}</div></div>`:''}
  <div class="card"><h2>بطاقات المصطلحات</h2><p class="note">اضغط على البطاقة لقلبها ورؤية التعريف.</p><div class="mem" id="flash">${terms.map(([a,b],k)=>`<button class="mc" type="button" data-k="${k}">${a}</button>`).join('')}</div></div>
+ <div id="drill"></div>
  <div class="card"><h2>لعبة تحدي الوحدة</h2><div id="ug"></div></div>
  <div class="card"><h2>تدريب متدرّج (١٠ أسئلة من الأسهل إلى الأصعب)</h2><div id="prac"></div></div>`;
  $('#flash').onclick=e=>{const b=e.target.closest('.mc');if(!b)return;const [a,d]=terms[+b.dataset.k];const o=b.classList.toggle('open');b.innerHTML=o?d:a};
+ {const ids=unit.L.map((l,k)=>`${g}-${u}-${k+1}`);if(GEN.has(ids))DRILL.mount($('#drill'),ids,PAPI)}
  const pool=()=>unit.L.flatMap(l=>allItems(l));
  CLEAN.push(GAMES.stop);GAMES.hub($('#ug'),{terms,items:pool,mc:()=>unit.L.flatMap(l=>mcItems(l)),title:unit.t});
  quiz($('#prac'),leveled(shuffle(pool()).slice(0,10)),{g});
@@ -316,7 +326,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  <div class="card"><h2>الإعدادات</h2><div class="row"><input class="name" id="nm" value="${esc(S.name)}" placeholder="اسمك" aria-label="الاسم" maxlength="30"><button class="btn" id="sv" type="button">حفظ الاسم</button><button class="btn alt" id="rs" type="button">مسح التقدّم</button></div></div>`;
  backupUI();
  $('#sv').onclick=()=>{S.name=$('#nm').value.trim();save();toast('تم الحفظ')};
- $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0,bk:{},wr:{}};save();me();toast('تم مسح التقدّم')};
+ $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{}};save();me();toast('تم مسح التقدّم')};
 }
 /* ---------- دفتر الأخطاء ---------- */
 const lessonOfKey=k=>getLesson(...k.split('|')[0].split('-').map(Number));
@@ -371,17 +381,18 @@ const packS=()=>BK+b64(JSON.stringify(S));
 /* لا يُقبل من الرمز إلا المفاتيح والأرقام المعروفة، لأن قيمه تُعرض في الصفحات */
 function unpackS(code){code=String(code).replace(/[\s\u200e\u200f\ufeff]/g,'');if(!code.startsWith(BK))throw 0;const d=JSON.parse(ub64(code.slice(BK.length)));if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
  const num=(v,m)=>{v=Math.round(Number(v));return isFinite(v)?Math.min(m,Math.max(0,v)):0},ob=o=>Object.entries(o&&typeof o==='object'?o:{});
- const r={name:typeof d.name==='string'?d.name.slice(0,30):'',les:{},tests:{},finals:{},xp:num(d.xp,1e7),bk:{},wr:{}};
+ const r={name:typeof d.name==='string'?d.name.slice(0,30):'',les:{},tests:{},finals:{},xp:num(d.xp,1e7),bk:{},wr:{},hw:{}};
  ob(d.les).forEach(([k,v])=>{const p=k.split('-').map(Number);if(/^\d+-\d+-\d+$/.test(k)&&getLesson(...p)&&v){const o={v:{},q:num(v.q,100)};TABS.forEach(([t])=>{if(v.v&&v.v[t])o.v[t]=1});r.les[k]=o}});
  ob(d.tests).forEach(([k,v])=>{if(/^(9|10|11|12)-\d+$/.test(k))r.tests[k]=num(v,100)});
  ob(d.finals).forEach(([k,v])=>{if(/^(9|10|11|12)(-2)?$/.test(k))r.finals[k]=num(v,100)});
  ob(d.bk).forEach(([k,v])=>{if(/^[\w:.-]{1,40}$/.test(k)&&v)r.bk[k]=1});
  ob(d.wr).forEach(([k,v])=>{if(qidx().has(k))r.wr[k]=num(v,999)||1});
+ ob(d.hw).forEach(([k,v])=>{if(/^[A-Z0-9]{1,5}$/.test(k)&&v)r.hw[k]={n:num(v.n,999)||1,f:num(v.f,100),b:num(v.b,100)}});
  if(typeof d.last==='string'&&/^\d+-\d+-\d+$/.test(d.last)&&getLesson(...d.last.split('-').map(Number)))r.last=d.last;
  return r}
 function mergeS(r){if(!S.name)S.name=r.name;S.xp=Math.max(S.xp,r.xp);if(!S.last&&r.last)S.last=r.last;
  for(const k in r.les){const o=L(k);Object.assign(o.v,r.les[k].v);o.q=Math.max(o.q,r.les[k].q)}
- ['tests','finals','wr'].forEach(f=>{for(const k in r[f])S[f][k]=Math.max(S[f][k]||0,r[f][k])});Object.assign(S.bk,r.bk);save()}
+ ['tests','finals','wr'].forEach(f=>{for(const k in r[f])S[f][k]=Math.max(S[f][k]||0,r[f][k])});S.hw=Object.assign({},r.hw,S.hw);Object.assign(S.bk,r.bk);save()}
 function backupUI(){
  const msg=(t,bad)=>{const m=$('#bmsg');m.textContent=t;m.className=bad?'bad':'good'};
  const out=()=>{const o=$('#bout');o.hidden=false;o.value=packS();return o};
@@ -416,6 +427,7 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m,toSem;
  else if(h==='search')searchView();
  else if(h==='err')errView();
  else if(m=h.match(/^laws(?:(\d+)-([12]))?$/)){const g=m[1]?+m[1]:HUBG;if(C[g]){HUBG=g;setG(g);PAPER.laws(PAPI,g,+(m[2]||1))}else notFound()}
+ else if(/^hw\d/.test(h))HW.student(PAPI,h);
  else if(m=h.match(/^ws(?:(\d+)-(\d+))?$/)){if(!m[1])PAPER.sheet(PAPI);else if(getLesson(+m[1],+m[2],1))PAPER.sheet(PAPI,+m[1],+m[2]);else notFound()}
  else notFound();
  const base=h.replace(/^(l\d+-\d+-\d+)(-[a-z]+)?$/,'$1');

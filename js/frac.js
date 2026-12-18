@@ -42,3 +42,27 @@ let TXT=false;
 function text(h){/* نص مختلط */TXT=true;try{return String(h).split(/(<\/?b>|<\/?span[^>]*>)/).map(p=>/^</.test(p)?p:(p.includes('/')?render(p):p)).join('')}finally{TXT=false}}
 window.FRAC={render,text};
 })();
+
+(function(){
+/* ---------- اتجاه النص ---------- */
+/* يعزل المقادير والوحدات اللاتينية داخل الجملة العربية لتُقرأ من اليسار: ‎1.8 V‎ لا ‎V 1.8‎ */
+const ARL=/[\u0621-\u064A]/;
+const RUN=/(?:[A-Za-z0-9\u0370-\u03FF\u2070-\u209Fµ¹²³°½⅓¼⅛√∞∝Σ±+−×⟨(%]|-(?=\d))(?:[^\u0001\u0600-\u06FF<>←→.,:;!?]|[.,:](?=\S)|[<>](?=\s)|<\/?su[bp]>)*/g;
+/* ‎10 N (g = 9.81 N/kg)‎ مقطعان منفصلان */
+function iso(t){return t.replace(/([^\s×+−=÷/(]) (\([^()]*=)/g,'$1 \u0001$2').replace(RUN,m=>{let a='',b='';const n=(x,c)=>x.split(c).length-1;
+  for(;;){const w=m.match(/(?:\s+[<>÷×+−=±≈·–—-]*)+$|[=–—-]+$/);if(w){b=w[0]+b;m=m.slice(0,-w[0].length);continue}
+   if(m.endsWith('(')){b='('+b;m=m.slice(0,-1);continue}
+   if(m.endsWith(')')&&n(m,')')>n(m,'(')){b=')'+b;m=m.slice(0,-1);continue}
+   if(m.startsWith('(')&&n(m,'(')>n(m,')')){a+='(';m=m.slice(1);continue}
+   break}
+  return m?`${a}<span class="lt">${m}</span>${b}`:a+b}).replace(/\u0001/g,'')}
+function mark(h){h=String(h);
+ if(!ARL.test(h.replace(/<\/?[a-zA-Z][^>]*>/g,''))&&!h.includes('←'))return `<span class="lt">${h}</span>`;
+ let out='',buf='',d=0;const fl=()=>{out+=iso(buf);buf=''};
+ h.split(/(<\/?[a-zA-Z][^>]*>)/).forEach(p=>{if(/^<span/.test(p)){if(!d)fl();d++;out+=p}else if(p==='</span>'){d--;out+=p}else if(d)out+=p;else if(/^<\/?(?!su[bp]>)[a-zA-Z]/.test(p)){fl();out+=p}else buf+=p});fl();return out}
+/* rich: كذلك يحوّل ‎KE_max‎ إلى رمز سفلي (للعرض فقط، لأن mark وحده لا يغيّر مفاتيح الأسئلة) */
+/* plain: للأماكن التي لا تقبل وسوم HTML (القوائم المنسدلة والرسم على canvas) */
+const memo=new Map();
+const plain=t=>{t=String(t);let r=memo.get(t);if(r===undefined){r=!/[A-Za-z0-9]/.test(t)?t:!ARL.test(t)?'\u2066'+t+'\u2069':iso(t).replace(/<span class="lt">/g,'\u2066').replace(/<\/span>/g,'\u2069');if(memo.size>4000)memo.clear();memo.set(t,r)}return r};
+window.BIDI={mark,plain,rich:h=>mark(String(h).replace(/([A-Za-z])_([A-Za-z]+)/g,'$1<sub>$2</sub>'))};
+})();

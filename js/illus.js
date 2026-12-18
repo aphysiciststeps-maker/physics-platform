@@ -319,7 +319,7 @@ const MAP={'10-1-1':['rub','charges'],'10-1-2':['rub','charges'],'10-1-3':['efie
 '12-3-6':['divider'],'12-4-1':['capacitor'],'12-4-2':['capacitor'],'12-4-3':['capacitor'],'12-4-4':['discharge'],'12-5-1':['bfield'],'12-5-2':['motor'],
 '12-5-3':['flux'],'12-5-4':['induction'],'12-5-5':['induction','transformer']};
 const cache={};
-function get(k){if(!L[k])return null;if(!cache[k])cache[k]=SV(L[k][1]());return {svg:cache[k],cap:L[k][0]}}
+function get(k){if(!L[k])return null;if(!cache[k])cache[k]=SV(L[k][1]());return {svg:cache[k],cap:window.BIDI?BIDI.mark(L[k][0]):L[k][0]}}
 window.ILLUS={lib:L,kit:{C,f,T,A,Q,mv,dot,dots,an,tr,cap,ground,AX,resH,cellV,lamp,box},forLesson:id=>(MAP[id]||[]).map(get).filter(Boolean),get,keys:()=>Object.keys(L),map:MAP,
  settle:root=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)(root||document).querySelectorAll('svg.ill').forEach(s=>{try{s.pauseAnimations();s.setCurrentTime(2)}catch(e){}})}};
 })();

@@ -1,7 +1,7 @@
 {
 const $=(s,r=document)=>r.querySelector(s);
 const ar=s=>String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<[^>]+>/g,'');
+const strip=h=>String(h).replace(/<span class="de">/g,'/').replace(/<\/?[a-zA-Z][^>]*>/g,'');
 const ord=a=>a.slice().sort((x,y)=>(x.lv?'lmh'.indexOf(x.lv):1)-(y.lv?'lmh'.indexOf(y.lv):1));
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const LIST=[
@@ -50,7 +50,7 @@ const G={
   const load=()=>{if(i>=qs.length||lives<=0){cancelAnimationFrame(raf);return end(st,score,qs.length*10,()=>G.catch(st,d,name),name)}const q=qs[i];$('#cq',st).innerHTML=q.q;$('#ch',st).textContent='السؤال '+ar(i+1)+' / '+ar(qs.length);
    const W=cv.width,n=q.opts.length,col=W/n;items=sh(q.opts.map((t,k)=>({t:strip(t),ok:k===q.ans}))).map((o,k)=>({...o,x:col*k+col/2,y:-40*dpr-k*70*dpr,v:(0.55+Math.random()*.35)*dpr,w:col-12*dpr}))};
   const loop=()=>{const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);ctx.font=`700 ${14*dpr}px Cairo,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
-   let miss=false;items.forEach(o=>{if(o.hit)return;o.y+=o.v;const lines=wrap(o.t,o.w-14*dpr);const h=(lines.length*18+16)*dpr;o.h=h;ctx.fillStyle=o.flash||'#0284c7';ctx.beginPath();ctx.roundRect(o.x-o.w/2,o.y-h/2,o.w,h,12*dpr);ctx.fill();ctx.fillStyle='#fff';lines.forEach((ln,j)=>ctx.fillText(ln,o.x,o.y-h/2+(12+9+j*18)*dpr));if(o.y-h/2>H&&o.ok)miss=true});
+   let miss=false;items.forEach(o=>{if(o.hit)return;o.y+=o.v;const lines=wrap(o.t,o.w-14*dpr);const h=(lines.length*18+16)*dpr;o.h=h;ctx.fillStyle=o.flash||'#0284c7';ctx.beginPath();ctx.roundRect(o.x-o.w/2,o.y-h/2,o.w,h,12*dpr);ctx.fill();ctx.fillStyle='#fff';lines.forEach((ln,j)=>{ctx.direction=/[\u0621-\u064A]/.test(ln)?'rtl':'ltr';ctx.fillText(ln,o.x,o.y-h/2+(12+9+j*18)*dpr)});if(o.y-h/2>H&&o.ok)miss=true});
    if(miss){lives--;$('#cl',st).textContent='❤'.repeat(lives)+'♡'.repeat(3-lives);PHY.toast('سقطت الإجابة الصحيحة!');i++;load()}
    raf=requestAnimationFrame(loop)};
   cv.onpointerdown=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr;const o=items.find(o=>!o.hit&&Math.abs(x-o.x)<o.w/2&&Math.abs(y-o.y)<(o.h||40)/2);if(!o)return;

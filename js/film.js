@@ -34,7 +34,8 @@ function mount(box,x,A){const own=S[x.id],F=own||auto(x,A),{ar}=A;
  const draw=()=>{const s=F.sc[si];c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.direction='rtl';c.lineCap=c.lineJoin='round';c.save();s.draw(c,t,li,lt,ans);c.restore();
   if(started&&t<.6){c.globalAlpha=1-t/.6;c.fillStyle='#05070f';c.fillRect(0,0,W,H);c.globalAlpha=1}
   if(shown!==si){shown=si;ht.innerHTML=s.html?s.html():''}};
- const sub=()=>{const L=line();if(!cc){cap.innerHTML='';return}const w=L.s.split(' '),k=Math.floor(cl(lt/dur)*w.length*1.05);if(cap.dataset.k===si+'.'+li+'.'+k)return;cap.dataset.k=si+'.'+li+'.'+k;cap.innerHTML=w.map((z,i)=>`<span class="${i<=k?'on':''}">${z}</span>`).join(' ')};
+ const sub=()=>{const L=line();if(!cc){cap.innerHTML='';return}const w=L.s.split(' '),k=Math.floor(cl(lt/dur)*w.length*1.05);if(cap.dataset.k===si+'.'+li+'.'+k)return;cap.dataset.k=si+'.'+li+'.'+k;/* المقادير اللاتينية المتتالية تُجمع في مقطع يُقرأ من اليسار */
+  let run=[];const out=[],fl=()=>{if(run.length)out.push(run.length>1?`<bdi dir="ltr">${run.join(' ')}</bdi>`:run[0]);run=[]};w.forEach((z,i)=>{const s=`<span class="${i<=k?'on':''}">${z}</span>`;if(/[\u0600-\u06FF]/.test(z)||!/[^.:;!?()]/.test(z)){fl();out.push(s)}else{run.push(s);if(/[.:;!?]$/.test(z))fl()}});fl();cap.innerHTML=out.join(' ')};
  const bars=()=>segs.forEach((b,i)=>{const n=F.sc[i].lines.length;b.style.width=(i<si?100:i>si?0:(li+cl(lt/dur))/n*100)+'%'});
  const say=()=>{const L=line(),r=+sel.value,my=++key;lt=0;spoken=false;waiting=false;ask.hidden=true;dur=Math.max(L.m||0,2.2,L.s.length*.078/r);if(L.fx)fx(L.fx);
   const k=ht.querySelector('.fkey');if(k){k.innerHTML=L.k?`<b>${L.k}</b>`:''}const sn=ht.querySelector('.fscreen');if(sn)sn.dataset.cam=li%3;

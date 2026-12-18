@@ -6,20 +6,7 @@ const LET=['أ','ب','ج','د','هـ','و'];
 const load=()=>{try{return JSON.parse(localStorage.getItem('phy.ws')||'null')}catch(e){return null}};
 const store=o=>{try{localStorage.setItem('phy.ws',JSON.stringify(o))}catch(e){}};
 
-/* ---------- اتجاه النص ---------- */
-/* يعزل المقادير والوحدات اللاتينية داخل الجملة العربية لتُقرأ من اليسار: ‎1.8 V‎ لا ‎V 1.8‎ */
-const ARL=/[\u0621-\u064A]/;
-const RUN=/(?:[A-Za-z0-9\u0370-\u03FF\u2070-\u209Fµ¹²³°½⅓¼⅛√∞∝Σ±+−×⟨(%]|-(?=\d))(?:[^\u0600-\u06FF<>←→.,:;!?]|[.,:](?=\S)|<\/?su[bp]>)*/g;
-function iso(t){return t.replace(RUN,m=>{let a='',b='';const n=(x,c)=>x.split(c).length-1;
-  for(;;){const w=m.match(/(?:\s+[÷×+−=±≈·–—-]*)+$|[=–—-]+$/);if(w){b=w[0]+b;m=m.slice(0,-w[0].length);continue}
-   if(m.endsWith(')')&&n(m,')')>n(m,'(')){b=')'+b;m=m.slice(0,-1);continue}
-   if(m.startsWith('(')&&n(m,'(')>n(m,')')){a+='(';m=m.slice(1);continue}
-   break}
-  return m?`${a}<span class="lt">${m}</span>${b}`:a+b})}
-function rich(h){h=String(h).replace(/([A-Za-z])_([A-Za-z]+)/g,'$1<sub>$2</sub>');
- if(!ARL.test(h.replace(/<[^>]*>/g,''))&&!h.includes('←'))return `<span class="lt">${h}</span>`;
- let out='',buf='',d=0;const fl=()=>{out+=iso(buf);buf=''};
- h.split(/(<[^>]+>)/).forEach(p=>{if(/^<span/.test(p)){if(!d)fl();d++;out+=p}else if(p==='</span>'){d--;out+=p}else if(d)out+=p;else if(/^<(?!\/?su[bp]>)/.test(p)){fl();out+=p}else buf+=p});fl();return out}
+const rich=h=>BIDI.rich(h);
 
 /* ---------- الطباعة ---------- */
 /* على الموقع: نافذة الطباعة مباشرة. داخل Claude الطباعة محجوبة، فيُحفظ ملف مستقل يُفتح ويُطبع. */
@@ -74,11 +61,13 @@ function laws(A,g,s){
 const LV={all:'كل المستويات',l:'منخفض',m:'متوسط',h:'مرتفع'};
 let W=null;/* {cfg:{g,s,us,mc,num,lv,title,school},items:[{key,ord}]} */
 /* الترتيب المحفوظ ord هو ترتيب الخيارات الأصلي؛ الخيار ٠ هو الصحيح دائمًا في ملفات المحتوى */
+/* مسائل تبني على سؤال قبلها («للسيارة السابقة»، «في الدائرة السابقة») لا تصلح منفردة */
+const DEP=/سابق(ة|ين)?(?=[\s،:]|$)/;
 const LAST=/^(كلاهما|جميع ما|كل ما|لا شيء|لا يصلح أي|لا فرق)/;
 function ordOf(A,opts){const idx=A.shuffle(opts.map((_,k)=>k));return [...idx.filter(k=>!LAST.test(opts[k])),...idx.filter(k=>LAST.test(opts[k]))]}
 function poolOf(A,g,us){const out=[];us.forEach(u=>{const un=A.C[g].units[u-1];un&&un.L.forEach((l,li)=>{
- (l.q||[]).forEach(([q,o,e])=>{const opts=o.split('|');out.push({key:A.qkey(l,'m',q),type:'mc',q,opts,exp:e||'',u,li,...A.ASSESS.tagMC(q,opts)})});
- (l.n||[]).forEach(([q,a,unit,s])=>out.push({key:A.qkey(l,'n',q),type:'num',q,ans:a,unit:unit||'',exp:s||'',u,li,...A.ASSESS.tagNum(q,s)}))})});return out}
+ (l.q||[]).forEach(([q,o,e])=>{if(DEP.test(q))return;const opts=o.split('|');out.push({key:A.qkey(l,'m',q),type:'mc',q,opts,exp:e||'',u,li,...A.ASSESS.tagMC(q,opts)})});
+ (l.n||[]).forEach(([q,a,unit,s])=>DEP.test(q)||out.push({key:A.qkey(l,'n',q),type:'num',q,ans:a,unit:unit||'',exp:s||'',u,li,...A.ASSESS.tagNum(q,s)}))})});return out}
 /* توزيع متوازن: سؤال من كل درس بالدور، ثم ترتيب من الأسهل إلى الأصعب */
 function pick(A,pool,n){const by=new Map();A.shuffle(pool).forEach(x=>{const k=x.u+'-'+x.li;(by.get(k)||by.set(k,[]).get(k)).push(x)});
  const qs=A.shuffle([...by.values()]),out=[];while(out.length<n&&qs.some(a=>a.length))qs.forEach(a=>{if(out.length<n&&a.length)out.push(a.pop())});
@@ -139,7 +128,8 @@ function sheet(A,g0,u0){
   return{sh,key,no}};
  const drawPaper=()=>{const its=resolve();if(!its.length){out.innerHTML='';return}
   const b=build(its,true);
-  out.innerHTML=`<div class="card noprint wsbar"><h2>الورقة جاهزة للطباعة</h2><div class="row"><button class="btn" type="button" data-p="sheet">${printLabel()}: ورقة الطالب</button><button class="btn alt" type="button" data-p="key">${printLabel()}: نموذج الإجابة</button><button class="btn alt" type="button" data-p="both">الاثنان معًا</button></div>${note()}</div>${b.sh}${b.key}`};
+  out.innerHTML=`<div class="card noprint wsbar"><h2>الورقة جاهزة للطباعة</h2><div class="row"><button class="btn" type="button" data-p="sheet">${printLabel()}: ورقة الطالب</button><button class="btn alt" type="button" data-p="key">${printLabel()}: نموذج الإجابة</button><button class="btn alt" type="button" data-p="both">الاثنان معًا</button></div>${note()}</div><div class="noprint" id="hwbox"></div>${b.sh}${b.key}`;
+  HW.teacher(A,$('#hwbox'),due=>{if(due!==undefined){c.due=due;store(W)}return{g:c.g,title:c.title.trim()||defTitle(),due:c.due||'',keys:W.items.map(x=>x.key)}})};
  out.onclick=async e=>{const s=e.target.closest('[data-sw]'),p=e.target.closest('[data-p]');
   if(s){const n=+s.dataset.sw,its=resolve(),x=its[n],used=new Set(its.map(y=>y.key)),a=avail()[x.type].filter(y=>!used.has(y.key));
    if(!a.length){A.toast('لا يوجد سؤال آخر بهذه الخيارات');return}
@@ -150,4 +140,48 @@ function sheet(A,g0,u0){
  downloads();drawForm();drawPaper();
 }
 return{laws,sheet,unitLaws};
+})();
+/* ---------- واجب برابط ----------
+   الرابط نفسه يحمل الأسئلة ولا يحتاج إلى خادم: ‎#hw10-d20261225-t<العنوان بالست عشري>-2x1m1ab3c-…‎
+   كل سؤال: الوحدة x الدرس، ثم m أو n، ثم بصمة نصه كما في qkey */
+window.HW=(()=>{
+const SITE='https://aphysiciststeps-maker.github.io/physics-platform/';
+const hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhex=h=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(h.match(/../g)||[],x=>parseInt(x,16)))}catch(e){return ''}};
+const base=()=>window.claude||!/^https?:$/.test(location.protocol)?SITE:location.origin+location.pathname;
+const tok=k=>{const m=k.match(/^\d+-(\d+)-(\d+)\|([mn])([0-9a-z]+)$/);return m?`${m[1]}x${m[2]}${m[3]}${m[4]}`:''};
+const link=({g,title,due,keys})=>`${base()}#hw${g}${due?'-d'+due.replace(/-/g,''):''}${title?'-t'+hex(title):''}-${keys.map(tok).filter(Boolean).join('-')}`;
+function parse(h){const m=h.match(/^hw(9|10|11|12)((?:-[0-9a-z]+)+)$/);if(!m)return null;const o={g:+m[1],due:'',title:'',q:[]};
+ m[2].slice(1).split('-').forEach(p=>{let x;if(x=p.match(/^d(\d{4})(\d\d)(\d\d)$/))o.due=`${x[1]}-${x[2]}-${x[3]}`;else if(x=p.match(/^t((?:[0-9a-f]{2})+)$/))o.title=unhex(x[1]).slice(0,80);else if(x=p.match(/^(\d+)x(\d+)([mn][0-9a-z]+)$/))o.q.push([+x[1],+x[2],x[3]])});
+ return o.q.length?o:null}
+const day=(A,d)=>{const [y,m,x]=d.split('-').map(Number);return `${A.ar(x)}/${A.ar(m)}/${A.ar(y)}`};
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+async function copy(A,t,el){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){if(el){el.focus();el.select();try{ok=document.execCommand('copy')}catch(_){}}}A.toast(ok?'تم النسخ':'حدّد النص وانسخه يدويًا')}
+/* بطاقة المعلم أسفل ورقة العمل */
+function teacher(A,box,get){
+ const d=get();box.innerHTML=`<div class="card hwc"><h2>أرسلها واجبًا برابط</h2><p class="note">يفتح الطالب الرابط فيحل الأسئلة نفسها وتُصحَّح تلقائيًا، ثم يرسل إليك نتيجته عبر واتساب. لا تظهر الإجابات قبل التسليم.</p>
+ <label class="hwd">آخر موعد (اختياري)<input class="name" type="date" id="hwdue" value="${d.due||''}"></label>
+ <input class="code hwl" id="hwlink" readonly dir="ltr" aria-label="رابط الواجب">
+ <div class="row"><button class="btn" type="button" data-h="copy">نسخ الرابط</button><a class="btn alt" id="hwwa" target="_blank" rel="noopener">إرسال عبر واتساب</a><a class="btn alt" id="hwtry">جرّبه كطالب</a></div></div>`;
+ const $=A.$,upd=()=>{const o=get(),l=link(o);$('#hwlink',box).value=l;$('#hwtry',box).href=l.slice(l.indexOf('#'));$('#hwwa',box).href=wa(`${o.title}\n${A.GNAME[o.g]}${o.due?`\nآخر موعد: ${day(A,o.due)}`:''}\n${l}`)};
+ $('#hwdue',box).onchange=e=>{get(e.target.value);upd()};$('[data-h=copy]',box).onclick=()=>copy(A,$('#hwlink',box).value,$('#hwlink',box));upd();return upd}
+/* صفحة الطالب */
+function student(A,h){const {C,GNAME,ar,nw,crumbs,app,$,esc,S}=A,o=parse(h);
+ const bad=t=>{app.innerHTML=`<div class="empty"><h2>تعذّر فتح الواجب</h2><p>${t}</p><a class="btn" href="#home">الصفحة الرئيسية</a></div>`};
+ if(!o)return bad('الرابط ناقص. اطلب من معلمك إرساله مرة أخرى، وافتحه كاملًا.');
+ const items=o.q.map(([u,i,k])=>{const x=A.getLesson(o.g,u,i);return x&&A.allItems(x.l).find(q=>q.key===`${o.g}-${u}-${i}|${k}`)}).filter(Boolean);
+ if(!items.length)return bad('أسئلة هذا الواجب لم تعد موجودة في المنصة. اطلب من معلمك رابطًا جديدًا.');
+ A.setG(o.g);const miss=o.q.length-items.length,id=A.hash(h).slice(-5).toUpperCase(),tot=items.reduce((a,x)=>a+x.marks,0),title=esc(o.title||'واجب فيزياء'),late=()=>o.due&&today()>o.due;
+ S.hw=S.hw||{};const old=S.hw[id];
+ app.innerHTML=crumbs([[GNAME[o.g],'g'+o.g],['واجب']])+`<div class="ghead"><div><h1>${title}</h1><p>${GNAME[o.g]} · ${nw(items.length,'q')} · ${nw(tot,'d')}${o.due?` · آخر موعد ${day(A,o.due)}`:''} · رقم الواجب <span dir="ltr">${id}</span></p></div></div>
+ <div class="card" id="hwi"><h2>قبل أن تبدأ</h2><ul><li>حلّ كل الأسئلة ثم اضغط «تسليم الإجابات»، وبعدها تظهر درجتك والحلول.</li><li>في المسائل الحسابية اكتب الرقم فقط بالوحدة المكتوبة.</li><li>أرسل النتيجة إلى معلمك من الزر الذي يظهر بعد التسليم.</li>${old?`<li>سلّمت هذا الواجب ${old.n===1?'مرة واحدة':old.n===2?'مرتين':`${ar(old.n)} مرات`}، ودرجتك في المحاولة الأولى ${ar(old.f)}٪.</li>`:''}</ul>${late()?'<p class="note"><b>انتهى موعد هذا الواجب.</b> يمكنك حله، وسيظهر لمعلمك أن التسليم متأخر.</p>':''}${miss?`<p class="note">${nw(miss,'q')} من هذا الواجب لم يعد في المنصة.</p>`:''}
+ <form class="row" id="hwf"><input class="name" id="hwn" maxlength="30" value="${esc(S.name)}" placeholder="اكتب اسمك" aria-label="اسم الطالب" required><button class="btn" type="submit">ابدأ الواجب</button></form></div><div id="exam"></div>`;
+ $('#hwf').onsubmit=e=>{e.preventDefault();const n=$('#hwn').value.trim();if(!n){A.toast('اكتب اسمك أولًا');return}S.name=n;A.save();$('#hwi').remove();const box=$('#exam');
+  A.quiz(box,items,{exam:true,g:o.g,marks:true,onDone:(p,r)=>{const z=S.hw[id]||{n:0,f:p,b:0};z.n++;z.b=Math.max(z.b,p);S.hw[id]=z;A.save();
+   const now=new Date(),t=[`نتيجة واجب: ${o.title||'واجب فيزياء'}`,`الطالب: ${n}`,`${GNAME[o.g]} · رقم الواجب ${id}`,`الدرجة: ${r.got} من ${r.tot} (${p}٪)`,r.wrong.length?`أخطأ في الأسئلة: ${r.wrong.join('، ')}`:'كل الإجابات صحيحة',z.n>1?`المحاولة رقم ${z.n}، ودرجة المحاولة الأولى ${z.f}٪`:'المحاولة الأولى',`وقت التسليم: ${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}${late()?' (بعد الموعد)':''}`].join('\n');
+   box.insertAdjacentHTML('beforeend',`<div class="card hwc"><h2>أرسل نتيجتك إلى معلمك</h2><textarea class="code" id="hwt" readonly rows="9" aria-label="نص النتيجة"></textarea><div class="row"><a class="btn" href="${esc(wa(t))}" target="_blank" rel="noopener">إرسال عبر واتساب</a><button class="btn alt" type="button" id="hwc">نسخ النتيجة</button></div></div>`);
+   $('#hwt').value=t;$('#hwc').onclick=()=>copy(A,t,$('#hwt'))}});
+  window.scrollTo(0,0)}}
+return{link,parse,teacher,student};
 })();

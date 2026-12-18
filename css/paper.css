@@ -93,3 +93,16 @@ a.chip{display:inline-flex;align-items:center;min-height:44px;text-decoration:no
  .plines i{height:26pt}
  .pk{font-size:10.5pt}.pk tr{break-inside:avoid}.pk thead{display:table-header-group}
 }
+/* المسائل المتجددة والواجب */
+.drill .dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px}
+.drill .qt{font-weight:700;font-size:17px;margin:12px 0 10px}
+.drill .fb{margin:10px 0 0}
+.dhints{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.dhints li{background:var(--soft);border-radius:12px;padding:10px 14px;overflow-x:auto}
+.dhints .f{display:inline-block;font:italic 700 18px/1.5 'Cambria Math','Times New Roman',serif;unicode-bidi:isolate;margin-inline-start:6px}
+.dhints [dir=rtl]{font:700 16px/1.7 Cairo,sans-serif}
+.dhints sub,.dhints sup{font-size:.7em;line-height:0}
+.hwd{display:grid;gap:4px;font-weight:800;max-width:260px;margin:10px 0}
+.hwl{width:100%;min-height:44px;margin:0 0 10px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.hwc textarea{font-family:inherit;line-height:1.7}
+[hidden]{display:none!important}
