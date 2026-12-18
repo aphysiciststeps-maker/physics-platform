@@ -16,12 +16,18 @@ function inner(w){/* عالج ما داخل الأقواس */let out='',d=0,st=-
 const isGroup=w=>/^\(.*\)$/.test(w)&&(()=>{let d=0;for(let i=0;i<w.length;i++){if(w[i]==='(')d++;else if(w[i]===')'){d--;if(!d&&i<w.length-1)return false}}return true})();
 const stop=w=>OPS.has(w)||AR.test(w)||w==='/';
 const part=a=>a.length===1&&isGroup(a[0])?render(a[0].slice(1,-1)):a.map(inner).join(' ');
-function render(s){let t=[];tok(s).forEach(w=>t.push(...splitSlash(w)));const out=[];
+/* عدد بالصيغة العلمية: ‎×10ⁿ‎ جزء من العدد الذي قبله، فلا يُفصل عنه في البسط أو المقام */
+const NUM=/^[(−-]*\d[\d.]*$/,P10=/^10(?:[⁰¹²³⁴-⁹⁻]+|<sup>[^<]*<\/sup>)[.،,؛:)]*$/;
+function render(s){let t=[];tok(s).forEach(w=>{const m=w.match(/^(\d{1,2})\/(\d{1,2})([.،,؛:]*)$/);/* كسر عددي ملتصق مثل 3/2 لا يبتلع ما بعده */
+  if(m)t.push({h:`<span class="fr"><span class="nu">${m[1]}</span><span class="de">${m[2]}</span></span>`,tail:m[3]});else t.push(...splitSlash(w))});const out=[];
  for(let i=0;i<t.length;i++){
   if(t[i]==='/'&&out.length&&i<t.length-1){
    const nu=[];while(out.length&&!stop(out[out.length-1])&&!(typeof out[out.length-1]==='object'))nu.unshift(out.pop());
+   /* a × 10ⁿ × b × 10ᵐ / c : البسط هو حاصل الضرب كله (القيمة نفسها) */
+   if(nu.length===1&&(P10.test(nu[0])||NUM.test(nu[0])))while(out.length>1&&out[out.length-1]==='×'&&typeof out[out.length-2]==='string'&&(NUM.test(out[out.length-2])||P10.test(out[out.length-2])))nu.unshift(...out.splice(-2));
    if(!nu.length&&out.length&&typeof out[out.length-1]==='object'&&!out[out.length-1].tail)nu.unshift(out.pop().h);
-   const de=[];let j=i+1;while(j<t.length&&!stop(t[j]))de.push(t[j++]);
+   const de=[];let j=i+1;while(j<t.length&&typeof t[j]==='string'&&!stop(t[j]))de.push(t[j++]);
+   if(de.length===1&&NUM.test(de[0])&&t[j]==='×'&&P10.test(t[j+1]||''))de.push(t[j++],t[j++]);
    let tail='';if(de.length){const m=de[de.length-1].match(/^(.*?)([.،,؛:]+)$/);if(m&&m[1]){de[de.length-1]=m[1];tail=m[2]}}
    if(!nu.length||!de.length){out.push(...nu,'/');continue}
    out.push({h:`<span class="fr"><span class="nu">${typeof nu[0]==='string'?part(nu):nu[0]}</span><span class="de">${part(de)}</span></span>`,tail});i=j-1;
