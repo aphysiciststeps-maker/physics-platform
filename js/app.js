@@ -23,6 +23,7 @@ const ICON={
  test:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
  rev:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
  bank:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/><path d="M16 4v4h4"/>',
+ life:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M13 11l-3 4h4l-3 4"/>',
  level:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
  law:'<path d="M17 5H7l6 7-6 7h10"/>',
  ws:'<path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v7H7z"/>',
@@ -202,7 +203,7 @@ function lesson(g,u,i,tab){const x=getLesson(g,u,i);if(!x)return notFound();setG
  $('.tabs').onclick=goTab;$('.stepnav').onclick=goTab;
  {const sb=$('.tabs [aria-selected=true]');if(sb)sb.scrollIntoView({block:'nearest',inline:'center'})}
  const pane=$('#pane'),l=x.l;
- if(tab==='sum'){mark(x.id,'sum');pane.innerHTML=`${l.o?`<div class="card"><h2>أهداف التعلّم</h2><ul class="obj">${l.o.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
+ if(tab==='sum'){mark(x.id,'sum');const lf=LIFE.of(x.id);pane.innerHTML=`${lf?`<section class="card life"><span class="lfk">${ic('life')} من واقع الحياة</span><h2>${lf.t}</h2><p>${lf.b}</p><details><summary><b>فكّر:</b> ${lf.q}</summary><p>${lf.a}</p></details></section>`:''}${l.o?`<div class="card"><h2>أهداف التعلّم</h2><ul class="obj">${l.o.map(o=>`<li>${o}</li>`).join('')}</ul></div>`:''}
   ${window.ILLUS&&ILLUS.forLesson(x.id).length?`<div class="card"><h2>توضيح متحرك</h2><div class="figs">${ILLUS.forLesson(x.id).map(il=>`<figure class="sumfig">${il.svg}<figcaption>${il.cap}</figcaption></figure>`).join('')}</div></div>`:''}
   <div class="card"><h2>ملخص الدرس</h2><ul class="pts">${l.p.map((p,k)=>`<li><b>${ar(k+1)}</b><span>${p}</span></li>`).join('')}</ul></div>
   ${l.e&&l.e.length?`<div class="card"><h2>المعادلات والعلاقات</h2><div class="eqs">${l.e.map(([f,d])=>`<div class="eq"><div class="f">${f}</div><small>${d}</small></div>`).join('')}</div></div>`:''}
@@ -356,7 +357,7 @@ const stem=w=>{const t=w.replace(/^(?:وال|بال|فال|كال|لل|ال)/,''
 const root=w=>{const r=w.replace(/(?:يه|ات|ين|ون|ه)$/,'');return r.length>=3?r:w};
 let SQ='',SIDX=null;
 function sindex(){if(SIDX)return SIDX;SIDX=[];
- GR.forEach(g=>lessonsOf(g).forEach(x=>{const l=x.l;SIDX.push({kind:'درس',ic:'sum',g,href:'l'+x.id,t:l.t,sub:`${SEM[semOf(g,x.u)]} · ${x.unit.t}`,nt:norm(l.t),nu:norm(x.unit.t),terms:(l.k||[]).map(([a,b])=>({a,b,n:norm(a)})),body:norm([...(l.p||[]),...(l.e||[]).flat(),...(l.k||[]).flat()].join(' '))})}));
+ GR.forEach(g=>lessonsOf(g).forEach(x=>{const l=x.l;SIDX.push({kind:'درس',ic:'sum',g,href:'l'+x.id,t:l.t,sub:`${SEM[semOf(g,x.u)]} · ${x.unit.t}`,nt:norm(l.t),nu:norm(x.unit.t),terms:(l.k||[]).map(([a,b])=>({a,b,n:norm(a)})),body:norm([...(l.p||[]),...(l.e||[]).flat(),...(l.k||[]).flat(),...(LIFE[x.id]||[])].join(' '))})}));
  Object.entries(LABS).forEach(([k,v])=>SIDX.push({kind:'مختبر',ic:'lab',g:v.g[0],href:'lab-'+k,t:v.t,sub:v.d,nt:norm(v.t),nu:'',terms:[],body:norm(v.d||'')}));
  [['تحليل المستوى','نقاط القوة والضعف والدرس المقترح','level','level'],['كشف درجات الواجبات','للمعلم: ترتيب نتائج الواجب في جدول','marks','ws']].forEach(([t,sub,href,ic])=>SIDX.push({kind:'صفحة',ic,g:10,href,t,sub,nt:norm(t),nu:'',terms:[],body:norm(sub)}));
  GR.forEach(g=>{[1,2].forEach(s=>SIDX.push({kind:'صفحة',ic:'law',g,href:`laws${g}-${s}`,t:`قوانين ${GNAME[g]}`,sub:SEM[s],nt:norm('قوانين '+GNAME[g]),nu:norm(SEM[s]),terms:[],body:''}));SIDX.push({kind:'صفحة',ic:'ws',g,href:`ws${g}-1`,t:`أوراق عمل ${GNAME[g]}`,sub:'ورقة للطباعة مع نموذج إجابتها',nt:norm('اوراق عمل '+GNAME[g]),nu:'',terms:[],body:''})});

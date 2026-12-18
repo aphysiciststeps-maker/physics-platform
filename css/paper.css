@@ -141,3 +141,13 @@ a.chip{display:inline-flex;align-items:center;min-height:44px;text-decoration:no
 @media print{.mks{grid-template-columns:repeat(5,1fr)}.scroll{overflow:visible}}
 @media screen and (max-width:640px){.mkp{padding:14px 10px}.mkp .pk{min-width:560px}}
 .scroll{overflow-x:auto}
+/* من واقع الحياة */
+.life{background:linear-gradient(160deg,var(--soft),var(--panel) 70%);border-color:color-mix(in srgb,var(--g) 22%,#fff)}
+.lfk{display:inline-flex;align-items:center;gap:8px;color:var(--g);font-weight:800}
+.life h2{margin:6px 0 4px}
+.life>p{margin:0;font-size:17px;line-height:1.85;max-width:72ch}
+.life details{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
+.life summary{cursor:pointer;min-height:44px;padding:8px 0;font-size:16px}
+.life details p{margin:0 0 4px;font-weight:700;max-width:72ch}
+.sv-stage .lfq{border-inline-start:5px solid var(--g);padding-inline-start:16px}
+.sv-stage .lfa{font-weight:800;color:var(--g)}

@@ -8,6 +8,7 @@ function build(x,A){const l=x.l,IL=window.ILLUS?ILLUS.forLesson(x.id):[],s=[],{a
  const fig=i=>IL.length?`<figure class="sfig">${IL[i%IL.length].svg}</figure>`:'';
  const Q=(l.q||[]).map(([q,o,e])=>{const a=o.split('|');return{q,o:A.shuffle(a),a:a[0],e:e||''}});
  s.push({c:'sv-cover',h:`${fig(0)}<div class="sv-title"><span class="k">${A.GNAME[x.g]} · الوحدة ${A.UNAME[x.u]}: ${x.unit.t}</span><h2>${words(l.t)}</h2><p>اضغط «التالي» لنبدأ</p></div>`});
+ const lf=window.LIFE&&LIFE.of(x.id);if(lf)s.push({c:'sv-life',steps:1,h:`<span class="k">من واقع الحياة</span><h2>${lf.t}</h2><p class="lfb">${lf.b}</p><p class="lfq"><b>فكّر:</b> ${lf.q}</p><p class="lfa" data-s="1">${lf.a}</p>`});
  if(Q[0])s.push({c:'sv-q',kind:'guess',q:Q[0],h:`<span class="k">توقّع أولًا</span><h2>${Q[0].q}</h2>${opts(Q[0])}<p class="sv-fb" aria-live="polite">اختر ما تظنه صحيحًا. لا تقلق من الخطأ، سنعود إلى توقّعك في النهاية.</p>`});
  IL.forEach((il,k)=>s.push({c:'sv-watch',steps:1,h:`<figure class="sfig">${il.svg}</figure><div class="sv-under"><button type="button" class="sv-ask" data-next>ماذا تلاحظ في الحركة؟</button><p data-s="1">${il.cap}</p></div>`}));
  const ch=chunk(l.p);let n=0;
