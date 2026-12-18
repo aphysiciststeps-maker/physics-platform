@@ -32,7 +32,7 @@ function mount(box,x,A){const own=S[x.id],F=own||auto(x,A),{ar}=A;
  /* الراوي: ملف صوتي واحد لكل فيلم (audio/<الدرس>.mp3) ومواضع جمله في js/voice.js. الجملة التي تغيّر نصها بعد التسجيل يقرؤها صوت الجهاز */
  const VX=window.VOICE&&VOICE.of(x.id),au=VX?new Audio():null;let url=null,vfail=false,hold=false,cut=null;
  const clip=()=>{if(!VX||vfail)return null;let n=li;for(let k=0;k<si;k++)n+=F.sc[k].lines.length;const v=VX[n];return v&&v.h===VOICE.hash(line().s)?v:null};
- const vload=VX?fetch(`audio/${x.id}.mp3?v=${VOICE.v}`).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(dead)return;url=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{vfail=true;if(!dead)note()}):null;
+ const vload=VX?VOICE.load(x.id).then(b=>{if(dead)return;url=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{vfail=true;if(!dead)note()}):null;
  const hush=()=>{cut=null;if(au)try{au.pause()}catch(e){}};
  const note=()=>{q('.note').textContent=VX&&!vfail?'الراوي صوت اصطناعي. يتوقف الفيلم عند السؤال حتى تختار إجابة.':(synth&&voice?'يُروى الفيلم بصوت عربي من جهازك.':'لا يوجد صوت عربي في جهازك، فيُعرض الفيلم مع الترجمة النصية.')+' يتوقف الفيلم عند السؤال حتى تختار إجابة.'};
  const line=()=>F.sc[si].lines[li];
