@@ -23,6 +23,7 @@ const ICON={
  test:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
  rev:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
  bank:'<path d="M4 4h12l4 4v12H4z"/><path d="M8 10h8M8 14h8M8 18h5"/><path d="M16 4v4h4"/>',
+ level:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
  law:'<path d="M17 5H7l6 7-6 7h10"/>',
  ws:'<path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M7 14h10v7H7z"/>',
  map:'<circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/>'
@@ -30,7 +31,7 @@ const ICON={
 const ic=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- storage ---------- */
-let S={name:'',les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{}};
+let S={name:'',les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{},an:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('phy.v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('phy.v1',JSON.stringify(S))}catch(e){}};
 const L=id=>S.les[id]||(S.les[id]={v:{},q:0});
@@ -81,7 +82,7 @@ function numOK(v,a){const x=parseNum(v);if(!isFinite(x))return false;if(a===0)re
 function quiz(box,items,{exam=false,onDone,title='',g=0,marks=false,units=null}={}){
  const ans=new Array(items.length).fill(null);let finished=false;const logged=new Set();
  /* الخطأ يدخل دفتر الأخطاء، والإجابة الصحيحة لاحقًا تزيله؛ السؤال المتروك لا يُسجَّل */
- const log=(n,ok)=>{const k=items[n].key;if(!k||logged.has(n)||ans[n]===null||ans[n]==='')return;logged.add(n);if(ok)delete S.wr[k];else S.wr[k]=(S.wr[k]||0)+1;save()};
+ const log=(n,ok)=>{const it=items[n],k=it.key;if(logged.has(n)||ans[n]===null||ans[n]==='')return;logged.add(n);const lid=it.lid||(k&&k.split('|')[0]);if(lid){LEVEL.log(S,lid,it.goal,ok);save()}if(!k)return;if(ok)delete S.wr[k];else S.wr[k]=(S.wr[k]||0)+1;save()};
  const num=(it,n)=>it.no?`${ar(it.no)}${it.part?` ${it.part})`:'.'}`:`${ar(n+1)}.`;
  box.innerHTML=(title?`<h2>${title}</h2>`:'')+items.map((it,n)=>`${it.sec?`<h3 class="qsec">${it.sec}</h3>`:''}<div class="q${it.part&&it.part!=='أ'?' qpart':''}" data-n="${n}"><div class="qmeta">${g?tagHTML(it,g):''}${marks?`<span class="mk">[${ar(it.marks)}]</span>`:''}</div><div class="qt"><span class="qn">${num(it,n)}</span>${it.q}</div>${
   it.type==='mc'?`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${o}</button>`).join('')}</div>`
@@ -142,7 +143,7 @@ function home(){setG(10);
  <form class="sbox" id="hs" role="search"><input type="search" id="hq" placeholder="درس أو مصطلح أو مختبر" aria-label="ابحث في المنصة" maxlength="60" enterkeyhint="search"><button class="btn" type="submit">${ic('find')} بحث</button></form>
  <h2 class="sec">١. اختر صفك</h2>
  <div class="grades">${GR.map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<article class="gcard" style="--g:${c.color}"><a class="band" href="#g${g}"><span>${GNAME[g]}</span><b>${ar(g)}</b></a><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${nw(c.units.length,'u')} · ${nw(n,'l')} · أنجزت ${ar(p)}٪</small></div><div class="sems">${(hasSem(g)?[1,2]:[1]).map(k=>{const us=c.units.filter(u=>(u.s||1)===k);return `<a href="#g${g}-${k}" aria-label="${GNAME[g]} – ${SEM[k]}"><b>${k===1?'الفصل الأول':'الفصل الثاني'}</b><small>${nw(us.length,'u')} · ${nw(us.reduce((a,u)=>a+u.L.length,0),'l')}</small></a>`}).join('')}</div></article>`}).join('')}</div>
- <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':i==='bank'?'#bank':i==='err'?'#err':i==='law'?'#laws':i==='ws'?'#ws':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
+ <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':i==='bank'?'#bank':i==='err'?'#err':i==='law'?'#laws':i==='ws'?'#ws':i==='level'?'#level':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
  <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان) · <a href="#me">عن المنصة</a>. يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
  $('#hs').onsubmit=e=>{e.preventDefault();SQ=$('#hq').value.trim();location.hash='search'};
@@ -168,8 +169,8 @@ const B12=()=>XB[12].it(),EX12=()=>XEX(12);
 const spr=(d,f,y,h,w,alt)=>`<span class="spr" role="img" aria-label="${alt}" title="اضغط للتكبير" tabindex="0" style="aspect-ratio:${w}/${h}"><img src="assets/${d}/${f}.webp" style="margin-top:-${(y/w*100).toFixed(4)}%" loading="lazy" alt=""></span>`;
 
 const prio=(g,u)=>{const m=ASSESS.BP[g].units[u-1];return g===10?semOf(10,u)===1&&m>=7:g===9?semOf(9,u)===1&&m>=5:false};
-const FEATS=[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','قصيرة لكل وحدة ونهائية وفق جدول المواصفات'],['bank','بنك الاختبارات السابقة',`${nw(bankAll(9).length+bankAll(10).length,'q')} من ${ar(15)} اختبارًا نهائيًا – التاسع والعاشر، و${nw(XEX(11).length+EX12().length,'x')} للحادي عشر والثاني عشر بنماذج إجابتها`],['law','قوانين الفصل','كل قوانين الفصل مجمّعة وجاهزة للطباعة'],['ws','أوراق عمل وواجبات','ورقة للطباعة مع نموذج إجابتها، أو واجب ترسله برابط'],['err','دفتر الأخطاء','أسئلة أخطأت فيها لتعيد حلها']];
-function hub(kind){const f=FEATS.find(x=>x[0]===kind);if(!f||kind==='lab'||kind==='bank'||kind==='err'||kind==='law'||kind==='ws')return notFound();
+const FEATS=[['sum','ملخصات','نقاط مركّزة ومعادلات ومصطلحات'],['show','عروض تقديمية','شرائح لكل درس'],['video','فيديو بصوت','شرح متحرك مع ترجمة'],['lab','مختبرات افتراضية',`${ar(Object.keys(LABS).length)} محاكاة تفاعلية`],['game','ألعاب تعليمية','مطابقة، سباق، صح أم خطأ، حروف'],['test','اختبارات','قصيرة لكل وحدة ونهائية وفق جدول المواصفات'],['bank','بنك الاختبارات السابقة',`${nw(bankAll(9).length+bankAll(10).length,'q')} من ${ar(15)} اختبارًا نهائيًا – التاسع والعاشر، و${nw(XEX(11).length+EX12().length,'x')} للحادي عشر والثاني عشر بنماذج إجابتها`],['law','قوانين الفصل','كل قوانين الفصل مجمّعة وجاهزة للطباعة'],['ws','أوراق عمل وواجبات','ورقة للطباعة مع نموذج إجابتها، أو واجب ترسله برابط'],['level','تحليل المستوى','نقاط قوتك وضعفك والدرس المقترح لك'],['err','دفتر الأخطاء','أسئلة أخطأت فيها لتعيد حلها']];
+function hub(kind){const f=FEATS.find(x=>x[0]===kind);if(!f||kind==='lab'||kind==='bank'||kind==='err'||kind==='law'||kind==='ws'||kind==='level')return notFound();
  app.innerHTML=crumbs([[f[1]]])+`<div class="ghead"><div><h1>${f[1]}</h1><p>${kind==='test'?'الاختبارات مبنية وفق وثيقة تقويم تعلّم الطلبة: اختبار قصير لكل وحدة (١٠ درجات) واختبار نهائي تجريبي بجدول المواصفات.':'اختر الصف ثم الدرس.'}</p></div></div>
  <div class="hubtabs">${GR.map(g=>`<a class="btn alt" href="#x-${kind}" data-g="${g}">${GNAME[g]}</a>`).join('')}</div>
  ${GR.map(g=>`<div class="hubg" data-g="${g}" hidden><div class="units">${C[g].units.map((u,ui)=>`<section class="unit"><h3><span class="n">الوحدة ${UNAME[ui+1]}</span>${u.t}</h3>${kind==='test'
@@ -316,6 +317,7 @@ function labView(id){if(!LABS[id])return notFound();setG(LABS[id].g[0]);app.inne
 function me(){setG(10);const done=Object.keys(S.les).length;
  app.innerHTML=crumbs([['تقدّمي']])+`<div class="ghead"><div><h1>${S.name?esc(S.name):'تقدّمي'}</h1><p>تُحفظ بياناتك على هذا الجهاز فقط.</p></div></div>
  <div class="stat"><div><b>${ar(S.xp)}</b>نقطة خبرة</div><div><b>${ar(done)}</b>درسًا بدأتَه</div><div><b>${ar(Object.keys(S.tests).length)}</b>اختبار قصير</div><div><b>${ar(Object.keys(S.bk||{}).length)}</b>سؤالًا سابقًا حللته</div><div><b>${ar(Object.keys(S.finals).length)}</b>اختبار نهائي</div><a href="#err"><b>${ar(errKeys().length)}</b>في دفتر الأخطاء</a></div>
+ <p class="row" style="margin-top:14px"><a class="btn" href="#level">${ic('level')} تحليل مستواي ونقاط ضعفي</a></p>
  <div class="card" id="bkp"><h2>نسخ التقدّم إلى جهاز آخر</h2><p class="note">احفظ ملفًا أو انسخ الرمز، ثم استعده في الجهاز الآخر من هذا المكان نفسه. الاستعادة تضيف إلى تقدّمك الحالي وتُبقي أفضل نتائجك، ولا تمسح شيئًا.</p>
  <div class="row"><button class="btn" id="bfile" type="button">حفظ ملف</button><button class="btn alt" id="bcopy" type="button">نسخ الرمز</button></div>
  <textarea id="bout" class="code" readonly hidden aria-label="رمز التقدّم" rows="3"></textarea>
@@ -326,7 +328,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  <div class="card"><h2>الإعدادات</h2><div class="row"><input class="name" id="nm" value="${esc(S.name)}" placeholder="اسمك" aria-label="الاسم" maxlength="30"><button class="btn" id="sv" type="button">حفظ الاسم</button><button class="btn alt" id="rs" type="button">مسح التقدّم</button></div></div>`;
  backupUI();
  $('#sv').onclick=()=>{S.name=$('#nm').value.trim();save();toast('تم الحفظ')};
- $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{}};save();me();toast('تم مسح التقدّم')};
+ $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{},an:{}};save();me();toast('تم مسح التقدّم')};
 }
 /* ---------- دفتر الأخطاء ---------- */
 const lessonOfKey=k=>getLesson(...k.split('|')[0].split('-').map(Number));
@@ -356,6 +358,7 @@ let SQ='',SIDX=null;
 function sindex(){if(SIDX)return SIDX;SIDX=[];
  GR.forEach(g=>lessonsOf(g).forEach(x=>{const l=x.l;SIDX.push({kind:'درس',ic:'sum',g,href:'l'+x.id,t:l.t,sub:`${SEM[semOf(g,x.u)]} · ${x.unit.t}`,nt:norm(l.t),nu:norm(x.unit.t),terms:(l.k||[]).map(([a,b])=>({a,b,n:norm(a)})),body:norm([...(l.p||[]),...(l.e||[]).flat(),...(l.k||[]).flat()].join(' '))})}));
  Object.entries(LABS).forEach(([k,v])=>SIDX.push({kind:'مختبر',ic:'lab',g:v.g[0],href:'lab-'+k,t:v.t,sub:v.d,nt:norm(v.t),nu:'',terms:[],body:norm(v.d||'')}));
+ [['تحليل المستوى','نقاط القوة والضعف والدرس المقترح','level','level'],['كشف درجات الواجبات','للمعلم: ترتيب نتائج الواجب في جدول','marks','ws']].forEach(([t,sub,href,ic])=>SIDX.push({kind:'صفحة',ic,g:10,href,t,sub,nt:norm(t),nu:'',terms:[],body:norm(sub)}));
  GR.forEach(g=>{[1,2].forEach(s=>SIDX.push({kind:'صفحة',ic:'law',g,href:`laws${g}-${s}`,t:`قوانين ${GNAME[g]}`,sub:SEM[s],nt:norm('قوانين '+GNAME[g]),nu:norm(SEM[s]),terms:[],body:''}));SIDX.push({kind:'صفحة',ic:'ws',g,href:`ws${g}-1`,t:`أوراق عمل ${GNAME[g]}`,sub:'ورقة للطباعة مع نموذج إجابتها',nt:norm('اوراق عمل '+GNAME[g]),nu:'',terms:[],body:''})});
  return SIDX}
 function search(q){const ws=norm(q).split(' ').filter(Boolean).map(stem);if(!ws.length)return[];
@@ -381,18 +384,19 @@ const packS=()=>BK+b64(JSON.stringify(S));
 /* لا يُقبل من الرمز إلا المفاتيح والأرقام المعروفة، لأن قيمه تُعرض في الصفحات */
 function unpackS(code){code=String(code).replace(/[\s\u200e\u200f\ufeff]/g,'');if(!code.startsWith(BK))throw 0;const d=JSON.parse(ub64(code.slice(BK.length)));if(!d||typeof d!=='object'||Array.isArray(d))throw 0;
  const num=(v,m)=>{v=Math.round(Number(v));return isFinite(v)?Math.min(m,Math.max(0,v)):0},ob=o=>Object.entries(o&&typeof o==='object'?o:{});
- const r={name:typeof d.name==='string'?d.name.slice(0,30):'',les:{},tests:{},finals:{},xp:num(d.xp,1e7),bk:{},wr:{},hw:{}};
+ const r={name:typeof d.name==='string'?d.name.slice(0,30):'',les:{},tests:{},finals:{},xp:num(d.xp,1e7),bk:{},wr:{},hw:{},an:{}};
  ob(d.les).forEach(([k,v])=>{const p=k.split('-').map(Number);if(/^\d+-\d+-\d+$/.test(k)&&getLesson(...p)&&v){const o={v:{},q:num(v.q,100)};TABS.forEach(([t])=>{if(v.v&&v.v[t])o.v[t]=1});r.les[k]=o}});
  ob(d.tests).forEach(([k,v])=>{if(/^(9|10|11|12)-\d+$/.test(k))r.tests[k]=num(v,100)});
  ob(d.finals).forEach(([k,v])=>{if(/^(9|10|11|12)(-2)?$/.test(k))r.finals[k]=num(v,100)});
  ob(d.bk).forEach(([k,v])=>{if(/^[\w:.-]{1,40}$/.test(k)&&v)r.bk[k]=1});
  ob(d.wr).forEach(([k,v])=>{if(qidx().has(k))r.wr[k]=num(v,999)||1});
+ ob(d.an).forEach(([k,v])=>{if(/^\d+-\d+-\d+$/.test(k)&&getLesson(...k.split('-').map(Number))&&v){const o={n:num(v.n,1e6)};['k','a','r'].forEach(g=>{const c=v[g];if(Array.isArray(c)){const t=Math.min(1e3,Math.max(0,+c[1]||0));o[g]=[Math.min(t,Math.max(0,+c[0]||0)),t]}});r.an[k]=o}});
  ob(d.hw).forEach(([k,v])=>{if(/^[A-Z0-9]{1,5}$/.test(k)&&v)r.hw[k]={n:num(v.n,999)||1,f:num(v.f,100),b:num(v.b,100)}});
  if(typeof d.last==='string'&&/^\d+-\d+-\d+$/.test(d.last)&&getLesson(...d.last.split('-').map(Number)))r.last=d.last;
  return r}
 function mergeS(r){if(!S.name)S.name=r.name;S.xp=Math.max(S.xp,r.xp);if(!S.last&&r.last)S.last=r.last;
  for(const k in r.les){const o=L(k);Object.assign(o.v,r.les[k].v);o.q=Math.max(o.q,r.les[k].q)}
- ['tests','finals','wr'].forEach(f=>{for(const k in r[f])S[f][k]=Math.max(S[f][k]||0,r[f][k])});S.hw=Object.assign({},r.hw,S.hw);Object.assign(S.bk,r.bk);save()}
+ ['tests','finals','wr'].forEach(f=>{for(const k in r[f])S[f][k]=Math.max(S[f][k]||0,r[f][k])});S.hw=Object.assign({},r.hw,S.hw);for(const k in r.an)if(!S.an[k]||r.an[k].n>S.an[k].n)S.an[k]=r.an[k];Object.assign(S.bk,r.bk);save()}
 function backupUI(){
  const msg=(t,bad)=>{const m=$('#bmsg');m.textContent=t;m.className=bad?'bad':'good'};
  const out=()=>{const o=$('#bout');o.hidden=false;o.value=packS();return o};
@@ -427,6 +431,8 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m,toSem;
  else if(h==='search')searchView();
  else if(h==='err')errView();
  else if(m=h.match(/^laws(?:(\d+)-([12]))?$/)){const g=m[1]?+m[1]:HUBG;if(C[g]){HUBG=g;setG(g);PAPER.laws(PAPI,g,+(m[2]||1))}else notFound()}
+ else if(h==='marks')MARKS.view(PAPI);
+ else if(h==='level')LEVEL.view(PAPI);
  else if(/^hw\d/.test(h))HW.student(PAPI,h);
  else if(m=h.match(/^ws(?:(\d+)-(\d+))?$/)){if(!m[1])PAPER.sheet(PAPI);else if(getLesson(+m[1],+m[2],1))PAPER.sheet(PAPI,+m[1],+m[2]);else notFound()}
  else notFound();

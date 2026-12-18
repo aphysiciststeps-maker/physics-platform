@@ -3,8 +3,11 @@
    ناتج t يساوي a × w دائمًا (يفحصه اختبار آلي). المفتاح: الصف-الوحدة-الدرس. */
 window.GEN=(()=>{
 const G={};
-const r=(a,b,s=1)=>{const n=Math.round((b-a)/s);return +(a+s*Math.floor(Math.random()*(n+1))).toFixed(6)};
-const p=(...a)=>a[Math.random()*a.length|0];
+/* المولّد العشوائي قابل للتثبيت ببذرة، ليحصل الطالب نفسه على الأرقام نفسها في الواجب */
+let rnd=Math.random;
+const seeded=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const r=(a,b,s=1)=>{const n=Math.round((b-a)/s);return +(a+s*Math.floor(rnd()*(n+1))).toFixed(6)};
+const p=(...a)=>a[rnd()*a.length|0];
 const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',up=n=>String(n).replace(/\d/g,d=>SUP[d]).replace('-','⁻');
 const sc=(m,e)=>`${m} × 10${up(e)}`;/* ‎3.2 × 10⁻¹⁹ */
 const S3=x=>{if(x===0)return '0';const v=Math.abs(x);if(v>=1e5||v<1e-3){let e=Math.floor(Math.log10(v)),m=+(x/10**e).toPrecision(3);if(Math.abs(m)>=10){m/=10;e++}return sc(m,e)}return String(+x.toPrecision(3))};
@@ -201,6 +204,10 @@ add('12-9-4',()=>{const T=r(2,30);return{q:`نظير مشع عمر نصفه با
 let last='';
 function make(ids){const pool=ids.filter(i=>G[i]).flatMap(i=>G[i].map((f,k)=>({i,f,k})));if(!pool.length)return null;
  let x;for(let n=0;n<8;n++){x=p(...pool);if(x.i+x.k!==last||pool.length===1)break}last=x.i+x.k;
- const o=x.f();return{id:x.i,...o,eq:o.w?`${o.t} = ${S3(o.a*o.w)} ${o.b} = ${S3(o.a)} ${o.u}`:`${o.t}${o.chk?'':' = '+S3(o.a)+' '+o.u}${o.chk?` ⇒ r = ${S3(o.a)}°`:''}`,show:S3(o.a)}}
-return{G,make,has:ids=>ids.some(i=>G[i]),S3};
+ return dress(x.i,x.f())}
+const dress=(id,o)=>({id,...o,eq:o.w?`${o.t} = ${S3(o.a*o.w)} ${o.b} = ${S3(o.a)} ${o.u}`:`${o.t}${o.chk?'':' = '+S3(o.a)+' '+o.u}${o.chk?` ⇒ r = ${S3(o.a)}°`:''}`,show:S3(o.a)});
+/* القالب k من درس id بأرقام تحددها البذرة (k ترتيب القالب: أضف القوالب الجديدة في آخر الدرس حتى لا تتغير الواجبات المرسلة) */
+function at(id,k,seed){const f=G[id]&&G[id][k];if(!f)return null;rnd=seeded(seed);try{return dress(id,f())}finally{rnd=Math.random}}
+const count=id=>(G[id]||[]).length;
+return{G,make,at,count,has:ids=>ids.some(i=>G[i]),S3};
 })();
