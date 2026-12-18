@@ -116,12 +116,12 @@ const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">�
 
 function home(){setG(10);
  const last=S.last&&getLesson(...S.last.split('-').map(Number));
- app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصف التاسع (الفصلان الأول والثاني) · الصفوف العاشر والحادي عشر والثاني عشر (الفصل الأول)</p>
+ app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصفوف التاسع والعاشر والحادي عشر والثاني عشر · الفصلان الدراسيان الأول والثاني</p>
  <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} 👋 رصيدك <b>${ar(S.xp)}</b> نقطة</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
  ${last?`<p style="margin-top:14px"><a class="btn" href="#l${last.id}">تابع من حيث توقفت: ${last.l.t} ←</a></p>`:''}</div><div class="atom"><canvas id="heroc" aria-label="رسم متحرك لذرة" role="img"></canvas><p class="by"><span>تصميم وإعداد</span><b>المعلم سليمان بن سالم العامري</b></p></div></section>
  <ol class="steps3"><li><b>١</b><span>اختر صفك</span></li><li><b>٢</b><span>اختر الدرس</span></li><li><b>٣</b><span>تعلّم بالترتيب: ملخص ← عرض ← فيديو ← مختبر ← لعبة ← تمارين</span></li></ol>
  <h2 class="sec">١. اختر صفك</h2>
- <div class="grades">${GR.map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<a class="gcard" href="#g${g}" style="--g:${c.color}"><div class="band"><span>${GNAME[g]}</span><b>${ar(g)}</b></div><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${nw(c.units.length,'u')} · ${nw(n,'l')} · أنجزت ${ar(p)}٪</small></div></a>`}).join('')}</div>
+ <div class="grades">${GR.map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<article class="gcard" style="--g:${c.color}"><a class="band" href="#g${g}"><span>${GNAME[g]}</span><b>${ar(g)}</b></a><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${nw(c.units.length,'u')} · ${nw(n,'l')} · أنجزت ${ar(p)}٪</small></div><div class="sems">${(hasSem(g)?[1,2]:[1]).map(k=>{const us=c.units.filter(u=>(u.s||1)===k);return `<a href="#g${g}-${k}" aria-label="${GNAME[g]} – ${SEM[k]}"><b>${k===1?'الفصل الأول':'الفصل الثاني'}</b><small>${nw(us.length,'u')} · ${nw(us.reduce((a,u)=>a+u.L.length,0),'l')}</small></a>`}).join('')}</div></article>`}).join('')}</div>
  <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':i==='bank'?'#bank':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
  <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان) · <a href="#me">عن المنصة</a>. يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
@@ -301,9 +301,9 @@ function notFound(){app.innerHTML='<div class="empty"><h2>الصفحة غير م
 
 let LASTBASE=null;
 function animIn(el){if(!el)return;el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
-function route(){runClean();const h=location.hash.slice(1)||'home';let m;
+function route(){runClean();const h=location.hash.slice(1)||'home';let m,toSem;
  if(h==='home')home();
- else if(m=h.match(/^g(\d+)$/))C[m[1]]?grade(+m[1]):notFound();
+ else if(m=h.match(/^g(\d+)(?:-([12]))?$/)){C[m[1]]?grade(+m[1]):notFound();toSem=m[2]}
  else if(m=h.match(/^l(\d+)-(\d+)-(\d+)(?:-(\w+))?$/))lesson(+m[1],+m[2],+m[3],m[4]);
  else if(m=h.match(/^r(\d+)-(\d+)$/))review(+m[1],+m[2]);
  else if(m=h.match(/^t(\d+)-(\d+)$/))exam(+m[1],+m[2]);
@@ -321,6 +321,8 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m;
  const base=h.replace(/^(l\d+-\d+-\d+)(-[a-z]+)?$/,'$1');
  if(base===LASTBASE&&$('#pane'))animIn($('#pane'));else{animIn(app);window.scrollTo(0,0)}
  LASTBASE=base;if(window.ILLUS)ILLUS.settle(app);
+ /* الانتقال إلى قسم الفصل المختار من بطاقة الصف */
+ const se=toSem&&$('#sem'+toSem);if(se)se.scrollIntoView({behavior:'instant',block:'start'});
 }
 addEventListener('hashchange',route);route();
 
