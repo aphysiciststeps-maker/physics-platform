@@ -145,10 +145,11 @@ function home(){setG(10);
  <h2 class="sec">١. اختر صفك</h2>
  <div class="grades">${GR.map(g=>{const c=C[g];const n=lessonsOf(g).length;const p=gradeProgress(g);return `<article class="gcard" style="--g:${c.color}"><a class="band" href="#g${g}"><span>${GNAME[g]}</span><b>${ar(g)}</b></a><div class="body"><div class="meter" aria-label="التقدّم"><i style="width:${p}%"></i></div><small>${nw(c.units.length,'u')} · ${nw(n,'l')} · أنجزت ${ar(p)}٪</small></div><div class="sems">${(hasSem(g)?[1,2]:[1]).map(k=>{const us=c.units.filter(u=>(u.s||1)===k);return `<a href="#g${g}-${k}" aria-label="${GNAME[g]} – ${SEM[k]}"><b>${k===1?'الفصل الأول':'الفصل الثاني'}</b><small>${nw(us.length,'u')} · ${nw(us.reduce((a,u)=>a+u.L.length,0),'l')}</small></a>`}).join('')}</div></article>`}).join('')}</div>
  <h2 class="sec">أو تصفّح حسب النوع</h2><div class="feat">${FEATS.map(([i,a,b])=>`<a href="${i==='lab'?'#labs':i==='bank'?'#bank':i==='err'?'#err':i==='law'?'#laws':i==='ws'?'#ws':i==='level'?'#level':'#x-'+i}">${ic(i,'ico')}<b>${a}</b><small>${b}</small></a>`).join('')}</div>
+ ${COUNT.html()}
  <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان) · <a href="#me">عن المنصة</a>. يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
  $('#hs').onsubmit=e=>{e.preventDefault();SQ=$('#hq').value.trim();location.hash='search'};
- heroAnim($('#heroc'));
+ heroAnim($('#heroc'));COUNT.draw();
 }
 /* صياغة العدد مع المعدود */
 const NW={x:['امتحان واحد','امتحانان','امتحانات','امتحانًا'],u:['وحدة واحدة','وحدتان','وحدات','وحدة'],l:['درس واحد','درسان','دروس','درسًا'],d:['درجة واحدة','درجتان','درجات','درجة'],i:['مفردة واحدة','مفردتان','مفردات','مفردة'],q:['سؤال واحد','سؤالان','أسئلة','سؤالًا'],w:['قانون واحد','قانونان','قوانين','قانونًا']};
@@ -325,7 +326,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  <h3>استعادة التقدّم</h3><textarea id="bin" class="code" rows="3" placeholder="الصق الرمز هنا" aria-label="الصق رمز التقدّم"></textarea>
  <div class="row"><button class="btn" id="brest" type="button">استعادة من الرمز</button><label class="btn alt">اختيار ملف<input type="file" id="bpick" accept=".txt,text/plain" class="vh"></label></div><p id="bmsg" role="status"></p></div>
  ${GR.map(g=>`<div class="card" style="--g:${C[g].color}"><h2>${GNAME[g]} — ${ar(gradeProgress(g))}٪</h2><div class="meter"><i style="width:${gradeProgress(g)}%"></i></div>${C[g].units.map((u,k)=>`<p style="margin:8px 0 0">الوحدة ${UNAME[k+1]}: ${u.t} — الاختبار القصير: <b>${S.tests[`${g}-${k+1}`]!=null?ar(S.tests[`${g}-${k+1}`])+'٪':'لم يُجرَ'}</b></p>`).join('')}${(hasSem(g)?[1,2]:[0]).map(s=>{const f=S.finals[finKey(g,s)];return `<p>الاختبار النهائي التجريبي${s?' – '+SEM[s]:''}: <b>${f!=null?ar(f)+'٪':'لم يُجرَ'}</b></p>`}).join('')}</div>`).join('')}
- <div class="card about"><h2>عن المنصة</h2><p>منصة «فيزيائي» التفاعلية لمادة الفيزياء للصفوف التاسع والعاشر والحادي عشر والثاني عشر بفصليها الدراسيين الأول والثاني، مبنية على كتب الطالب والنشاط في سلطنة عُمان.</p><p>فكرة وتصميم وإعداد: <b>المعلم سليمان بن سالم العامري</b></p><p class="note">راوي الأفلام صوت اصطناعي مولَّد بنموذج Supertonic 3. </p><p class="note">© ٢٠٢٦ سليمان بن سالم العامري — جميع الحقوق محفوظة.</p></div>
+ <div class="card about"><h2>عن المنصة</h2><p>منصة «فيزيائي» التفاعلية لمادة الفيزياء للصفوف التاسع والعاشر والحادي عشر والثاني عشر بفصليها الدراسيين الأول والثاني، مبنية على كتب الطالب والنشاط في سلطنة عُمان.</p><p>فكرة وتصميم وإعداد: <b>المعلم سليمان بن سالم العامري</b></p><p class="note">راوي الأفلام صوت اصطناعي مولَّد بنموذج Supertonic 3. </p><p class="note">عدد الزوار والمثبّتين في الصفحة الرئيسية تقريبي: يُحسب كل متصفح مرة واحدة عبر خدمة Abacus، ولا يُرسل إليها اسم الطالب ولا نتائجه.</p><p class="note">© ٢٠٢٦ سليمان بن سالم العامري — جميع الحقوق محفوظة.</p></div>
  <div class="card"><h2>الإعدادات</h2><div class="row"><input class="name" id="nm" value="${esc(S.name)}" placeholder="اسمك" aria-label="الاسم" maxlength="30"><button class="btn" id="sv" type="button">حفظ الاسم</button><button class="btn alt" id="rs" type="button">مسح التقدّم</button></div></div>`;
  backupUI();
  $('#sv').onclick=()=>{S.name=$('#nm').value.trim();save();toast('تم الحفظ')};
@@ -451,6 +452,7 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 if(!standalone())ib.style.display='grid';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 addEventListener('appinstalled',()=>{ib.style.display='none';toast('تم تثبيت التطبيق')});
+COUNT.start();
 function installHelp(){
  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
  let framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
