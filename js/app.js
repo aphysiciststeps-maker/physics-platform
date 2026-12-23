@@ -34,7 +34,9 @@ const ic=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" width="20" height=
 /* ---------- storage ---------- */
 let S={name:'',les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{},an:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('phy.v1')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('phy.v1',JSON.stringify(S))}catch(e){}};
+const rawSave=()=>{try{localStorage.setItem('phy.v1',JSON.stringify(S))}catch(e){}};
+/* بعد كل حفظ: سلسلة الأيام والرتبة والأوسمة (js/fun.js) */
+const save=()=>{rawSave();if(window.FUN)FUN.after()};
 const L=id=>S.les[id]||(S.les[id]={v:{},q:0});
 const mark=(id,tab)=>{const r=L(id);if(!r.v[tab]){r.v[tab]=1;S.xp+=5;save()}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)};
@@ -81,7 +83,7 @@ function numOK(v,a){const x=parseNum(v);if(!isFinite(x))return false;if(a===0)re
 
 /* ---------- quiz engine ---------- */
 function quiz(box,items,{exam=false,onDone,title='',g=0,marks=false,units=null}={}){
- const ans=new Array(items.length).fill(null);let finished=false;const logged=new Set();
+ const ans=new Array(items.length).fill(null);let finished=false;if(window.FUN)FUN.reset();const logged=new Set();
  /* الخطأ يدخل دفتر الأخطاء، والإجابة الصحيحة لاحقًا تزيله؛ السؤال المتروك لا يُسجَّل */
  const log=(n,ok)=>{const it=items[n],k=it.key;if(logged.has(n)||ans[n]===null||ans[n]==='')return;logged.add(n);const lid=it.lid||(k&&k.split('|')[0]);if(lid){LEVEL.log(S,lid,it.goal,ok);save()}if(!k)return;if(ok)delete S.wr[k];else S.wr[k]=(S.wr[k]||0)+1;save()};
  const num=(it,n)=>it.no?`${ar(it.no)}${it.part?` ${it.part})`:'.'}`:`${ar(n+1)}.`;
@@ -89,21 +91,21 @@ function quiz(box,items,{exam=false,onDone,title='',g=0,marks=false,units=null}=
   it.type==='mc'?`<div class="opts">${it.opts.map((o,k)=>`<button class="opt" type="button" data-k="${k}">${o}</button>`).join('')}</div>`
   :`<div class="numin"><input inputmode="decimal" aria-label="الإجابة" placeholder="الإجابة"> <span class="ltr">${it.unit}</span>${exam?'':'<button class="btn sm" type="button">تحقّق</button>'}</div>`
  }<div class="fb"></div></div>`).join('')+`<div class="row" style="margin-top:14px">${exam?'<button class="btn" type="button" id="submit">تسليم الإجابات</button>':''}</div><div id="result"></div>`;
- const show=(n)=>{const it=items[n],q=$$('.q',box)[n],fb=$('.fb',q);const ok=it.type==='mc'?ans[n]===it.ans:numOK(ans[n],it.ans);log(n,ok);
+ const show=(n,fx)=>{const it=items[n],q=$$('.q',box)[n],fb=$('.fb',q);const ok=it.type==='mc'?ans[n]===it.ans:numOK(ans[n],it.ans);log(n,ok);
   if(it.type==='mc'){$$('.opt',q).forEach((b,k)=>{b.disabled=true;b.classList.remove('sel');if(k===it.ans)b.classList.add('ok');else if(k===ans[n])b.classList.add('no')})}
   else{const inp=$('input',q);inp.disabled=true;inp.style.borderColor=ok?'var(--ok)':'var(--bad)';const b=$('button',q);if(b)b.disabled=true}
-  fb.className='fb show '+(ok?'good':'bad');fb.innerHTML=(ok?'<b>إجابة صحيحة ✓</b> ':'<b>إجابة غير صحيحة.</b> ')+(it.type==='num'?`الإجابة: <span class="ltr">${fmt(it.ans)} ${it.unit}</span>. `:'')+(it.exp||'');return ok};
+  fb.className='fb show '+(ok?'good':'bad');fb.innerHTML=(ok?'<b>إجابة صحيحة ✓</b> ':'<b>إجابة غير صحيحة.</b> ')+(it.type==='num'?`الإجابة: <span class="ltr">${fmt(it.ans)} ${it.unit}</span>. `:'')+(it.exp||'');if(fx&&window.FUN)FUN.answer(ok,q);return ok};
  const finish=()=>{if(finished)return;finished=true;let c=0,got=0,tot=0;const br={goal:{},lv:{},unit:{}};const add=(o,k,m,ok)=>{o[k]=o[k]||[0,0];o[k][1]+=m;if(ok)o[k][0]+=m};
   items.forEach((it,n)=>{const ok=show(n);if(ok)c++;const m=marks?it.marks:1;tot+=m;if(ok)got+=m;if(marks){add(br.goal,g<=10?it.goal:ASSESS.gk(g,it.goal),m,ok);add(br.lv,it.lv,m,ok);if(units)add(br.unit,it.u,m,ok)}});
   const pct=Math.round(got/tot*100);
   const tbl=(t,o,nm)=>`<table class="bp"><caption>${t}</caption><tr><th></th><th>درجتك</th><th>من</th></tr>${Object.keys(o).map(k=>`<tr><td>${nm(k)}</td><td>${ar(o[k][0])}</td><td>${ar(o[k][1])}</td></tr>`).join('')}</table>`;
   $('#result',box).innerHTML=`<div class="score" style="margin-top:14px"><b>${ar(pct)}٪</b>${marks?`درجتك ${ar(got)} من ${ar(tot)}`:`${ar(c)} من ${ar(items.length)} إجابات صحيحة`}<br>${pct>=90?'ممتاز! أداء رائع':pct>=70?'جيد جدًا، راجع الأخطاء':pct>=50?'جيد، تحتاج إلى مراجعة بعض المفاهيم':'راجع ملخص الدرس ثم أعد المحاولة'}</div>${marks?`<div class="bps">${tbl('حسب أهداف التقويم',br.goal,k=>g<=10?ASSESS.GOALS10[k]:(k==='k'?'AO1 المعرفة والفهم':'AO2 التطبيق والتحليل والتقييم'))}${tbl('حسب مستوى الصعوبة',br.lv,k=>ASSESS.LV[k])}${units?tbl('حسب الوحدات',br.unit,k=>units[k-1]):''}</div>`:''}${items.some(it=>it.key&&S.wr[it.key])?`<p class="row errnote"><span>حُفظت أسئلتك الخاطئة في دفتر الأخطاء لتعيد حلها.</span><a class="btn alt sm" href="#err">${ic('err')} دفتر الأخطاء</a></p>`:''}`;
-  const s=$('#submit',box);if(s)s.remove();S.xp+=c*2;save();onDone&&onDone(pct,{got,tot,wrong:items.map((it,n)=>(it.type==='mc'?ans[n]===it.ans:numOK(ans[n],it.ans))?0:n+1).filter(Boolean)});$('#result',box).scrollIntoView({behavior:'smooth',block:'center'})};
+  const s=$('#submit',box);if(s)s.remove();S.xp+=c*2;save();if(window.FUN)FUN.done(pct);onDone&&onDone(pct,{got,tot,wrong:items.map((it,n)=>(it.type==='mc'?ans[n]===it.ans:numOK(ans[n],it.ans))?0:n+1).filter(Boolean)});$('#result',box).scrollIntoView({behavior:'smooth',block:'center'})};
  const checkAll=()=>{if(!exam&&ans.every(a=>a!==null))finish()};
  box.addEventListener('click',e=>{const q=e.target.closest('.q');if(!q||finished)return;const n=+q.dataset.n,it=items[n];
   const o=e.target.closest('.opt');
-  if(o&&!o.disabled){ans[n]=+o.dataset.k;if(exam){$$('.opt',q).forEach(b=>b.classList.toggle('sel',b===o))}else{show(n);checkAll()}}
-  if(e.target.matches('.numin .btn')){const v=$('input',q).value;if(v.trim()===''){toast('اكتب إجابتك أولًا');return}ans[n]=v;show(n);checkAll()}});
+  if(o&&!o.disabled){ans[n]=+o.dataset.k;if(exam){$$('.opt',q).forEach(b=>b.classList.toggle('sel',b===o))}else{show(n,1);checkAll()}}
+  if(e.target.matches('.numin .btn')){const v=$('input',q).value;if(v.trim()===''){toast('اكتب إجابتك أولًا');return}ans[n]=v;show(n,1);checkAll()}});
  box.addEventListener('input',e=>{if(exam&&e.target.matches('.numin input')){ans[+e.target.closest('.q').dataset.n]=e.target.value}});
  box.addEventListener('keydown',e=>{if(!exam&&e.key==='Enter'&&e.target.matches('.numin input')){const b=$('.btn',e.target.parentNode);b&&b.click()}});
  const sb=$('#submit',box);if(sb)sb.onclick=()=>{const left=ans.filter(a=>a===null||a==='').length;if(left&&!sb.dataset.c){sb.dataset.c=1;sb.textContent=`بقي ${ar(left)} سؤال دون إجابة — اضغط مرة أخرى للتسليم`;return}finish()};
@@ -138,8 +140,9 @@ const crumbs=a=>`<nav class="crumbs" aria-label="المسار"><a href="#home">�
 function home(){setG(10);
  const last=S.last&&getLesson(...S.last.split('-').map(Number));
  app.innerHTML=`<section class="hero"><div><h1>تعلّم الفيزياء خطوة بخطوة</h1><p>الصفوف التاسع والعاشر والحادي عشر والثاني عشر · الفصلان الدراسيان الأول والثاني</p>
- <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} 👋 رصيدك <b>${ar(S.xp)}</b> نقطة</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
+ <div class="row">${S.name?`<span>أهلًا ${esc(S.name)} 👋 جاهز لمغامرة اليوم؟</span>`:`<input class="name" id="nm" placeholder="اكتب اسمك" aria-label="اسمك" maxlength="30"><button class="btn" id="nmb" type="button">ابدأ</button>`}</div>
  ${last?`<p style="margin-top:14px"><a class="btn" href="#l${last.id}">تابع من حيث توقفت: ${last.l.t} ←</a></p>`:''}</div><div class="atom"><canvas id="heroc" aria-label="رسم متحرك لذرة" role="img"></canvas><p class="by"><span>تصميم وإعداد</span><b>المعلم سليمان بن سالم العامري</b></p></div></section>
+ ${FUN.card()}
  <ol class="steps3"><li><b>١</b><span>اختر صفك</span></li><li><b>٢</b><span>اختر الدرس</span></li><li><b>٣</b><span>تعلّم بالترتيب: ملخص ← عرض ← فيديو ← مختبر ← لعبة ← تمارين</span></li></ol>
  <form class="sbox" id="hs" role="search"><input type="search" id="hq" placeholder="درس أو مصطلح أو مختبر" aria-label="ابحث في المنصة" maxlength="60" enterkeyhint="search"><button class="btn" type="submit">${ic('find')} بحث</button></form>
  <h2 class="sec">١. اختر صفك</h2>
@@ -149,7 +152,7 @@ function home(){setG(10);
  <p class="foot">المحتوى مبني على كتب الطالب والنشاط لمادة الفيزياء (سلطنة عُمان) · <a href="#me">عن المنصة</a>. يعمل التطبيق دون إنترنت بعد تثبيته.</p>`;
  const b=$('#nmb');if(b)b.onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();home()}};
  $('#hs').onsubmit=e=>{e.preventDefault();SQ=$('#hq').value.trim();location.hash='search'};
- heroAnim($('#heroc'));COUNT.draw();
+ heroAnim($('#heroc'));COUNT.draw();FUN.bindCard();
 }
 /* صياغة العدد مع المعدود */
 const NW={x:['امتحان واحد','امتحانان','امتحانات','امتحانًا'],u:['وحدة واحدة','وحدتان','وحدات','وحدة'],l:['درس واحد','درسان','دروس','درسًا'],d:['درجة واحدة','درجتان','درجات','درجة'],i:['مفردة واحدة','مفردتان','مفردات','مفردة'],q:['سؤال واحد','سؤالان','أسئلة','سؤالًا'],w:['قانون واحد','قانونان','قوانين','قانونًا']};
@@ -320,6 +323,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  app.innerHTML=crumbs([['تقدّمي']])+`<div class="ghead"><div><h1>${S.name?esc(S.name):'تقدّمي'}</h1><p>تُحفظ بياناتك على هذا الجهاز فقط.</p></div></div>
  <div class="stat"><div><b>${ar(S.xp)}</b>نقطة خبرة</div><div><b>${ar(done)}</b>درسًا بدأتَه</div><div><b>${ar(Object.keys(S.tests).length)}</b>اختبار قصير</div><div><b>${ar(Object.keys(S.bk||{}).length)}</b>سؤالًا سابقًا حللته</div><div><b>${ar(Object.keys(S.finals).length)}</b>اختبار نهائي</div><a href="#err"><b>${ar(errKeys().length)}</b>في دفتر الأخطاء</a></div>
  <p class="row" style="margin-top:14px"><a class="btn" href="#level">${ic('level')} تحليل مستواي ونقاط ضعفي</a></p>
+ ${FUN.meHTML()}
  <div class="card" id="bkp"><h2>نسخ التقدّم إلى جهاز آخر</h2><p class="note">احفظ ملفًا أو انسخ الرمز، ثم استعده في الجهاز الآخر من هذا المكان نفسه. الاستعادة تضيف إلى تقدّمك الحالي وتُبقي أفضل نتائجك، ولا تمسح شيئًا.</p>
  <div class="row"><button class="btn" id="bfile" type="button">حفظ ملف</button><button class="btn alt" id="bcopy" type="button">نسخ الرمز</button></div>
  <textarea id="bout" class="code" readonly hidden aria-label="رمز التقدّم" rows="3"></textarea>
@@ -328,7 +332,7 @@ function me(){setG(10);const done=Object.keys(S.les).length;
  ${GR.map(g=>`<div class="card" style="--g:${C[g].color}"><h2>${GNAME[g]} — ${ar(gradeProgress(g))}٪</h2><div class="meter"><i style="width:${gradeProgress(g)}%"></i></div>${C[g].units.map((u,k)=>`<p style="margin:8px 0 0">الوحدة ${UNAME[k+1]}: ${u.t} — الاختبار القصير: <b>${S.tests[`${g}-${k+1}`]!=null?ar(S.tests[`${g}-${k+1}`])+'٪':'لم يُجرَ'}</b></p>`).join('')}${(hasSem(g)?[1,2]:[0]).map(s=>{const f=S.finals[finKey(g,s)];return `<p>الاختبار النهائي التجريبي${s?' – '+SEM[s]:''}: <b>${f!=null?ar(f)+'٪':'لم يُجرَ'}</b></p>`}).join('')}</div>`).join('')}
  <div class="card about"><h2>عن المنصة</h2><p>منصة «فيزيائي» التفاعلية لمادة الفيزياء للصفوف التاسع والعاشر والحادي عشر والثاني عشر بفصليها الدراسيين الأول والثاني، مبنية على كتب الطالب والنشاط في سلطنة عُمان.</p><p>فكرة وتصميم وإعداد: <b>المعلم سليمان بن سالم العامري</b></p><p class="note">راوي الأفلام صوت اصطناعي مولَّد بنموذج Supertonic 3. </p><p class="note">عدد الزوار والمثبّتين في الصفحة الرئيسية تقريبي: يُحسب كل متصفح مرة واحدة عبر خدمة Abacus، ولا يُرسل إليها اسم الطالب ولا نتائجه.</p><p class="note">© ٢٠٢٦ سليمان بن سالم العامري — جميع الحقوق محفوظة.</p></div>
  <div class="card"><h2>الإعدادات</h2><div class="row"><input class="name" id="nm" value="${esc(S.name)}" placeholder="اسمك" aria-label="الاسم" maxlength="30"><button class="btn" id="sv" type="button">حفظ الاسم</button><button class="btn alt" id="rs" type="button">مسح التقدّم</button></div></div>`;
- backupUI();
+ backupUI();FUN.bindCard();
  $('#sv').onclick=()=>{S.name=$('#nm').value.trim();save();toast('تم الحفظ')};
  $('#rs').onclick=e=>{if(!e.target.dataset.c){e.target.dataset.c=1;e.target.textContent='اضغط مرة أخرى للتأكيد';return}S={name:S.name,les:{},tests:{},finals:{},xp:0,bk:{},wr:{},hw:{},an:{}};save();me();toast('تم مسح التقدّم')};
 }
@@ -394,9 +398,10 @@ function unpackS(code){code=String(code).replace(/[\s\u200e\u200f\ufeff]/g,'');i
  ob(d.wr).forEach(([k,v])=>{if(qidx().has(k))r.wr[k]=num(v,999)||1});
  ob(d.an).forEach(([k,v])=>{if(/^\d+-\d+-\d+$/.test(k)&&getLesson(...k.split('-').map(Number))&&v){const o={n:num(v.n,1e6)};['k','a','r'].forEach(g=>{const c=v[g];if(Array.isArray(c)){const t=Math.min(1e3,Math.max(0,+c[1]||0));o[g]=[Math.min(t,Math.max(0,+c[0]||0)),t]}});r.an[k]=o}});
  ob(d.hw).forEach(([k,v])=>{if(/^[A-Z0-9]{1,5}$/.test(k)&&v)r.hw[k]={n:num(v.n,999)||1,f:num(v.f,100),b:num(v.b,100)}});
+ if(d.fun&&typeof d.fun==='object'){const b={};FUN.BADGES.forEach(([id])=>{if(d.fun.b&&d.fun.b[id])b[id]=num(d.fun.b[id],1e13)||1});r.fun={b,bs:num(d.fun.bs,1e4),cb:num(d.fun.cb,1e4)}}
  if(typeof d.last==='string'&&/^\d+-\d+-\d+$/.test(d.last)&&getLesson(...d.last.split('-').map(Number)))r.last=d.last;
  return r}
-function mergeS(r){if(!S.name)S.name=r.name;S.xp=Math.max(S.xp,r.xp);if(!S.last&&r.last)S.last=r.last;
+function mergeS(r){if(r.fun){S.fun=S.fun||{};S.fun.b=Object.assign({},r.fun.b,S.fun.b||{});S.fun.bs=Math.max(S.fun.bs||0,r.fun.bs);S.fun.cb=Math.max(S.fun.cb||0,r.fun.cb)}if(!S.name)S.name=r.name;S.xp=Math.max(S.xp,r.xp);if(!S.last&&r.last)S.last=r.last;
  for(const k in r.les){const o=L(k);Object.assign(o.v,r.les[k].v);o.q=Math.max(o.q,r.les[k].q)}
  ['tests','finals','wr'].forEach(f=>{for(const k in r[f])S[f][k]=Math.max(S[f][k]||0,r[f][k])});S.hw=Object.assign({},r.hw,S.hw);for(const k in r.an)if(!S.an[k]||r.an[k].n>S.an[k].n)S.an[k]=r.an[k];Object.assign(S.bk,r.bk);save()}
 function backupUI(){
@@ -430,6 +435,7 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m,toSem;
  else if(m=h.match(/^x-(\w+)$/))hub(m[1]);
  else if(m=h.match(/^lab-(\w+)$/))labView(m[1]);
  else if(h==='me')me();
+ else if(h==='daily')FUN.daily();
  else if(h==='search')searchView();
  else if(h==='err')errView();
  else if(m=h.match(/^laws(?:(\d+)-([12]))?$/)){const g=m[1]?+m[1]:HUBG;if(C[g]){HUBG=g;setG(g);PAPER.laws(PAPI,g,+(m[2]||1))}else notFound()}
@@ -444,6 +450,7 @@ function route(){runClean();const h=location.hash.slice(1)||'home';let m,toSem;
  /* الانتقال إلى قسم الفصل المختار من بطاقة الصف */
  const se=toSem&&$('#sem'+toSem);if(se)se.scrollIntoView({behavior:'instant',block:'start'});
 }
+FUN.init({get S(){return S},get app(){return app},save,rawSave,toast,ar,setG,lessonsOf,mcItems,quiz,crumbs,GR,GNAME});
 addEventListener('hashchange',route);route();
 
 /* ---------- PWA ---------- */

@@ -14,7 +14,7 @@ let stop=()=>{};
 function hub(box,d){stop();
  box.innerHTML=`<div class="ggrid">${LIST.map(([k,t,s,ok])=>`<button class="gpick" type="button" data-g="${k}" ${ok(d)?'':'disabled style="opacity:.4"'}><b>${t}</b><small>${s}</small></button>`).join('')}</div><div class="stage" id="stage" hidden></div>`;
  box.onclick=e=>{const b=e.target.closest('.gpick');if(!b||b.disabled)return;stop();const old=$('#stage',box);const st=old.cloneNode(false);old.replaceWith(st);st.hidden=false;G[b.dataset.g](st,d,b.querySelector('b').textContent);st.scrollIntoView({behavior:'smooth',block:'start'})}}
-function end(st,score,max,again,name){stop();const pct=max?Math.round(score/max*100):0;window.PHY.addXP(Math.round(score));
+function end(st,score,max,again,name){stop();const pct=max?Math.round(score/max*100):0;window.PHY.addXP(Math.round(score));if(window.FUN)FUN.done(pct);
  st.innerHTML=`<div class="score"><b>${ar(score)}</b>نقاطك في «${name}»${max?` من ${ar(max)}`:''}<br>${pct>=80?'رائع! أنت بطل الفيزياء':pct>=50?'أحسنت، يمكنك تحقيق أكثر':'حاول مرة أخرى وستتحسّن'}</div><div class="row" style="margin-top:12px;justify-content:center"><button class="btn" type="button" id="again">العب مرة أخرى</button></div>`;
  $('#again',st).onclick=again}
 const G={
