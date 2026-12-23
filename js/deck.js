@@ -7,7 +7,9 @@ const f=n=>+(+n).toFixed(1);
 const AR=/[\u0600-\u06FF]/;
 const SV=(b,vb='0 0 480 300')=>`<svg viewBox="${vb}" class="ill dk-svg" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Cairo,Tahoma,sans-serif"><defs><radialGradient id="gP"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="${K.pos}"/></radialGradient><radialGradient id="gN"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="${K.neg}"/></radialGradient><radialGradient id="gZ"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="${K.neu}"/></radialGradient><linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="gCu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fed7aa"/><stop offset=".5" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient><radialGradient id="gHalo"><stop offset="0" stop-color="${K.pos}" stop-opacity=".28"/><stop offset="1" stop-color="${K.pos}" stop-opacity="0"/></radialGradient></defs>${b}</svg>`;
 /* نص: العربي من اليمين، والمقادير من اليسار */
-const T=(x,y,t,o={})=>{const rtl=AR.test(t)&&!o.ltr,a=o.a||'middle';const an=rtl&&a!=='middle'?(a==='start'?'end':'start'):a;
+/* المقادير داخل النص العربي تُعزل لتُقرأ من اليسار: «10 A» لا «A 10» */
+const ISO=t=>t.replace(/[0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻][0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻ .,=÷×+\-−/()]*[0-9A-Za-zΩ°λ₀-₉⁰-⁹)]|[0-9A-Za-zΩ]/g,m=>'\u2066'+m+'\u2069');
+const T=(x,y,t,o={})=>{const rtl=AR.test(t)&&!o.ltr,a=o.a||'middle';if(rtl)t=ISO(t);const an=rtl&&a!=='middle'?(a==='start'?'end':'start'):a;
  return `<text x="${f(x)}" y="${f(y)}" direction="${rtl?'rtl':'ltr'}" unicode-bidi="embed" text-anchor="${an}" font-size="${o.s||15}" font-weight="${o.w||700}" fill="${o.c||K.ink}"${o.it?' font-style="italic"':''}${o.op!=null?` opacity="${o.op}"`:''}>${t}</text>`};
 const ARW=(x1,y1,x2,y2,c=K.ink,w=3,ex='')=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w*2,s=3+w*1.1,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a);
  return `<g${ex}><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(bx)}" y2="${f(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${f(x2)},${f(y2)} ${f(bx+s*Math.sin(a))},${f(by-s*Math.cos(a))} ${f(bx-s*Math.sin(a))},${f(by+s*Math.cos(a))}" fill="${c}"/></g>`};
@@ -170,9 +172,153 @@ D['10-1-3']={img:['assets/deck/u10-1.jpg',2,4],figs:[fieldRegion,direction,dipol
 D['10-1-4']={img:['assets/deck/u10-1.jpg',3,4],figs:[condVsIns,freeE,bound,leak,earth,cable],
  recap:[['🔌','الموصلات: الفلزات والجرافيت'],['⚡','السبب: إلكترونات حرة'],['🧱','العوازل: بلاستيك ومطاط وزجاج'],['⏚','التأريض يفرغ الشحنة بأمان']]};
 
+/* ===================== رموز الدوائر الكهربائية ===================== */
+const W=(d,c=K.ink,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const gap=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;
+/* خلية أفقية: الموجب الطويل يسارًا */
+const cellH=(x,y,lab)=>gap(x-12,y-18,24,36)+`<line x1="${x-6}" y1="${y-16}" x2="${x-6}" y2="${y+16}" stroke="${K.ink}" stroke-width="3"/><line x1="${x+6}" y1="${y-9}" x2="${x+6}" y2="${y+9}" stroke="${K.ink}" stroke-width="6"/>`+(lab?T(x,y-24,lab,{s:13,c:K.mute,ltr:1}):'');
+const lampS=(x,y,on=1,r=15)=>`${on?`<circle cx="${x}" cy="${y}" r="${r+12}" fill="#fde68a">${an('opacity','.35;.9;.35',1.6)}</circle>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#fffbeb':'#fff'}" stroke="${K.ink}" stroke-width="3"/><path d="M${x-r*.7},${y-r*.7} L${x+r*.7},${y+r*.7} M${x+r*.7},${y-r*.7} L${x-r*.7},${y+r*.7}" stroke="${K.ink}" stroke-width="2.5"/>`;
+const resS=(x,y,v=0,lab)=>{const [w,h]=v?[16,40]:[40,16];return `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="#fff" stroke="${K.ink}" stroke-width="3"/>`+(lab?T(v?x+30:x,v?y+5:y-16,lab,{s:13,c:K.mute,ltr:1}):'')};
+const meter=(x,y,l,c=K.neg)=>`<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="${c}" stroke-width="3"/>`+T(x,y+6,l,{s:16,c,w:800,ltr:1});
+const swS=(x,y,open=0)=>gap(x-20,y-4,40,8)+`<circle cx="${x-18}" cy="${y}" r="3.5" fill="${K.ink}"/><circle cx="${x+18}" cy="${y}" r="3.5" fill="${K.ink}"/><line x1="${x-18}" y1="${y}" x2="${x+18}" y2="${open?y-16:y}" stroke="${K.ink}" stroke-width="3"/>`;
+const diodeS=(x,y,rev=0)=>{const d=rev?-1:1;return gap(x-12,y-14,24,28)+`<polygon points="${x-10*d},${y-11} ${x-10*d},${y+11} ${x+9*d},${y}" fill="${K.ink}"/><line x1="${x+10*d}" y1="${y-12}" x2="${x+10*d}" y2="${y+12}" stroke="${K.ink}" stroke-width="3"/>`};
+/* نقاط تيار تجري على مسار مغلق */
+const flow=(path,n=6,d=4,c=K.amb)=>Array.from({length:n},(_,i)=>`<circle r="4.5" fill="${c}">${mv(path,d,-i*d/n)}</circle>`).join('');
+const card=(x,y,w,h,fill='#fff',st=K.line)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${fill}" stroke="${st}" stroke-width="2"/>`;
+const sym=(x,y,kind)=>{let s=resS(x,y);if(kind==='var')s+=ARW(x-24,y+16,x+24,y-16,K.ink,2.2);if(kind==='th')s+=W(`M${x-26},${y+14} L${x+20},${y-14} h10`,K.ink,2.2);if(kind==='ldr')s+=`<circle cx="${x}" cy="${y}" r="28" fill="none" stroke="${K.ink}" stroke-width="2"/>`+ARW(x-34,y-40,x-16,y-22,K.amb,2)+ARW(x-20,y-46,x-2,y-28,K.amb,2);return s};
+
+/* ===================== الصف العاشر – الوحدة الثانية: مخططات الدوائر ===================== */
+const LOOP='M80,70 H400 V230 H80 Z';
+const circuitParts=()=>{let s=W(LOOP)+flow(LOOP,8,6);
+ s+=cellH(160,70)+swS(320,70)+lampS(400,150)+resS(240,230)+`<circle cx="80" cy="150" r="0"/>`;
+ s+=tag(160,38,'خلية (مصدر جهد)',K.ink,K.ambL,13)+tag(320,38,'مفتاح',K.ink,'#f1f5f9',13)+tag(430,196,'مصباح',K.ink,'#fff7ed',13)+tag(240,272,'مقاومة',K.ink,'#f1f5f9',13)+tag(110,150,'أسلاك',K.mute,'#fff',12);
+ return SV(s)};
+const ammeter=()=>{let s=W(LOOP)+flow(LOOP,8,5);
+ s+=cellH(240,70,'6 V')+lampS(400,150)+meter(240,230,'A')+tag(240,276,'الأميتر على التوالي: يمر فيه التيار نفسه',K.neg,K.negL,13)+tag(110,150,'0.5 A',K.neg,'#fff',14);
+ return SV(s)};
+const voltmeter=()=>{let s=W(LOOP)+flow(LOOP,8,5)+W('M400,110 H450 V190 H400',K.grn,2.5);
+ s+=cellH(240,70,'6 V')+lampS(400,150)+meter(450,150,'V',K.grn)+`<circle cx="400" cy="110" r="4" fill="${K.grn}"/><circle cx="400" cy="190" r="4" fill="${K.grn}"/>`;
+ s+=tag(240,276,'الفولتميتر على التوازي مع المكوّن',K.grn,K.grnL,13)+tag(240,150,'قراءته 6 V',K.grn,'#fff',14);
+ return SV(s)};
+const ohm=()=>{let s=W('M40,120 H440')+resS(240,120)+T(240,90,'R = ?',{s:18,c:K.ink,ltr:1});
+ s+=`<g>${flow('M40,120 H440',5,2.5)}</g>`+tag(80,160,'I = 2 A',K.neg,K.negL,14)+tag(400,160,'V = 6 V',K.grn,K.grnL,14);
+ s+=card(110,196,260,64,K.ambL,K.amb)+T(240,236,'R = V ÷ I = 6 ÷ 2 = 3 Ω',{s:18,c:'#92400e',ltr:1});
+ return SV(s)};
+const sensors=()=>{let s='';const tl=(x,kind,t1,t2)=>card(x,30,140,220)+sym(x+70,110,kind)+T(x+70,196,t1,{s:14})+T(x+70,222,t2,{s:12,c:K.mute});
+ s+=tl(16,'var','مقاومة متغيرة','تتحكم في شدة التيار')+tl(170,'th','ثرمستور','حرارة أعلى ← مقاومة أقل')+tl(324,'ldr','مقاوم ضوئي LDR','ضوء أكثر ← مقاومة أقل');
+ return SV(s)};
+const diode=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6" stroke-width="2"/>`;
+ const c=(ox,rev)=>{const P=`M${ox+30},70 H${ox+190} V210 H${ox+30} Z`;return W(P)+(rev?'':flow(P,6,4))+cellH(ox+110,70)+diodeS(ox+110,210,rev)+lampS(ox+190,140,!rev)};
+ s+=c(250,0)+c(10,1)+T(360,262,'اتجاه السماح: يمر التيار',{s:14,c:K.grn})+T(120,262,'الاتجاه المعاكس: لا يمر',{s:14,c:K.pos});
+ return SV(s)};
+const series=()=>{const P='M80,70 H400 V230 H80 Z';let s=W(P)+flow(P,8,5);
+ s+=cellH(240,70,'6 V')+resS(180,230)+resS(300,230)+tag(180,270,'V₁ = 2 V',K.grn,K.grnL,13)+tag(300,270,'V₂ = 4 V',K.grn,K.grnL,13);
+ s+=meter(80,150,'A')+tag(150,150,'التيار نفسه في كل مكان',K.neg,'#fff',12)+tag(330,124,'6 V = 2 V + 4 V',K.ink,K.ambL,13);
+ return SV(s)};
+const seriesR=()=>{let s=card(40,60,120,70,'#fff7ed',K.cuL)+T(100,102,'R₁ = 2 Ω',{s:17,ltr:1})+T(190,102,'+',{s:28,ltr:1})+card(220,60,120,70,'#fff7ed',K.cuL)+T(280,102,'R₂ = 4 Ω',{s:17,ltr:1});
+ s+=ARW(190,150,190,184,K.ink,3)+card(60,196,260,70,K.ambL,K.amb)+T(190,238,'R = 6 Ω',{s:22,c:'#92400e',w:900,ltr:1});
+ s+=T(420,120,'أكبر من',{s:15,c:K.mute})+T(420,146,'أي مقاومة',{s:15,c:K.mute})+T(420,172,'منفردة',{s:15,c:K.mute});
+ return SV(s)};
+const parallel=()=>{const A='M70,150 V60 H410 V150',B='M70,150 V240 H410 V150';let s=W('M70,60 V240')+W('M410,60 V240')+W('M150,150 H330');
+ s=W('M40,150 H70')+W('M410,150 H440')+W('M70,70 V230')+W('M410,70 V230')+W('M70,70 H410')+W('M70,150 H410')+W('M70,230 H410');
+ s+=flow('M70,70 H410',4,3,K.amb)+flow('M70,150 H410',2,3,K.amb)+flow('M70,230 H410',0,3);
+ s+=resS(240,70)+resS(240,150)+cellH(240,230,'6 V');
+ s+=tag(240,40,'I₁ = 2 A',K.neg,K.negL,13)+tag(240,120,'I₂ = 1 A',K.neg,K.negL,13)+tag(150,264,'I = 3 A',K.neg,'#fff',13)+tag(350,264,'كل فرع: 6 V',K.grn,K.grnL,13);
+ return SV(s)};
+const parallelR=()=>{let s=card(20,40,440,70,'#fff7ed',K.cuL)+T(240,84,'1/R = 1/6 + 1/3 = 1/2',{s:20,ltr:1});
+ s+=ARW(240,120,240,150,K.ink,3)+card(150,160,180,64,K.ambL,K.amb)+T(240,200,'R = 2 Ω',{s:22,c:'#92400e',w:900,ltr:1});
+ s+=tag(240,262,'المكافئة أصغر من أصغر مقاومة، وهي 3 Ω',K.grn,K.grnL,14);
+ return SV(s)};
+const homeWiring=()=>{let s=`<path d="M40 120 L240 30 L440 120 V280 H40 Z" fill="#f8fafc" stroke="${K.line}" stroke-width="2"/>`+W('M80,110 V270',K.pos,3)+W('M100,110 V270',K.neg,3);
+ const dev=(y,t,ic)=>W(`M80,${y} H300`,K.pos,2.5)+W(`M100,${y+14} H300`,K.neg,2.5)+swS(200,y,0)+`<rect x="300" y="${y-12}" width="44" height="40" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="2"/>`+T(322,y+16,ic,{s:20,ltr:1})+T(400,y+14,t,{s:14});
+ s+=dev(120,'مصباح','💡')+dev(170,'تلفاز','📺')+dev(220,'ثلاجة','🧊')+T(90,96,'المصدر',{s:13,c:K.mute});
+ return SV(s)};
+const brokenLamp=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6" stroke-width="2"/>`;
+ const P1='M290,80 H450 V200 H290 Z';s+=W(P1)+cellH(370,200)+lampS(330,80,0,12)+lampS(410,80,0,12)+`<path d="M402 70 l16 20" stroke="${K.pos}" stroke-width="4"/>`+T(370,250,'توالٍ: تنطفئ كلها',{s:15,c:K.pos});
+ s+=W('M30,200 H210')+W('M30,80 H210')+W('M30,140 H210')+W('M30,80 V200')+W('M210,80 V200')+cellH(120,200)+lampS(120,80,1,12)+lampS(120,140,0,12)+`<path d="M112 130 l16 20" stroke="${K.pos}" stroke-width="4"/>`;
+ s+=flow('M30,200 V80 H210 V200 Z',5,4)+T(120,250,'توازٍ: يبقى الباقي مضيئًا',{s:15,c:K.grn});
+ return SV(s)};
+/* ===================== الصف العاشر – الوحدة الثالثة: مخاطر الكهرباء ===================== */
+const hazards=()=>{let s='';const tl=(x,y,ic,t)=>card(x,y,214,118)+T(x+107,y+62,ic,{s:40,ltr:1})+T(x+107,y+100,t,{s:14});
+ s+=tl(20,20,'🔌','عزل تالف')+tl(246,20,'⚡','أسلاك مكشوفة')+tl(20,156,'💧','رطوبة قرب الأجهزة')+tl(246,156,'🔥','زيادة الحمل على المقبس');
+ return SV(s)};
+const wetHands=()=>{let s=`<rect x="300" y="60" width="120" height="160" rx="18" fill="#f8fafc" stroke="${K.ink}" stroke-width="3"/><rect x="336" y="104" width="14" height="30" rx="4" fill="${K.ink}"/><rect x="370" y="104" width="14" height="30" rx="4" fill="${K.ink}"/><circle cx="360" cy="170" r="10" fill="${K.ink}"/>`;
+ s+=`<path d="M110 250 q-20 -80 30 -120 q40 -30 90 -10 l40 16 q12 8 0 18 l-40 -2 q-30 40 -40 100z" fill="#f2c9a0" stroke="#b07a4e" stroke-width="2"/>`;
+ [[150,120],[180,150],[130,170],[200,110]].forEach(([x,y],i)=>s+=`<path d="M${x} ${y} q-7 10 0 14 q7 -4 0 -14z" fill="#60a5fa">${an('opacity','1;.4;1',1.6,` begin="${i*.3}s"`)}</path>`);
+ s+=`<circle cx="290" cy="120" r="34" fill="none" stroke="${K.pos}" stroke-width="5"/><line x1="266" y1="96" x2="314" y2="144" stroke="${K.pos}" stroke-width="5"/>`;
+ s+=tag(240,284,'الماء يوصل الكهرباء: لا تلمس الأجهزة بيد مبللة',K.pos,K.posL,13);
+ return SV(s)};
+const overload=()=>{let s=`<rect x="200" y="140" width="220" height="70" rx="14" fill="#f8fafc" stroke="${K.ink}" stroke-width="3"/>`;
+ for(let i=0;i<4;i++)s+=`<rect x="${218+i*50}" y="120" width="34" height="44" rx="6" fill="#334155"/>`+W(`M${235+i*50},120 q0 -50 ${-40+i*10} -80`,'#334155',4);
+ s+=`<path d="M200 175 H60" stroke="#ef4444" stroke-width="10" stroke-linecap="round">${an('stroke','#f97316;#ef4444;#f97316',1)}</path>`+T(100,120,'🔥',{s:40,ltr:1})+T(130,214,'السلك يسخن',{s:15,c:K.pos});
+ s+=tag(300,262,'أجهزة كثيرة = تيار كبير = خطر حريق',K.pos,K.posL,13);
+ return SV(s)};
+const plug=()=>{let s=`<rect x="120" y="40" width="240" height="190" rx="28" fill="#f8fafc" stroke="${K.ink}" stroke-width="3"/>`;
+ s+=`<rect x="226" y="58" width="28" height="44" rx="5" fill="#cbd5e1" stroke="${K.ink}" stroke-width="2"/>`+T(196,84,'أرضي',{s:13,c:'#15803d'});
+ s+=`<rect x="152" y="168" width="28" height="40" rx="5" fill="#cbd5e1" stroke="${K.ink}" stroke-width="2"/><rect x="300" y="168" width="28" height="40" rx="5" fill="#cbd5e1" stroke="${K.ink}" stroke-width="2"/>`;
+ s+=`<rect x="276" y="132" width="16" height="36" rx="5" fill="#fff" stroke="${K.ink}" stroke-width="2"/>`+T(326,154,'منصهر',{s:12,c:K.mute});
+ s+=W('M240,102 V260','#16a34a',6)+W('M240,102 V260','#facc15',2)+W('M314,208 V230 Q314,250 270,262','#92400e',6)+W('M166,208 V230 Q166,250 210,262','#2563eb',6);
+ s+=tag(400,200,'الحي (بني)',"#92400e",'#fff7ed',13)+tag(80,200,'المتعادل (أزرق)',K.neg,K.negL,13)+tag(240,286,'الأرضي (أخضر وأصفر) للحماية',K.grn,K.grnL,13);
+ return SV(s)};
+const earthWire=()=>{let s=`<rect x="150" y="50" width="180" height="130" rx="16" fill="url(#gRod)" stroke="#64748b" stroke-width="2"/>`+T(240,124,'غلاف فلزي',{s:15,c:K.ink});
+ s+=W('M60,90 H150','#92400e',5)+`<path d="M150 90 l20 10" stroke="${K.amb}" stroke-width="4">${an('opacity','0;1;0',.6)}</path>`+T(100,40,'السلك الحي لامس الغلاف',{s:12,c:'#92400e'});
+ s+=W('M240,180 V230',K.grn,5)+ground(240,246,50)+flow('M60,90 H150 V180 H240 V246',5,1.6,'#ef4444');
+ s+=`<rect x="40" y="130" width="70" height="26" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="2"/><line x1="48" y1="143" x2="102" y2="143" stroke="#ef4444" stroke-width="3" stroke-dasharray="20 6">${an('stroke-dasharray','54 0;20 14;20 14',2)}</line>`+T(75,176,'المنصهر ينصهر',{s:13,c:K.pos});
+ s+=tag(240,288,'تيار كبير عبر الأرضي ← الدائرة تنقطع',K.ink,K.ambL,12);
+ return SV(s)};
+const doubleIns=()=>{let s=`<rect x="60" y="80" width="120" height="120" fill="none" stroke="${K.ink}" stroke-width="5"/><rect x="90" y="110" width="60" height="60" fill="none" stroke="${K.ink}" stroke-width="5"/>`+T(120,236,'رمز العزل المزدوج',{s:15});
+ s+=`<path d="M280 110 h120 a40 40 0 0 1 0 80 h-60 l-14 70 h-30 l10 -70 h-26 a40 40 0 0 1 0 -80z" fill="#a78bfa" stroke="#6d28d9" stroke-width="2"/>`+T(360,286,'غلاف بلاستيكي: لا يحتاج سلكًا أرضيًا',{s:13,c:'#6d28d9'});
+ return SV(s)};
+const fuse=()=>{let s=`<rect x="80" y="110" width="320" height="80" rx="40" fill="#e0f2fe" fill-opacity=".6" stroke="#64748b" stroke-width="3"/><rect x="56" y="114" width="50" height="72" rx="10" fill="url(#gRod)" stroke="#64748b"/><rect x="374" y="114" width="50" height="72" rx="10" fill="url(#gRod)" stroke="#64748b"/>`;
+ s+=`<path d="M106 150 C180 130 300 170 374 150" fill="none" stroke="#f97316" stroke-width="3">${an('stroke','#94a3b8;#f97316;#ef4444;#ef4444;#94a3b8',4)}${an('stroke-dasharray','400 0;400 0;400 0;180 40;400 0',4)}</path>`;
+ s+=tag(240,74,'سلك رفيع يسخن إذا زاد التيار',K.ink,'#fff',13)+tag(240,236,'ينصهر فيقطع الدائرة',K.pos,K.posL,14);
+ return SV(s)};
+const fuseLive=()=>{let s=W('M40,90 H440','#92400e',6)+W('M40,170 H440','#2563eb',6)+W('M40,240 H440','#16a34a',6);
+ s+=`<rect x="200" y="74" width="80" height="32" rx="16" fill="#fff" stroke="${K.ink}" stroke-width="3"/>`+T(240,96,'منصهر',{s:13});
+ s+=tag(380,56,'الحي: هنا المنصهر',"#92400e",'#fff7ed',13)+tag(400,140,'المتعادل',K.neg,K.negL,13)+tag(400,212,'الأرضي',K.grn,K.grnL,13);
+ s+=tag(150,284,'ينصهر فيفصل الجهاز عن الجهد العالي',K.ink,K.ambL,13);
+ return SV(s)};
+const powerCurrent=()=>{let s=`<path d="M70 210 h110 l-12 -100 a50 30 0 0 0 -86 0z" fill="#e2e8f0" stroke="${K.ink}" stroke-width="3"/><path d="M180 130 q40 10 30 60" fill="none" stroke="${K.ink}" stroke-width="5"/>`+T(125,240,'غلاية',{s:15});
+ s+=tag(125,70,'P = 2300 W',K.pos,K.posL,14)+tag(125,96,'V = 230 V',K.grn,K.grnL,14).replace(/y="9[0-9]"/,m=>m);
+ s+=card(250,90,210,110,K.ambL,K.amb)+T(355,134,'I = P ÷ V',{s:20,c:'#92400e',ltr:1})+T(355,170,'= 2300 ÷ 230 = 10 A',{s:16,c:'#92400e',ltr:1});
+ return SV(s)};
+const chooseFuse=()=>{let s=W('M40,150 H440',K.line,10);
+ [[3,90],[5,170],[13,380]].forEach(([v,x])=>s+=`<rect x="${x-34}" y="120" width="68" height="60" rx="14" fill="${v===13?K.grnL:'#fff'}" stroke="${v===13?K.grn:K.ink}" stroke-width="${v===13?4:2}"/>`+T(x,158,v+' A',{s:18,c:v===13?K.grn:K.ink,ltr:1}));
+ s+=`<line x1="320" y1="96" x2="320" y2="204" stroke="${K.pos}" stroke-width="3" stroke-dasharray="6 5"/>`+tag(320,84,'تيار التشغيل 10 A',K.pos,K.posL,13);
+ s+=tag(240,250,'اختر أعلى قليلًا من تيار التشغيل: 13 A',K.grn,K.grnL,14);
+ return SV(s)};
+const bigFuse=()=>{let s=W('M40,120 H440','#ef4444',10)+`<path d="M40 120 H440" stroke="#f97316" stroke-width="10">${an('opacity','0;1;0',1.2)}</path>`;
+ s+=`<rect x="190" y="98" width="100" height="44" rx="22" fill="#fff" stroke="${K.ink}" stroke-width="3"/>`+T(240,128,'30 A',{s:18,ltr:1});
+ s+=T(100,90,'🔥',{s:34,ltr:1})+T(380,90,'🔥',{s:34,ltr:1})+tag(240,190,'عطل: تيار 20 A يسخّن السلك',K.pos,K.posL,14)+tag(240,240,'والمنصهر الكبير لا ينصهر ← لا حماية',K.ink,'#f1f5f9',14);
+ return SV(s)};
+const breaker=()=>{let s=`<rect x="120" y="30" width="240" height="230" rx="18" fill="#f1f5f9" stroke="${K.ink}" stroke-width="3"/>`;
+ for(let i=0;i<4;i++){const x=150+i*50;s+=`<rect x="${x}" y="80" width="36" height="120" rx="8" fill="#fff" stroke="${K.ink}" stroke-width="2"/>`;
+  s+=i===2?`<rect x="${x+6}" y="0" width="24" height="40" rx="6" fill="${K.pos}">${an('y','92;150;150;92',4,' keyTimes="0;.15;.85;1"')}</rect>`:`<rect x="${x+6}" y="92" width="24" height="40" rx="6" fill="${K.grn}"/>`}
+ s+=tag(240,236,'يفصل آليًا ثم يُعاد تشغيله',K.ink,'#fff',13)+tag(420,140,'فصل!',K.pos,K.posL,14);
+ return SV(s)};
+
+D['10-2-1']={img:null,figs:[circuitParts,ammeter,voltmeter,ohm,sensors,diode],
+ eq:[{f:'V = I R',parts:[['V','فرق الجهد','V (فولت)'],['I','التيار','A (أمبير)'],['R','المقاومة','Ω (أوم)']]},{f:'Q = I t',parts:[['Q','الشحنة','C'],['I','التيار','A'],['t','الزمن','s']]}],
+ recap:[['🔋','الدائرة: مصدر وأسلاك ومفتاح وأحمال'],['🅰️','الأميتر على التوالي، والفولتميتر على التوازي'],['Ω','المقاومة R = V ÷ I'],['➡️','الدايود يمرر التيار في اتجاه واحد']]};
+D['10-2-2']={img:null,figs:[series,seriesR,parallel,parallelR,homeWiring,brokenLamp],
+ eq:[{f:'R = R₁ + R₂',parts:[['R','المقاومة المكافئة','على التوالي']]},{f:'1/R = 1/R₁ + 1/R₂',parts:[['R','المقاومة المكافئة','على التوازي']]},{f:'I = I₁ + I₂',parts:[['I','التيار الكلي','في التوازي']]}],
+ recap:[['➖','التوالي: تيار واحد، والجهد يتوزع'],['➕','التوازي: الجهد نفسه، والتيار يتجزأ'],['📉','مكافئة التوازي أصغر من أصغر مقاومة'],['🏠','أجهزة البيت على التوازي']]};
+D['10-3-1']={img:null,figs:[hazards,wetHands,overload,plug,earthWire,doubleIns],
+ recap:[['⚠️','العزل التالف والرطوبة وزيادة الحمل مخاطر'],['💧','لا تلمس الأجهزة بيد مبللة'],['🔌','القابس: حي ومتعادل وأرضي'],['⏚','الأرضي يحمي من الغلاف المكهرب']]};
+D['10-3-2']={img:null,figs:[fuse,fuseLive,powerCurrent,chooseFuse,bigFuse,breaker],
+ eq:[{f:'P = V I',parts:[['P','القدرة','W (واط)'],['V','الجهد','V'],['I','التيار','A']]},{f:'I = P / V',parts:[['I','تيار التشغيل','A']]}],
+ recap:[['🧯','المنصهر ينصهر فيقطع الدائرة'],['🟫','يوصل في السلك الحي'],['🔢','قيمته أعلى قليلًا من تيار التشغيل'],['🔁','القاطع يُعاد تشغيله دون استبدال']]};
+
 /* صور الوحدة في ملف واحد (لحد عدد الملفات)، تُقصّ في المتصفح وتُحفظ مؤقتًا */
 const CUT=new Map();
 function cut([src,i,n]){const k=src+'#'+i;if(!CUT.has(k))CUT.set(k,new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const h=im.naturalHeight/n,c=document.createElement('canvas');c.width=im.naturalWidth;c.height=Math.round(h);c.getContext('2d').drawImage(im,0,Math.round(i*h),c.width,c.height,0,0,c.width,c.height);c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),'image/jpeg',.9)};im.onerror=no;im.src=src}));return CUT.get(k)}
 function fill(root){root.querySelectorAll('[data-dkimg]').forEach(el=>{const d=D[el.dataset.dkimg];if(!d)return;cut(d.img).then(u=>{if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url("${u}")`;el.classList.add('ready')}).catch(()=>{})})}
-window.DECK={has:id=>!!D[id],get:id=>D[id],fill,all:()=>D};
+/* عرض تلقائي للدروس التي لم تُرسم لها رسوم خاصة بعد: كل رسم من رسوم الدرس بجانب الفكرة الأقرب إليه، وبطاقات الخلاصة من المصطلحات */
+const words=h=>String(h).replace(/<[^>]+>/g,' ').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').split(/[^\u0600-\u06FFa-zA-Z0-9]+/).map(w=>w.replace(/^(وال|بال|فال|كال|لل|ال|و)/,'')).filter(w=>w.length>2);
+function auto(x,IL,A){const l=x.l,P=l.p||[],figs=new Array(P.length).fill(null),caps=[];const used=new Set();
+ IL.forEach(il=>{const c=new Set(words(il.cap));let best=-1,bs=-1;P.forEach((p,k)=>{if(used.has(k))return;const sc=words(p).filter(w=>c.has(w)).length;if(sc>bs){bs=sc;best=k}});if(best>=0){used.add(best);figs[best]=()=>il.svg;caps[best]=il.cap}});
+ const clause=t=>{const s=A.strip(t).trim();if(s.length<=110)return t;const m=s.match(/^[^،.؛:]{12,110}[،.؛:]/);return m?m[0].replace(/[،؛:]$/,'.'):s.slice(0,100).replace(/\s+\S*$/,'')+'…'};
+ const recap=(l.k||[]).slice(0,4).map(([a,b],j)=>[A.ar(j+1),`<b>${a}</b>: ${clause(b)}`]);
+ return{auto:1,img:null,figs,caps,recap:recap.length>=2?recap:null}}
+window.DECK={has:id=>!!D[id],get:id=>D[id],auto,fill,all:()=>D};
 })();
