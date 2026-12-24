@@ -926,6 +926,110 @@ D['10-15-1']={img:null,figs:[poles,magMaterials,induced,softIron,steelMag,demag,
 D['10-15-2']={img:null,figs:[magField,magDir,magDense,compasses,uniformNeutral,earthMag],
  recap:[['🧭','الخطوط من N إلى S خارج المغناطيس'],['🔴','متقاربة عند القطبين'],['➖','بين قطبين مختلفين: مجال منتظم'],['🌍','الأرض مغناطيس ضخم']]};
 
+/* ===================== الصف العاشر – الوحدة ١٦: التأثير المغناطيسي للتيار ===================== */
+const coilH=(x,y,n,w=180,h=60,c='#c2410c')=>{let s='';const st=w/n;for(let i=0;i<n;i++)s+=`<ellipse cx="${f(x+st/2+i*st)}" cy="${y}" rx="${f(st*.45)}" ry="${h/2}" fill="none" stroke="${c}" stroke-width="3"/>`;return s};
+const nail=(x,y,rot=0)=>`<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-3}" y="${y}" width="6" height="40" fill="#94a3b8"/><rect x="${x-7}" y="${y-4}" width="14" height="5" fill="#64748b"/></g>`;
+const oersted=()=>{let s=W('M40,120 H440','#c2410c',5)+cellH(120,120)+swS(330,120,0);
+ s+=`<g transform="translate(240 200)"><circle r="44" fill="#fff" stroke="#475569" stroke-width="3"/><g>${tr('rotate','0;0;70;70;0',5,' keyTimes="0;.2;.3;.8;1"')}<path d="M0 -5 L34 0 L0 5z" fill="#ef4444"/><path d="M0 -5 L-34 0 L0 5z" fill="#94a3b8"/></g></g>`;
+ s+=flow('M40,120 H440',6,2.5);return SV(s+tag(240,40,'التيار يولّد مجالًا مغناطيسيًا فتنحرف البوصلة',K.ink,K.ambL,13))};
+const electromagnet=()=>{let s=`<rect x="140" y="80" width="200" height="40" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`+coilH(150,100,10,180,58)+W('M150,128 V180 H200 M330,128 V180 H280','#c2410c',3)+cellH(240,180);
+ for(let i=0;i<4;i++)s+=`<g>${tr('translate','0 0;0 0;0 80;0 80;0 0',4,' keyTimes="0;.45;.55;.95;1"')}${nail(180+i*40,138,(i%2?8:-8))}</g>`;
+ return SV(s+tag(240,40,'تيار ← مغناطيس، ولا تيار ← لا مغنطة',K.ink,K.ambL,13)+floor(60,420,270))};
+const emFactors=()=>useTiles([['⚡','تيار أكبر'],['🌀','لفات أكثر'],['🔩','قلب حديد مطاوع']],'تزيد قوة المغناطيس الكهربائي');
+const softCore=()=>propTable('لماذا الحديد المطاوع؟',[['يتمغنط بقوة','نعم',1],['يفقد مغنطته فور قطع التيار','نعم',1],['الفولاذ يحتفظ بمغنطته','لا يناسب',0]]);
+const emUses=()=>useTiles([['🏗️','رافعة الخردة'],['🔔','الجرس الكهربائي'],['🔀','المرحّل'],['🔊','السماعة']]);
+const emAdvantage=()=>{let s=card(30,60,190,170)+swS(125,130,0)+T(125,200,'تشغيل وإيقاف',{s:15});
+ s+=card(260,60,190,170)+`<circle cx="355" cy="130" r="40" fill="#f1f5f9" stroke="#475569" stroke-width="3"/><line x1="355" y1="130" x2="355" y2="98" stroke="${K.pos}" stroke-width="4" stroke-linecap="round">${tr('rotate','-60 355 130;60 355 130;-60 355 130',3)}</line>`+T(355,200,'التحكم في القوة',{s:15});
+ return SV(s+tag(240,270,'ميزات المغناطيس الكهربائي على الدائم',K.ink,K.ambL,13))};
+const dotI=(x,y,out=1,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${K.ink}" stroke-width="3"/>`+(out?`<circle cx="${x}" cy="${y}" r="4" fill="${K.ink}"/>`:`<path d="M${x-7},${y-7} L${x+7},${y+7} M${x+7},${y-7} L${x-7},${y+7}" stroke="${K.ink}" stroke-width="3"/>`);
+const wireCircles=()=>{let s='';[34,62,98,140].forEach(r=>s+=`<circle cx="240" cy="150" r="${r}" fill="none" stroke="#475569" stroke-width="2"/>`+ARW(240-r,146,240-r,154,'#475569',2.4)+ARW(240+r,154,240+r,146,'#475569',2.4));
+ s+=dotI(240,150,1)+tag(240,290,'دوائر متحدة المركز تتباعد بالابتعاد عن السلك',K.ink,K.ambL,12);return SV(s+T(270,138,'I',{s:16,c:K.pos,ltr:1,it:1}))};
+const gripHand=(lab)=>{let s=W('M240,40 V270','#c2410c',6)+FA(240,120,240,40,'',K.pos,5)+T(262,60,'I',{s:20,c:K.pos,ltr:1,it:1});
+ s+=`<path d="M196 150 q-20 30 10 50 h60 q30 -10 20 -40 q-6 -16 -22 -10 l-10 -26 q-8 -16 -20 -6 z" fill="#f2c9a0" stroke="#b07a4e" stroke-width="2"/><rect x="232" y="108" width="16" height="50" rx="8" fill="#f2c9a0" stroke="#b07a4e" stroke-width="2"/>`;
+ s+=`<ellipse cx="240" cy="180" rx="80" ry="22" fill="none" stroke="${K.neg}" stroke-width="3"/>`+ARW(316,174,298,166,K.neg,3)+T(350,214,'B',{s:20,c:K.neg,ltr:1,it:1});
+ return SV(s+(lab?tag(380,90,'الإبهام: اتجاه التيار',K.pos,K.posL,12)+tag(380,250,'الأصابع: اتجاه المجال',K.neg,K.negL,12):tag(240,290,'قاعدة قبضة اليد اليمنى',K.ink,K.ambL,13)))};
+const solenoid=(withN)=>{const sv=barLines(14).replace(/#475569/g,'#64748b');let s=sv+`<rect x="160" y="128" width="160" height="44" fill="#fff" fill-opacity=".85"/>`+coilH(160,150,10,160,52);
+ return SV(s+(withN?T(176,110,'N',{s:22,c:'#ef4444',w:900,ltr:1})+T(304,110,'S',{s:22,c:'#3b82f6',w:900,ltr:1})+tag(240,290,'لف الأصابع مع التيار ← الإبهام يشير إلى N',K.ink,K.ambL,12):tag(240,290,'مجال الملف يشبه مجال المغناطيس المستقيم',K.ink,K.ambL,12)))};
+const reverseField=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6"/>`;
+ [[360,1],[120,0]].forEach(([x,out])=>{[30,56,86].forEach(r=>s+=`<circle cx="${x}" cy="140" r="${r}" fill="none" stroke="#475569" stroke-width="2"/>`);s+=dotI(x,140,out)+(out?ARW(x+86,146,x+86,132,K.neg,3):ARW(x+86,132,x+86,146,K.neg,3))});
+ return SV(s+T(360,256,'تيار خارج من الصفحة',{s:13})+T(120,256,'تيار داخل إلى الصفحة',{s:13})+tag(240,290,'عكس التيار يعكس اتجاه المجال',K.ink,K.ambL,12))};
+/* ===================== الصف العاشر – الوحدة ١٧: تأثير المحرك ===================== */
+const poleBlocks=(lN='N',lS='S')=>`<rect x="20" y="60" width="90" height="180" rx="8" fill="#ef4444"/><rect x="370" y="60" width="90" height="180" rx="8" fill="#3b82f6"/>`+T(65,160,lN,{s:28,c:'#fff',w:900,ltr:1})+T(415,160,lS,{s:28,c:'#fff',w:900,ltr:1});
+const motorEffect=()=>{let s=poleBlocks();for(let i=0;i<5;i++)s+=ARW(112,90+i*30,366,90+i*30,'#cbd5e1',2);
+ s+=`<g>${tr('translate','0 0;0 -50;0 0',2)}${dotI(240,150,1,16)}${FA(240,128,240,70,'F',K.grn,5,{d:16})}</g>`;
+ return SV(s+tag(240,280,'سلك يحمل تيارًا في مجال: تؤثر عليه قوة',K.ink,K.ambL,13))};
+const catapult=()=>{let s=poleBlocks();for(let i=0;i<5;i++){const y=90+i*30,b=(y-150);s+=`<path d="M112 ${y} C200 ${y+(y<150?-1:1)*0+ (y<150? -18:-10)} 280 ${y+(y<150?-18:-10)} 366 ${y}" fill="none" stroke="#94a3b8" stroke-width="2"/>`}
+ [26,44].forEach(r=>s+=`<circle cx="240" cy="160" r="${r}" fill="none" stroke="${K.amb}" stroke-width="2" stroke-dasharray="5 4"/>`);s+=dotI(240,160,1,14)+FA(240,120,240,60,'F',K.grn,5,{d:14});
+ return SV(s+tag(240,280,'تفاعل المجالين: كثيف تحت السلك فيُدفع لأعلى',K.ink,K.ambL,12))};
+const fleming=()=>{let s=`<circle cx="220" cy="170" r="8" fill="${K.ink}"/>`+FA(220,170,220,50,'الإبهام: القوة F',K.grn,6,{d:20})+FA(220,170,380,170,'السبابة: المجال B',K.neg,6,{d:-40,dy:-22})+FA(220,170,120,250,'الوسطى: التيار I',K.pos,6,{d:20,dx:10});
+ return SV(s+tag(370,40,'قاعدة اليد اليسرى لفلمنج',K.ink,K.ambL,13))};
+const perpPar=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6"/>`;for(let i=0;i<4;i++){s+=ARW(260,80+i*40,460,80+i*40,'#cbd5e1',2)+ARW(20,80+i*40,220,80+i*40,'#cbd5e1',2)}
+ s+=dotI(360,150,1,16)+FA(360,128,360,64,'F',K.grn,5,{d:16})+T(360,256,'عمودي على المجال: قوة عظمى',{s:14,c:K.grn});
+ s+=W('M40,140 H200','#c2410c',6)+T(120,256,'موازٍ للمجال: لا قوة',{s:14,c:K.pos});return SV(s)};
+const motorFactors=()=>useTiles([['⚡','تيار أكبر'],['🧲','مجال أقوى'],['📏','سلك أطول في المجال']],'تزداد القوة بزيادة');
+const reverseTable=()=>propTable('اتجاه القوة',[['عكس التيار','تنعكس',0],['عكس المجال','تنعكس',0],['عكسهما معًا','كما هي',1]]);
+const motorDiagram=(rot=0)=>{let s=poleBlocks();s+=`<g>${rot?tr('rotate','0 240 140;360 240 140',4):''}<rect x="170" y="110" width="140" height="60" fill="none" stroke="#c2410c" stroke-width="6"/></g>`;
+ s+=`<path d="M222 200 a18 18 0 0 1 14 -16 v32 a18 18 0 0 1 -14 -16z M258 200 a18 18 0 0 0 -14 -16 v32 a18 18 0 0 0 14 -16z" fill="#f59e0b"/>`+W('M240,170 V184','#c2410c',4);
+ s+=`<rect x="196" y="194" width="18" height="14" fill="#334155"/><rect x="266" y="194" width="18" height="14" fill="#334155"/>`+W('M196,201 H150 V262 H222 M284,201 H330 V262 H258','#334155',3)+cellH(240,262);
+ return s};
+const motorParts=()=>SV(motorDiagram(0)+tag(240,40,'ملف ومغناطيس ومبدّلة وفرشاتان',K.ink,K.ambL,13)+T(150,190,'فرشاة',{s:12,c:K.mute})+T(310,232,'مبدّلة',{s:12,c:'#b45309'}));
+const coilForces=()=>{let s=poleBlocks();s+=`<g>${tr('rotate','0 240 150;30 240 150;0 240 150',2)}<line x1="160" y1="150" x2="320" y2="150" stroke="#c2410c" stroke-width="6"/>${dotI(160,150,1,14)}${dotI(320,150,0,14)}${FA(160,132,160,70,'F',K.grn,5,{d:14})}${FA(320,168,320,230,'F',K.grn,5,{d:16})}</g>`;
+ return SV(s+arc(240,150,110,-2.6,-1.9,K.amb,3)+tag(240,286,'قوتان متعاكستان ← عزم يدير الملف',K.ink,K.ambL,13))};
+const commutator=()=>{let s=`<g>${tr('rotate','0 240 140;360 240 140',4)}<path d="M180 140 a60 60 0 0 1 56 -60 v120 a60 60 0 0 1 -56 -60z" fill="#f59e0b"/><path d="M300 140 a60 60 0 0 0 -56 -60 v120 a60 60 0 0 0 56 -60z" fill="#d97706"/></g>`;
+ s+=`<rect x="140" y="126" width="36" height="28" fill="#334155"/><rect x="304" y="126" width="36" height="28" fill="#334155"/>`+T(158,180,'فرشاة',{s:12})+T(322,180,'فرشاة',{s:12});
+ return SV(s+tag(240,250,'تعكس التيار كل نصف دورة',K.ink,K.ambL,13)+T(240,40,'المبدّلة (حلقة مشقوقة)',{s:15}))};
+const verticalCoil=()=>{let s=poleBlocks()+`<rect x="215" y="70" width="50" height="160" fill="none" stroke="#c2410c" stroke-width="6"/>`+arc(240,150,100,-.3,.6,K.amb,3);
+ return SV(s+tag(240,280,'الوضع الرأسي: ينقطع التيار لحظيًا ويكمل بالقصور الذاتي',K.ink,K.ambL,11))};
+const speedFactors=()=>tiles4([['⚡','تيار أكبر'],['🌀','لفات أكثر'],['🧲','مغناطيس أقوى'],['🔩','قلب حديدي']],'تزداد سرعة الدوران');
+const conversion=(a,b,ta,tb)=>SV(card(30,80,160,140)+T(110,150,a,{s:52,ltr:1})+T(110,200,ta,{s:14})+ARW(206,150,274,150,K.ink,5)+card(290,80,160,140,K.grnL,K.grn)+T(370,150,b,{s:52,ltr:1})+T(370,200,tb,{s:14,c:K.grn}));
+/* ===================== الصف العاشر – الوحدة ١٨: الحث الكهرومغناطيسي ===================== */
+const galvo=(x,y,anim)=>`<g transform="translate(${x} ${y})"><circle r="34" fill="#fff" stroke="#475569" stroke-width="3"/><path d="M-24 0 A24 24 0 0 1 24 0" fill="none" stroke="#cbd5e1" stroke-width="2"/><line x1="0" y1="12" x2="0" y2="-24" stroke="${K.pos}" stroke-width="3" stroke-linecap="round">${anim||''}</line>${T(0,26,'G',{s:12,c:K.mute,ltr:1})}</g>`;
+const induction=()=>{let s=coilH(200,140,9,160,70)+W('M200,176 V250 H380 V176','#c2410c',3).replace('M200,176 V250 H380 V176','M206,176 V250 H360 M354,176 V250')+galvo(300,250,tr('rotate','0 0 12;0 0 12;-40 0 12;0 0 12;40 0 12;0 0 12',4,' keyTimes="0;.15;.3;.5;.7;1"'));
+ s+=`<g>${tr('translate','0 0;90 0;90 0;0 0;0 0',4,' keyTimes="0;.3;.5;.7;1"')}${barMag(20,120,140)}</g>`;
+ return SV(s+tag(240,40,'حركة المغناطيس داخل الملف تولّد تيارًا',K.ink,K.ambL,13))};
+const noMotion=()=>SV(coilH(200,140,9,160,70)+W('M206,176 V250 H360 M354,176 V250','#c2410c',3)+galvo(300,250)+barMag(40,120,140)+tag(240,40,'المغناطيس ساكن: لا تيار',K.pos,K.posL,13)+T(300,212,'0',{s:16,c:K.pos,ltr:1}));
+const emfFactors=()=>useTiles([['💨','حركة أسرع'],['🧲','مجال أقوى'],['🌀','لفات أكثر']],'تزداد القوة الدافعة المستحثة');
+const reverseInd=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6"/>`;
+ s+=`<g transform="translate(250 0) scale(.48)">${coilH(200,140,9,160,70)}${barMag(30,120,140)}${FA(100,90,180,90,'',K.grn,5)}</g>`+galvo(360,200).replace('y2="-24"','y2="-24" transform="rotate(-40 0 12)"');
+ s+=`<g transform="translate(10 0) scale(.48)">${coilH(200,140,9,160,70)}${barMag(30,120,140)}${FA(180,90,100,90,'',K.pos,5)}</g>`+galvo(120,200).replace('y2="-24"','y2="-24" transform="rotate(40 0 12)"');
+ return SV(s+T(360,264,'إدخال',{s:14,c:K.grn})+T(120,264,'إخراج: ينعكس التيار',{s:14,c:K.pos}))};
+const acGen=()=>{let s=poleBlocks()+`<g>${tr('rotate','0 240 130;360 240 130',4)}<rect x="170" y="100" width="140" height="60" fill="none" stroke="#c2410c" stroke-width="6"/></g>`;
+ s+=W('M240,160 V230','#c2410c',4)+`<ellipse cx="240" cy="200" rx="22" ry="8" fill="none" stroke="#f59e0b" stroke-width="5"/><ellipse cx="240" cy="222" rx="22" ry="8" fill="none" stroke="#d97706" stroke-width="5"/><rect x="270" y="194" width="16" height="12" fill="#334155"/><rect x="270" y="216" width="16" height="12" fill="#334155"/>`;
+ return SV(s+T(330,212,'حلقتان انزلاقيتان',{s:12,c:'#b45309'})+tag(240,40,'المولّد: ملف يدور في مجال مغناطيسي',K.ink,K.ambL,13))};
+const acOutput=()=>{let s=scope(200,70,'',K.grn,40,40,400,200);[[44,'موازٍ: أكبر'],[94,'عمودي: صفر']].forEach(([x,t],i)=>{});
+ return SV(s+tag(240,270,'يتغير اتجاه التيار كل نصف دورة',K.ink,K.ambL,13))};
+/* ===================== الصف العاشر – الوحدة ١٩: المحوّلات ===================== */
+const core=(np,ns,lab)=>{let s=`<path d="M140 50 h200 v200 h-200z M180 90 v120 h120 v-120z" fill="#94a3b8" fill-rule="evenodd" stroke="#475569" stroke-width="2"/>`;
+ for(let i=0;i<np;i++)s+=`<ellipse cx="160" cy="${f(90+i*120/np+60/np)}" rx="30" ry="${f(Math.min(8,50/np))}" fill="none" stroke="#c2410c" stroke-width="3"/>`;
+ for(let i=0;i<ns;i++)s+=`<ellipse cx="320" cy="${f(90+i*120/ns+60/ns)}" rx="30" ry="${f(Math.min(8,50/ns))}" fill="none" stroke="#2563eb" stroke-width="3"/>`;
+ return s+(lab?T(100,150,'ابتدائي',{s:14,c:'#c2410c'})+T(384,150,'ثانوي',{s:14,c:'#2563eb'}):'')};
+const transformer=()=>SV(core(4,8,1)+`<circle cx="60" cy="230" r="18" fill="#fff" stroke="${K.ink}" stroke-width="2"/>`+W('M50,230 q5 -10 10 0 q5 10 10 0',K.ink,2)+W('M60,212 V190 H130 M60,248 V270 H140',K.ink,2)+lampS(420,230,1,12)+W('M350,190 H420 V218 M350,250 V270 H420 V242',K.ink,2)+T(240,40,'قلب من الحديد المطاوع',{s:14,c:K.mute}));
+const changingFlux=()=>{let s=core(4,8,0);[[160,'M160,70 H320'],[0,'']].forEach(()=>{});s+=`<path d="M160 70 H320 V230 H160 Z" fill="none" stroke="${K.amb}" stroke-width="4" stroke-dasharray="12 10">${an('stroke-dashoffset','0;-44',.8)}${an('opacity','.2;1;.2',1.2)}</path>`;
+ return SV(s+tag(240,280,'تيار متردد ← مجال متغير ← جهد مستحث في الثانوي',K.ink,K.ambL,12))};
+const dcNo=()=>SV(core(4,8,0)+cellH(80,150)+W('M80,132 V100 H130 M80,168 V200 H130',K.ink,2)+lampS(420,150,0,14)+W('M350,110 H420 V136 M350,190 H420 V164',K.ink,2)+`<line x1="396" y1="126" x2="444" y2="174" stroke="${K.pos}" stroke-width="5"/>`+tag(240,280,'تيار مستمر: مجال ثابت ← لا جهد مستحث',K.pos,K.posL,12));
+const tfEq=()=>SV(card(30,40,420,90,'#fff7ed',K.cuL)+T(240,96,'Vₛ / Vₚ = Nₛ / Nₚ',{s:30,c:K.cu,w:900,ltr:1})+card(70,160,340,90,K.ambL,K.amb)+T(240,196,'Nₚ = 100 ، Nₛ = 500 ، Vₚ = 12 V',{s:16,c:'#92400e',ltr:1})+T(240,232,'Vₛ = 12 × 500 / 100 = 60 V',{s:18,c:'#92400e',w:900,ltr:1}));
+const upDown=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6"/>`+`<g transform="translate(240 20) scale(.5)">${core(3,9,0)}</g><g transform="translate(0 20) scale(.5)">${core(9,3,0)}</g>`;
+ return SV(s+T(360,190,'رافع: Nₛ > Nₚ',{s:16,c:K.grn,ltr:1})+T(360,220,'يرفع الجهد',{s:14,c:K.grn})+T(120,190,'خافض: Nₛ < Nₚ',{s:16,c:K.pos,ltr:1})+T(120,220,'يخفض الجهد',{s:14,c:K.pos}))};
+const powerEq=()=>SV(card(30,40,420,90,'#fff7ed',K.cuL)+T(240,96,'Vₚ Iₚ = Vₛ Iₛ',{s:30,c:K.cu,w:900,ltr:1})+card(70,160,340,80,K.ambL,K.amb)+T(240,208,'240 × 0.5 = 12 × 10 = 120 W',{s:18,c:'#92400e',w:800,ltr:1})+T(240,276,'محوّل مثالي: القدرة الداخلة = الخارجة',{s:14,c:K.mute}));
+const grid=()=>{let s=`<rect x="10" y="140" width="60" height="80" fill="#64748b"/><rect x="20" y="110" width="14" height="30" fill="#94a3b8"/>`+T(40,244,'محطة',{s:12});
+ s+=`<rect x="90" y="170" width="40" height="50" fill="#f59e0b"/>`+T(110,244,'رافع',{s:12,c:K.grn});
+ const pylon=x=>`<path d="M${x} 220 l20 -140 l20 140 M${x+6} 170 h28 M${x+12} 120 h16 M${x-10} 100 h60" fill="none" stroke="#475569" stroke-width="3"/>`;s+=pylon(160)+pylon(280)+W('M130,100 Q220 130 310 100 M310,100 Q350 120 370 160','#334155',2);
+ s+=`<rect x="360" y="170" width="40" height="50" fill="#f59e0b"/>`+T(380,244,'خافض',{s:12,c:K.pos})+`<path d="M420 200 l25 -25 l25 25 v20 h-50z" fill="#fde68a" stroke="#a16207"/>`+T(445,244,'منزل',{s:12});
+ return SV(s+floor(0,480,220)+tag(240,40,'جهد مرتفع وتيار صغير ← ضياع أقل (P = I²R)',K.ink,K.ambL,12))};
+
+D['10-16-1']={img:null,figs:[oersted,electromagnet,emFactors,softCore,emUses,emAdvantage],
+ recap:[['🧭','التيار يولّد مجالًا مغناطيسيًا'],['🌀','المغناطيس الكهربائي: ملف يمر به تيار'],['⬆️','أقوى بتيار ولفات أكثر وقلب حديدي'],['🔛','يمكن تشغيله وإيقافه']]};
+D['10-16-2']={img:null,figs:[wireCircles,()=>gripHand(0),()=>gripHand(1),()=>solenoid(0),()=>solenoid(1),reverseField],
+ recap:[['⭕','حول السلك: دوائر متحدة المركز'],['✊','قاعدة قبضة اليد اليمنى'],['🧲','الملف يشبه المغناطيس المستقيم'],['🔁','عكس التيار يعكس المجال']]};
+D['10-17-1']={img:null,figs:[motorEffect,catapult,fleming,perpPar,motorFactors,reverseTable],
+ recap:[['➡️','موصل بتيار في مجال: قوة'],['🤚','اليد اليسرى: إبهام F، سبابة B، وسطى I'],['📐','أكبر قوة عندما يتعامد السلك والمجال'],['🔁','عكس أحدهما يعكس القوة']]};
+D['10-17-2']={img:null,figs:[motorParts,coilForces,commutator,verticalCoil,speedFactors,()=>conversion('⚡','⚙️','طاقة كهربائية','طاقة حركية')],
+ recap:[['⚙️','ملف ومغناطيس ومبدّلة وفرشاتان'],['🔄','قوتان متعاكستان ← عزم'],['✂️','المبدّلة تعكس التيار كل نصف دورة'],['⚡','كهربائية ← حركية']]};
+D['10-18-1']={img:null,figs:[induction,noMotion,emfFactors,reverseInd,acGen,acOutput,()=>conversion('⚙️','⚡','طاقة حركية','طاقة كهربائية')],
+ recap:[['🧲','حركة نسبية ← تيار مستحث'],['⏸️','لا حركة ← لا تيار'],['🔁','عكس الحركة يعكس التيار'],['〰️','المولّد: تيار متردد جيبي']]};
+D['10-19-1']={img:null,figs:[transformer,changingFlux,dcNo,tfEq,upDown,powerEq,grid],eq:[{f:'Vₛ / Vₚ = Nₛ / Nₚ',parts:[['Vₚ , Vₛ','جهدا الابتدائي والثانوي','V'],['Nₚ , Nₛ','عدد اللفات','لفة']]},{f:'Vₚ Iₚ = Vₛ Iₛ',parts:[['Iₚ , Iₛ','التياران','A']]}],
+ recap:[['🔌','ملفان على قلب حديدي'],['〰️','يعمل بالتيار المتردد فقط'],['⬆️','رافع: Nₛ > Nₚ'],['🗼','النقل بجهد مرتفع يقلل الضياع']]};
+
 /* صور الوحدة في ملف واحد (لحد عدد الملفات)، تُقصّ في المتصفح وتُحفظ مؤقتًا */
 const CUT=new Map();
 function cut([src,i,n]){const k=src+'#'+i;if(!CUT.has(k))CUT.set(k,new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const h=im.naturalHeight/n,c=document.createElement('canvas');c.width=im.naturalWidth;c.height=Math.round(h);c.getContext('2d').drawImage(im,0,Math.round(i*h),c.width,c.height,0,0,c.width,c.height);c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),'image/jpeg',.9)};im.onerror=no;im.src=src}));return CUT.get(k)}
