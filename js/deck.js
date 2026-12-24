@@ -8,7 +8,7 @@ const AR=/[\u0600-\u06FF]/;
 const SV=(b,vb='0 0 480 300')=>`<svg viewBox="${vb}" class="ill dk-svg" role="img" xmlns="http://www.w3.org/2000/svg" font-family="Cairo,Tahoma,sans-serif"><defs><radialGradient id="gP"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="${K.pos}"/></radialGradient><radialGradient id="gN"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="${K.neg}"/></radialGradient><radialGradient id="gZ"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="${K.neu}"/></radialGradient><linearGradient id="gRod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="gCu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fed7aa"/><stop offset=".5" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient><radialGradient id="gHalo"><stop offset="0" stop-color="${K.pos}" stop-opacity=".28"/><stop offset="1" stop-color="${K.pos}" stop-opacity="0"/></radialGradient></defs>${b}</svg>`;
 /* نص: العربي من اليمين، والمقادير من اليسار */
 /* المقادير داخل النص العربي تُعزل لتُقرأ من اليسار: «10 A» لا «A 10» */
-const ISO=t=>t.replace(/[0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻][0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻ .,=÷×+\-−/()]*[0-9A-Za-zΩ°λ₀-₉⁰-⁹)]|[0-9A-Za-zΩ]/g,m=>'\u2066'+m+'\u2069');
+const ISO=t=>t.replace(/[0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻¹²³·][0-9A-Za-zΩ°λ₀-₉⁰-⁹⁻¹²³· .,=÷×+\-−/()]*[0-9A-Za-zΩ°λ₀-₉⁰-⁹¹²³)]|[0-9A-Za-zΩ]/g,m=>'\u2066'+m+'\u2069');
 const T=(x,y,t,o={})=>{const rtl=AR.test(t)&&!o.ltr,a=o.a||'middle';if(rtl)t=ISO(t);const an=rtl&&a!=='middle'?(a==='start'?'end':'start'):a;
  return `<text x="${f(x)}" y="${f(y)}" direction="${rtl?'rtl':'ltr'}" unicode-bidi="embed" text-anchor="${an}" font-size="${o.s||15}" font-weight="${o.w||700}" fill="${o.c||K.ink}"${o.it?' font-style="italic"':''}${o.op!=null?` opacity="${o.op}"`:''}>${t}</text>`};
 const ARW=(x1,y1,x2,y2,c=K.ink,w=3,ex='')=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w*2,s=3+w*1.1,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a);
@@ -308,6 +308,180 @@ D['10-3-1']={img:null,figs:[hazards,wetHands,overload,plug,earthWire,doubleIns],
 D['10-3-2']={img:null,figs:[fuse,fuseLive,powerCurrent,chooseFuse,bigFuse,breaker],
  eq:[{f:'P = V I',parts:[['P','القدرة','W (واط)'],['V','الجهد','V'],['I','التيار','A']]},{f:'I = P / V',parts:[['I','تيار التشغيل','A']]}],
  recap:[['🧯','المنصهر ينصهر فيقطع الدائرة'],['🟫','يوصل في السلك الحي'],['🔢','قيمته أعلى قليلًا من تيار التشغيل'],['🔁','القاطع يُعاد تشغيله دون استبدال']]};
+
+/* ===================== أدوات الميكانيكا ===================== */
+const box=(x,y,w,h,lab,fill='#e0f2fe',st='#0369a1')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${st}" stroke-width="2.5"/>`+(lab?T(x+w/2,y+h/2+6,lab,{s:Math.min(17,h*.38),c:st}):'');
+/* سهم قوة مع اسمها عند رأسه */
+const FA=(x1,y1,x2,y2,lab,c=K.pos,w=4,o={})=>{const a=Math.atan2(y2-y1,x2-x1),lx=x2+Math.cos(a)*(o.d||22),ly=y2+Math.sin(a)*(o.d||22)+5;return ARW(x1,y1,x2,y2,c,w)+(lab?T(lx+(o.dx||0),ly+(o.dy||0),lab,{s:o.s||14,c}):'')};
+const floor=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#78716c" stroke-width="3"/>`+Array.from({length:Math.floor((x2-x1)/16)},(_,i)=>`<line x1="${x1+8+i*16}" y1="${y}" x2="${x1+i*16}" y2="${y+9}" stroke="#a8a29e" stroke-width="1.5"/>`).join('');
+/* زنبرك رأسي من (x,y) بطول L */
+const spring=(x,y,L,n=9,w=14,c='#475569')=>{let d=`M${x},${y} v8`;const st=(L-16)/n;for(let i=0;i<n;i++)d+=` l${i%2?-w:w},${st/2} l${i%2?w:-w},${st/2}`;return W(d+' v8',c,2.6)};
+const mass=(x,y,lab,w=44,h=30)=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" rx="5" fill="#64748b"/>`+T(x,y+h/2+5,lab,{s:12,c:'#fff',ltr:1});
+/* محاور رسم بياني: الأصل (x0,y0) */
+const axes=(x0,y0,w,h,xl,yl)=>ARW(x0,y0,x0+w,y0,K.ink,2.4)+ARW(x0,y0,x0,y0-h,K.ink,2.4)+T(x0+w-4,y0+24,xl,{s:13,c:K.mute,a:'end'})+T(x0-6,y0-h-8,yl,{s:13,c:K.mute,a:'start'});
+const pts=(a,c=K.neg)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/>`).join('');
+const person=(x,y,c='#0ea5e9',sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})"><circle cx="0" cy="-58" r="11" fill="#f2c9a0"/><path d="M-12 -44 h24 l4 34 h-32z" fill="${c}"/><path d="M-10 -10 l-6 34 M10 -10 l6 34" stroke="#334155" stroke-width="7" stroke-linecap="round"/></g>`;
+const arc=(cx,cy,r,a0,a1,c=K.amb,w=4)=>{const P=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],[x0,y0]=P(a0),[x1,y1]=P(a1),[x2,y2]=P(a1-(a1>a0?.25:-.25));return W(`M${f(x0)},${f(y0)} A${r},${r} 0 ${Math.abs(a1-a0)>Math.PI?1:0},${a1>a0?1:0} ${f(x2)},${f(y2)}`,c,w)+ARW(x2,y2,x1,y1,c,w)};
+
+/* ===================== الصف العاشر – الوحدة الرابعة: تأثيرات القوى ===================== */
+const vecForce=()=>SV(box(150,130,120,90,'صندوق')+floor(40,440,220)+`<path d="M100 160 q-20 0 -30 10 l-30 0 v14 l30 0 q10 10 30 10z" fill="#f2c9a0" stroke="#b07a4e" stroke-width="2"/>`+FA(104,175,148,175,'',K.pos,5)+FA(280,175,400,175,'F = 20 N',K.pos,6,{d:-60,dy:-22})+tag(240,60,'للقوة مقدار 20 N واتجاه يحدده السهم',K.ink,'#fff7ed',14));
+const coasterForces=()=>{let s=`<path d="M20 250 Q200 250 300 150 T470 60" fill="none" stroke="#94a3b8" stroke-width="6"/>`;
+ const x=230,y=208,a=-0.62;s+=`<g transform="rotate(${a*57.3} ${x} ${y})"><rect x="${x-34}" y="${y-30}" width="68" height="30" rx="8" fill="#f97316"/><circle cx="${x-20}" cy="${y+2}" r="7" fill="#334155"/><circle cx="${x+20}" cy="${y+2}" r="7" fill="#334155"/></g>`;
+ const cx=x,cy=y-16,ux=Math.cos(a),uy=Math.sin(a),nx=Math.sin(a),ny=-Math.cos(a);
+ s+=FA(cx,cy,cx,cy+66,'الوزن',K.pos,4)+FA(cx,cy,cx+Math.sin(a)*80,cy-Math.cos(a)*80,'رد الفعل',K.neg,4)+FA(cx,cy,cx+ux*90,cy+uy*90,'الدفع',K.grn,4)+FA(cx-ux*20,cy-uy*20,cx-ux*95,cy-uy*95,'الاحتكاك ومقاومة الهواء',K.amb,4,{d:30,dy:14,s:12});
+ return SV(s)};
+const resultant=()=>{let s=box(190,120,100,70,'جسم')+FA(290,155,410,155,'30 N',K.grn,5,{d:28})+FA(190,155,130,155,'10 N',K.pos,5,{d:28});
+ s+=ARW(240,240,0,0)+`<line x1="160" y1="226" x2="320" y2="226" stroke="${K.line}" stroke-dasharray="5 5"/>`+FA(190,256,270,256,'',K.amb,7)+tag(370,256,'المحصلة 20 N',K.amb,K.ambL,14)+tag(240,60,'30 − 10 = 20 N نحو اليمين',K.ink,'#fff',14);
+ return SV(s.replace(ARW(240,240,0,0),''))};
+const tug=(net)=>{let s=floor(20,460,230)+W('M110,170 H370','#a16207',6);const shift=net?`${tr('translate','0 0;24 0;24 0;0 0',3,' keyTimes="0;.5;.9;1"')}`:'';
+ s=`<g>${shift}${W('M110,170 H370','#a16207',6)}<line x1="240" y1="150" x2="240" y2="190" stroke="${K.pos}" stroke-width="4"/>${person(90,230,'#2563eb')}${person(60,230,'#2563eb')}${person(390,230,'#16a34a')}${person(420,230,'#16a34a')}</g>`+floor(20,460,230);
+ s+=FA(150,110,80,110,'200 N',K.neg,5,{d:34})+FA(330,110,net?430:400,110,net?'300 N':'200 N',K.grn,5,{d:-30,dy:-16});
+ s+=tag(240,274,net?'غير متزنة: محصلة 100 N فيتحرك الحبل':'متزنة: المحصلة صفر فيبقى ساكنًا',net?K.pos:K.grn,net?K.posL:K.grnL,13);
+ return SV(s)};
+const friction=()=>{let s=floor(30,450,200)+`<g>${tr('translate','-30 0;40 0;-30 0',4)}${box(170,130,110,70,'')}${FA(280,165,350,165,'الحركة',K.grn,4)}${FA(170,196,110,196,'الاحتكاك',K.amb,4,{d:40,dy:-14})}</g>`;
+ for(let i=0;i<4;i++)s+=`<path d="M${190+i*24} 120 q6 -10 0 -20 q-6 -10 0 -20" fill="none" stroke="#ef4444" stroke-width="2.5">${an('opacity','0;1;0',1.6,` begin="${i*.3}s"`)}</path>`;
+ return SV(s+tag(240,262,'يعاكس الحركة ويحوّل جزءًا من الطاقة إلى حرارة',K.ink,K.ambL,13))};
+const massSame=()=>{let s=`<circle cx="120" cy="330" r="140" fill="#60a5fa"/><circle cx="360" cy="330" r="140" fill="#cbd5e1"/>`+person(120,190,'#f1f5f9',1.2)+person(360,190,'#f1f5f9',1.2);
+ s+=T(120,240,'الأرض',{s:16,c:'#fff'})+T(360,240,'القمر',{s:16,c:K.ink})+tag(240,40,'الكتلة 60 kg في المكانين',K.ink,K.ambL,15);
+ return SV(s)};
+const weightDiff=()=>{let s=`<line x1="240" y1="20" x2="240" y2="280" stroke="${K.line}" stroke-dasharray="6 6"/>`+person(330,130,'#f1f5f9')+person(120,130,'#f1f5f9');
+ s+=FA(330,140,330,264,'600 N',K.pos,5,{d:-6,dx:44})+FA(120,140,120,160,'96 N',K.pos,5,{d:-4,dx:40});
+ s+=T(330,40,'على الأرض',{s:15})+T(120,40,'على القمر',{s:15})+tag(240,290,'الوزن يتغير بتغير الجاذبية',K.ink,'#fff',13);
+ return SV(s)};
+const gBars=()=>{let s=floor(60,440,240)+`<rect x="120" y="40" width="90" height="200" rx="10" fill="#60a5fa"/><rect x="290" y="208" width="90" height="32" rx="8" fill="#94a3b8"/>`;
+ s+=T(165,140,'10 N/kg',{s:16,c:'#fff',ltr:1})+T(335,196,'1.6 N/kg',{s:16,ltr:1})+T(165,268,'الأرض',{s:15})+T(335,268,'القمر',{s:15});
+ return SV(s)};
+const launch=()=>{let s=`<g>${tr('translate','0 10;0 -20;0 10',3)}<path d="M240 40 l26 50 v90 h-52 v-90z" fill="#f1f5f9" stroke="#475569" stroke-width="2.5"/><path d="M214 150 l-20 30 h20z M266 150 l20 30 h-20z" fill="#ef4444"/>`;
+ s+=`<path d="M222 180 q18 60 36 0z" fill="#f59e0b">${an('d','M222 180 q18 60 36 0z;M222 180 q18 90 36 0z;M222 180 q18 60 36 0z',.4)}</path></g>`;
+ s+=FA(300,160,300,40,'الدفع',K.grn,6,{d:16})+FA(180,120,180,190,'الوزن',K.pos,6,{d:18})+tag(240,286,'الدفع أكبر من الوزن ← تتسارع لأعلى',K.grn,K.grnL,13);
+ return SV(s)};
+const orbit=()=>{let s=`<circle cx="240" cy="150" r="70" fill="#60a5fa"/><path d="M190 120 q20 -20 40 0 q20 20 40 -6" fill="#86efac"/><circle cx="240" cy="150" r="125" fill="none" stroke="#94a3b8" stroke-dasharray="6 6"/>`;
+ s+=`<g><rect x="-14" y="-8" width="28" height="16" rx="4" fill="#f1f5f9" stroke="#475569"/><rect x="-30" y="-4" width="14" height="8" fill="#38bdf8"/><rect x="16" y="-4" width="14" height="8" fill="#38bdf8"/>${mv('M365,150 A125,125 0 1,1 115,150 A125,125 0 1,1 365,150',8)}</g>`;
+ s+=FA(365,150,320,150,'الجاذبية',K.pos,4,{d:-60,dy:-16})+tag(240,286,'سقوط حر مستمر حول الأرض',K.ink,'#fff',13);
+ return SV(s)};
+const reentry=()=>{let s=`<g transform="rotate(-30 240 150)"><path d="M200 120 h80 l20 70 h-120z" fill="#475569"/><path d="M180 190 h120 q-60 40 -120 0z" fill="#f97316">${an('fill','#f97316;#ef4444;#f97316',.6)}</path></g>`;
+ for(let i=0;i<5;i++)s+=`<path d="M${200+i*20} ${230+i*6} l${-40} ${30}" stroke="#fb923c" stroke-width="3" opacity=".7">${an('opacity','0;.9;0',.8,` begin="${i*.15}s"`)}</path>`;
+ s+=FA(330,190,380,120,'مقاومة الهواء',K.neg,5,{d:20})+FA(170,110,110,190,'الحركة',K.grn,4,{d:20})+tag(240,40,'تبطئ المركبة وترتفع حرارتها',K.pos,K.posL,14);
+ return SV(s)};
+const accelCar=()=>{let s=floor(20,460,210);const car=(x,o)=>`<g opacity="${o}"><rect x="${x-28}" y="170" width="56" height="26" rx="8" fill="#0ea5e9"/><circle cx="${x-16}" cy="200" r="8" fill="#334155"/><circle cx="${x+16}" cy="200" r="8" fill="#334155"/></g>`;
+ [[50,0],[120,5],[230,10],[380,15]].forEach(([x,v],i)=>s+=car(x,.35+i*.22)+T(x,150,v+' m/s',{s:13,c:K.neg,ltr:1})+T(x,236,`t = ${i} s`,{s:12,c:K.mute,ltr:1}));
+ s+=tag(240,60,'السرعة تزداد 5 m/s كل ثانية: التسارع 5 m/s²',K.ink,K.ambL,13);
+ return SV(s)};
+const fma=()=>{let s=floor(40,440,190)+box(160,120,100,70,'m = 2 kg')+FA(260,155,360,155,'F = 10 N',K.pos,6,{d:-50,dy:-26})+FA(180,90,250,90,'a',K.neg,4,{d:14});
+ s+=card(110,216,260,60,K.ambL,K.amb)+T(240,254,'a = F ÷ m = 10 ÷ 2 = 5 m/s²',{s:17,c:'#92400e',ltr:1});
+ return SV(s)};
+const cart=(x,y,lab)=>`<rect x="${x}" y="${y}" width="80" height="44" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.5"/><circle cx="${x+18}" cy="${y+50}" r="8" fill="#334155"/><circle cx="${x+62}" cy="${y+50}" r="8" fill="#334155"/>`+T(x+40,y+28,lab,{s:13,c:'#0369a1',ltr:1});
+const moreForce=()=>{let s=cart(110,60,'2 kg')+FA(190,82,250,82,'10 N',K.pos,4,{d:28})+FA(110,40,150,40,'a',K.neg,3,{d:12})+floor(40,440,118);
+ s+=cart(110,180,'2 kg')+FA(190,202,330,202,'20 N',K.pos,6,{d:28})+FA(110,160,190,160,'2a',K.neg,4,{d:16})+floor(40,440,238)+tag(240,276,'قوة أكبر ← تسارع أكبر (الكتلة ثابتة)',K.ink,K.ambL,13);
+ return SV(s)};
+const truck=(x,y,full)=>`<rect x="${x}" y="${y}" width="120" height="50" rx="6" fill="${full?'#a16207':'#e2e8f0'}" stroke="#475569" stroke-width="2"/>${full?`<rect x="${x+8}" y="${y-22}" width="50" height="22" fill="#d97706"/><rect x="${x+62}" y="${y-22}" width="50" height="22" fill="#b45309"/>`:''}<rect x="${x+120}" y="${y+10}" width="40" height="40" rx="6" fill="#0ea5e9"/><circle cx="${x+26}" cy="${y+56}" r="10" fill="#334155"/><circle cx="${x+134}" cy="${y+56}" r="10" fill="#334155"/>`;
+const moreMass=()=>{let s=truck(60,50,0)+FA(230,80,300,80,'F',K.pos,5,{d:16})+ARW(60,30,180,30,K.neg,4)+T(250,36,'تسارع كبير',{s:13,c:K.neg})+floor(30,450,116);
+ s+=truck(60,178,1)+FA(230,208,300,208,'F',K.pos,5,{d:16})+ARW(60,146,100,146,K.neg,4)+T(170,152,'تسارع صغير',{s:13,c:K.neg})+floor(30,450,244)+tag(240,282,'كتلة أكبر ← تسارع أقل (القصور الذاتي)',K.ink,K.ambL,13);
+ return SV(s)};
+const newton1=()=>{let s=floor(60,420,200)+box(170,130,100,70,'1 kg')+FA(270,165,360,165,'1 N',K.pos,5,{d:22})+ARW(170,104,240,104,K.neg,4)+T(205,92,'a = 1 m/s²',{s:14,c:K.neg,ltr:1});
+ return SV(s+tag(240,256,'النيوتن: قوة تُكسب 1 kg تسارعًا 1 m/s²',K.ink,K.ambL,14))};
+const brake=()=>{let s=floor(20,460,200);const car=(x,o)=>`<g opacity="${o}"><rect x="${x-28}" y="160" width="56" height="26" rx="8" fill="#0ea5e9"/><circle cx="${x-16}" cy="190" r="8" fill="#334155"/><circle cx="${x+16}" cy="190" r="8" fill="#334155"/></g>`;
+ [[50,1],[200,.8],[310,.6],[380,.45]].forEach(([x,o])=>s+=car(x,o));
+ s+=FA(120,110,220,110,'اتجاه الحركة',K.grn,4,{d:-60,dy:-20})+FA(400,140,330,140,'القوة المحصلة',K.pos,5,{d:-14,dy:-20})+tag(240,252,'القوة عكس الحركة ← يتباطأ الجسم',K.pos,K.posL,14);
+ return SV(s)};
+const deform=()=>{let s='';const tl=(x,t,inner)=>card(x,30,140,220)+inner+T(x+70,236,t,{s:15});
+ s+=tl(16,'تمديد',spring(86,50,90+0)+FA(86,160,86,200,'',K.pos,4)+`<line x1="56" y1="50" x2="116" y2="50" stroke="${K.ink}" stroke-width="4"/>`);
+ s+=tl(170,'ضغط',`<line x1="200" y1="190" x2="280" y2="190" stroke="${K.ink}" stroke-width="4"/>`+spring(240,110,80,9,14).replace('M240,110','M240,110')+FA(240,60,240,104,'',K.pos,4));
+ s+=tl(324,'ثني',`<path d="M340 160 Q394 110 448 160" fill="none" stroke="#a16207" stroke-width="10" stroke-linecap="round"/>`+FA(394,70,394,120,'',K.pos,4));
+ return SV(s)};
+const extension=()=>{let s=`<rect x="60" y="20" width="360" height="12" rx="4" fill="#475569"/>`+spring(150,32,110)+spring(330,32,170)+mass(330,202,'200 g');
+ s+=`<line x1="120" y1="142" x2="370" y2="142" stroke="${K.line}" stroke-dasharray="5 5"/>`+W('M400,142 V202',K.pos,3)+W('M392,142 h16 M392,202 h16',K.pos,3)+T(436,178,'x',{s:20,c:K.pos,ltr:1,it:1});
+ s+=T(150,170,'L₀',{s:16,ltr:1})+T(330,260,'L',{s:16,ltr:1})+tag(240,288,'الاستطالة x = L − L₀',K.pos,K.posL,14);
+ return SV(s)};
+const hookeLab=()=>{let s=`<rect x="70" y="260" width="140" height="12" fill="#475569"/><rect x="86" y="30" width="10" height="232" fill="#64748b"/><rect x="86" y="30" width="110" height="10" fill="#64748b"/>`+spring(180,40,110)+mass(180,150,'100 g')+mass(180,182,'100 g');
+ s+=`<rect x="226" y="36" width="26" height="220" fill="#fef9c3" stroke="#a16207"/>`+Array.from({length:22},(_,i)=>`<line x1="226" y1="${40+i*10}" x2="${i%5?236:244}" y2="${40+i*10}" stroke="#a16207" stroke-width="1.5"/>`).join('');
+ s+=person(380,220,'#7c3aed').replace('scale(1)','scale(1)')+`<line x1="368" y1="160" x2="200" y2="160" stroke="${K.grn}" stroke-width="2" stroke-dasharray="6 4"/>`+tag(330,280,'العين في مستوى القراءة',K.grn,K.grnL,13);
+ return SV(s)};
+const graphLine=()=>{let s=axes(70,250,370,220,'الاستطالة cm','القوة N')+W('M70,250 L380,60',K.neg,3)+pts([[132,212],[194,174],[256,136],[318,98],[380,60]]);
+ return SV(s+tag(260,286,'خط مستقيم يمر بنقطة الأصل',K.neg,K.negL,13))};
+const elasticPlastic=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6"/>`;
+ s+=`<path d="M300 120 Q360 ${120} 420 120" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round">${an('d','M300 120 Q360 120 420 120;M300 120 Q360 200 420 120;M300 120 Q360 120 420 120',2)}</path>`+T(360,240,'مرن: يعود لشكله',{s:15,c:K.grn});
+ s+=`<path d="M60 150 q30 -30 60 0 q30 30 60 0 v30 h-120z" fill="#a78bfa"/>`+T(120,240,'لدن: لا يعود',{s:15,c:K.pos});
+ return SV(s)};
+const springUses=()=>{let s=card(20,30,200,230)+card(260,30,200,230);
+ s+=`<rect x="100" y="50" width="40" height="150" rx="10" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>`+spring(120,60,90,7,8)+`<path d="M120 200 v30 m-8 0 h16" stroke="${K.ink}" stroke-width="3"/>`+T(120,252,'ميزان زنبركي',{s:14});
+ s+=`<rect x="300" y="70" width="120" height="30" rx="8" fill="#0ea5e9"/>`+spring(360,100,80,8,14)+`<circle cx="360" cy="200" r="24" fill="#334155"/>`+T(360,252,'نوابض السيارة',{s:14});
+ return SV(s)};
+const hooke3=()=>{let s=`<rect x="40" y="20" width="400" height="12" rx="4" fill="#475569"/>`;
+ [[100,1,60],[240,2,100],[380,3,140]].forEach(([x,n,L])=>{s+=spring(x,32,L);for(let i=0;i<n;i++)s+=mass(x,32+L+i*26,'1 N',44,24);s+=T(x,268,`x = ${n*2} cm`,{s:15,c:K.pos,ltr:1})});
+ return SV(s+tag(240,294,'ضعف القوة ← ضعف الاستطالة',K.ink,K.ambL,13))};
+const fkx=()=>{let s=spring(110,30,140)+mass(110,170,'F',44,30)+T(150,110,'k',{s:20,ltr:1,it:1});
+ s+=card(200,80,250,140,K.ambL,K.amb)+T(325,120,'k = 50 N/m',{s:17,c:'#92400e',ltr:1})+T(325,152,'x = 0.1 m',{s:17,c:'#92400e',ltr:1})+T(325,196,'F = 50 × 0.1 = 5 N',{s:17,c:'#92400e',w:900,ltr:1});
+ return SV(s)};
+const stiff=()=>{let s=axes(70,250,370,220,'الاستطالة','القوة')+W('M70,250 L200,50',K.pos,3.5)+W('M70,250 L420,140',K.neg,3.5);
+ return SV(s+tag(250,70,'ميل أكبر: k أكبر (أصلب)',K.pos,K.posL,13)+tag(380,190,'ميل أقل: أليَن',K.neg,K.negL,13))};
+const propLimit=()=>{let s=axes(70,250,370,220,'الاستطالة','القوة')+W('M70,250 L250,110 Q330,60 420,48',K.neg,3.5)+`<circle cx="250" cy="110" r="7" fill="${K.pos}"/>`;
+ return SV(s+tag(180,96,'حد التناسب',K.pos,K.posL,13)+tag(340,140,'بعده ينحني المنحنى',K.ink,'#fff',12))};
+const toMetre=()=>SV(card(40,70,180,100,'#fff7ed',K.cuL)+T(130,130,'5 cm',{s:30,c:K.cu,w:900,ltr:1})+ARW(230,120,270,120,K.ink,4)+card(280,70,170,100,K.grnL,K.grn)+T(365,130,'0.05 m',{s:30,c:K.grn,w:900,ltr:1})+tag(240,240,'حوّل إلى المتر قبل حساب k بوحدة N/m',K.ink,K.ambL,14));
+/* ===================== الصف العاشر – الوحدة الخامسة: العزم ومركز الكتلة ===================== */
+const nut=(x,y)=>`<polygon points="${[0,1,2,3,4,5].map(i=>`${f(x+20*Math.cos(i*Math.PI/3))},${f(y+20*Math.sin(i*Math.PI/3))}`).join(' ')}" fill="#94a3b8" stroke="#475569" stroke-width="2"/>`;
+const spanner=(x,y,len=230,rot=0)=>`<g transform="rotate(${rot} ${x} ${y})"><rect x="${x}" y="${y-12}" width="${len}" height="24" rx="12" fill="#64748b"/><circle cx="${x}" cy="${y}" r="30" fill="#64748b"/><circle cx="${x}" cy="${y}" r="18" fill="#fff"/></g>`;
+const momentTurn=()=>{let s=`<g>${tr('rotate','0 130 170;-12 130 170;0 130 170',3)}${spanner(130,170,220)}${FA(340,150,340,90,'F',K.pos,5,{d:18})}</g>`+nut(130,170)+arc(130,170,62,-.3,-2.2,K.amb,4)+tag(240,270,'العزم: الأثر الدوراني للقوة',K.ink,K.ambL,14);return SV(s)};
+const perpDist=()=>{let s=`<rect x="60" y="140" width="380" height="16" rx="4" fill="#a16207"/><circle cx="60" cy="148" r="10" fill="#334155"/>`+T(60,190,'المفصلة',{s:13,c:K.mute});
+ s+=FA(400,240,400,160,'F',K.pos,5,{d:-90,dx:22})+W('M60,120 H400',K.neg,2.4).replace('stroke-linecap="round"','stroke-dasharray="7 5"')+W('M60,112 v16 M400,112 v16',K.neg,2.4)+T(230,108,'d (البعد العمودي)',{s:15,c:K.neg});
+ return SV(s+tag(240,280,'يعتمد العزم على القوة F والبعد العمودي d',K.ink,K.ambL,13))};
+const mfd=()=>{let s=spanner(90,110,280)+nut(90,110)+FA(360,90,360,30,'F = 20 N',K.pos,5,{d:14})+W('M90,150 H360',K.neg,2.4)+W('M90,142 v16 M360,142 v16',K.neg,2.4)+T(225,172,'d = 0.5 m',{s:15,c:K.neg,ltr:1});
+ s+=card(110,200,260,64,K.ambL,K.amb)+T(240,240,'M = 20 × 0.5 = 10 N·m',{s:18,c:'#92400e',ltr:1});return SV(s)};
+const cwAcw=()=>{let s=`<circle cx="130" cy="140" r="12" fill="${K.ink}"/>`+arc(130,140,70,-2.4,.8,K.neg,5)+T(130,256,'مع عقارب الساعة',{s:15,c:K.neg});
+ s+=`<circle cx="350" cy="140" r="12" fill="${K.ink}"/>`+arc(350,140,70,.7,-2.5,K.pos,5)+T(350,256,'عكس عقارب الساعة',{s:15,c:K.pos});return SV(s)};
+const doorPush=()=>{let s=`<rect x="40" y="40" width="20" height="230" fill="#94a3b8"/>`+`<rect x="60" y="56" width="360" height="18" rx="4" fill="#a16207"/><rect x="60" y="196" width="360" height="18" rx="4" fill="#a16207"/>`;
+ s+=FA(110,30,110,54,'',K.pos,4)+T(110,110,'قرب المفصلة: صعب',{s:14,c:K.pos})+FA(400,170,400,194,'',K.grn,4)+T(330,250,'عند المقبض: سهل',{s:14,c:K.grn})+`<circle cx="395" cy="205" r="7" fill="#fde68a"/>`;
+ s+=T(30,160,'المحور',{s:12,c:K.mute,a:'start'});return SV(s)};
+const tools=()=>{let s='';const tl=(x,t,inner)=>card(x,30,140,220)+inner+T(x+70,236,t,{s:15});
+ s+=tl(16,'مفتاح الربط',spanner(46,100,90,-20)+nut(46,100));
+ s+=tl(170,'العتلة',`<path d="M190 180 L300 110" stroke="#475569" stroke-width="9" stroke-linecap="round"/><polygon points="226,160 210,190 242,190" fill="${K.amb}"/><rect x="186" y="160" width="26" height="26" fill="#a8a29e"/>`);
+ s+=tl(324,'المقص',`<circle cx="360" cy="170" r="14" fill="none" stroke="#e11d48" stroke-width="6"/><circle cx="400" cy="170" r="14" fill="none" stroke="#e11d48" stroke-width="6"/><path d="M366 156 L420 70 M394 156 L360 70" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>`);
+ return SV(s)};
+const beam=(L,R,dl,dr,lab)=>{let s=`<polygon points="240,170 220,206 260,206" fill="${K.amb}"/><rect x="40" y="158" width="400" height="12" rx="4" fill="#a16207"/>`;
+ const xl=240-dl*60,xr=240+dr*60;s+=box(xl-24,118,48,40,L+' N','#fee2e2','#b91c1c')+box(xr-24,118,48,40,R+' N','#dbeafe','#1d4ed8');
+ return s};
+const principle=()=>{let s=beam(6,4,2,3)+T(120,240,'6 × 2 = 12 N·m',{s:15,c:'#b91c1c',ltr:1})+T(360,240,'4 × 3 = 12 N·m',{s:15,c:'#1d4ed8',ltr:1});
+ s+=T(120,262,'عكس عقارب الساعة',{s:12,c:K.mute})+T(360,262,'مع عقارب الساعة',{s:12,c:K.mute})+tag(240,60,'العزوم متساوية ← الجسم متزن',K.grn,K.grnL,14);return SV(s)};
+const twoConds=()=>SV(card(30,70,190,150,K.grnL,K.grn)+T(125,140,'Σ F = 0',{s:30,c:K.grn,w:900,ltr:1})+T(125,184,'القوة المحصلة صفر',{s:14,c:K.grn})+card(260,70,190,150,K.grnL,K.grn)+T(355,140,'Σ M = 0',{s:30,c:K.grn,w:900,ltr:1})+T(355,184,'محصلة العزوم صفر',{s:14,c:K.grn})+T(240,256,'شرطا الاتزان معًا',{s:16}));
+const seesaw=()=>{let s=`<polygon points="240,200 214,250 266,250" fill="${K.amb}"/>`+floor(40,440,250)+`<g>${tr('rotate','-2 240 196;2 240 196;-2 240 196',4)}<rect x="40" y="190" width="400" height="12" rx="4" fill="#a16207"/>${person(170,190,'#2563eb',1.15)}${person(410,190,'#16a34a',.8)}</g>`;
+ return SV(s+tag(170,40,'ثقيل: قريب من المحور',K.neg,K.negL,13)+tag(380,60,'خفيف: بعيد عنه',K.grn,K.grnL,13))};
+const steps3=()=>{let s='';[['١','حدّد المحور'],['٢','احسب كل عزم: F × d'],['٣','ساوِ العزوم في الاتجاهين']].forEach(([n,t],i)=>{const y=34+i*84;s+=card(40,y,400,68)+`<circle cx="400" cy="${y+34}" r="20" fill="${K.neg}"/>`+T(400,y+41,n,{s:18,c:'#fff'})+T(360,y+41,t,{s:17,a:'end'})});return SV(s)};
+const reaction=()=>{let s=beam(6,4,2,3)+FA(240,206,240,280,'',K.grn,0)+FA(240,250,240,176,'',K.grn,5)+T(240,290,'رد الفعل = 6 + 4 = 10 N',{s:15,c:K.grn});
+ s=beam(6,4,2,3).replace('<polygon points="240,170 220,206 260,206"','<polygon points="240,170 220,206 260,206"')+FA(240,280,240,214,'',K.grn,6)+tag(240,60,'رد الفعل عند المحور = 6 + 4 = 10 N',K.grn,K.grnL,14);return SV(s)};
+const cm=()=>{let s=`<path d="M120 80 Q200 30 300 70 Q380 100 360 170 Q340 240 240 230 Q130 220 110 160 Q100 110 120 80z" fill="#fde68a" stroke="#a16207" stroke-width="3"/><circle cx="240" cy="140" r="8" fill="${K.pos}"/>`;
+ return SV(s+FA(240,148,240,260,'الوزن',K.pos,5,{d:-4,dx:40})+tag(330,40,'مركز الكتلة',K.pos,K.posL,14))};
+const shapesCM=()=>{let s=`<rect x="30" y="80" width="120" height="120" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><circle cx="90" cy="140" r="7" fill="${K.pos}"/>`+`<circle cx="240" cy="140" r="60" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><circle cx="240" cy="140" r="7" fill="${K.pos}"/>`+`<circle cx="390" cy="140" r="60" fill="none" stroke="#0369a1" stroke-width="18"/><circle cx="390" cy="140" r="7" fill="${K.pos}"/>`;
+ return SV(s+T(90,240,'مربع',{s:14})+T(240,240,'قرص',{s:14})+T(390,240,'حلقة',{s:14})+tag(390,270,'خارج المادة!',K.pos,K.posL,12))};
+const plumb=()=>{let s=`<path d="M120 60 L360 40 L400 200 L200 250 L90 170z" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/>`;
+ s+=`<circle cx="120" cy="60" r="6" fill="${K.ink}"/><circle cx="360" cy="40" r="6" fill="${K.ink}"/>`+W('M120,60 L262,262',K.pos,2.4).replace('stroke-linecap="round"','stroke-dasharray="7 5"')+W('M360,40 L190,248',K.neg,2.4).replace('stroke-linecap="round"','stroke-dasharray="7 5"');
+ s+=`<circle cx="237" cy="155" r="8" fill="${K.amb}"/>`+tag(330,268,'التقاطع = مركز الكتلة',K.amb,K.ambL,13)+T(80,40,'تعليق ١',{s:12,c:K.pos})+T(420,30,'تعليق ٢',{s:12,c:K.neg});return SV(s)};
+const tipBox=(ang,ok)=>{let s=floor(30,450,240);const px=290,py=240,r=ang*Math.PI/180,c=Math.cos(r),sn=Math.sin(r);
+ s+=`<g transform="rotate(${ang} ${px} ${py})"><rect x="${px-90}" y="${py-170}" width="90" height="170" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><circle cx="${px-45}" cy="${py-85}" r="7" fill="${K.pos}"/></g>`;
+ const gx=px+c*-45-sn*-85,gy=py+sn*-45+c*-85;
+ s+=W(`M${f(gx)},${f(gy)} V${py}`,K.pos,2.4).replace('stroke-linecap="round"','stroke-dasharray="6 5"')+`<circle cx="${f(gx)}" cy="${py}" r="5" fill="${K.pos}"/><circle cx="${px}" cy="${py}" r="5" fill="${K.ink}"/>`;
+ s+=ok?arc(px,py,120,-2.2,-2.6,K.grn,3):arc(px,py,120,-1.9,-1.4,K.pos,3);
+ s+=tag(240,280,ok?'الخط الرأسي داخل القاعدة ← يعود مستقرًا':'الخط الرأسي خارج القاعدة ← ينقلب',ok?K.grn:K.pos,ok?K.grnL:K.posL,13);
+ return SV(s)};
+const stableCars=()=>{let s=floor(20,460,240)+`<path d="M40 214 h170 q-10 -30 -50 -34 h-60 q-40 4 -60 34z" fill="#e11d48"/><circle cx="80" cy="226" r="16" fill="#334155"/><circle cx="180" cy="226" r="16" fill="#334155"/>`+T(125,270,'منخفض وقاعدته عريضة',{s:13,c:K.grn});
+ s+=`<rect x="320" y="60" width="90" height="150" rx="10" fill="#94a3b8"/><circle cx="340" cy="222" r="14" fill="#334155"/><circle cx="390" cy="222" r="14" fill="#334155"/>`+T(365,270,'مرتفع: أقل استقرارًا',{s:13,c:K.pos});
+ return SV(s)};
+
+D['10-4-1']={img:null,figs:[vecForce,coasterForces,resultant,()=>tug(0),()=>tug(1),friction],eq:[{f:'Fnet = F₁ − F₂',parts:[['Fnet','القوة المحصلة','N'],['F₁ , F₂','قوتان متعاكستان','N']]}],
+ recap:[['➡️','القوة كمية متجهة تقاس بالنيوتن'],['🎢','على القطار: وزن ورد فعل واحتكاك ودفع'],['⚖️','متزنة ← سكون أو سرعة ثابتة'],['🚀','غير متزنة ← تسارع']]};
+D['10-4-2']={img:null,figs:[massSame,weightDiff,gBars,launch,orbit,reentry],eq:[{f:'W = m g',parts:[['W','الوزن','N'],['m','الكتلة','kg'],['g','شدة مجال الجاذبية','N/kg']]}],
+ recap:[['🧱','الكتلة لا تتغير بتغير المكان'],['⬇️','الوزن يتغير بتغير الجاذبية'],['🚀','للإقلاع: الدفع أكبر من الوزن'],['🛰️','الطفو في المدار سقوط حر']]};
+D['10-4-3']={img:null,figs:[accelCar,fma,moreForce,moreMass,newton1,brake],eq:[{f:'F = m a',parts:[['F','القوة المحصلة','N'],['m','الكتلة','kg'],['a','التسارع','m/s²']]},{f:'a = (v − u) / t',parts:[['v , u','السرعة النهائية والابتدائية','m/s'],['t','الزمن','s']]}],
+ recap:[['📈','التسارع معدل تغير السرعة'],['🟰','F = m a'],['🚚','كتلة أكبر ← تسارع أقل'],['↩️','القوة عكس الحركة ← تباطؤ']]};
+D['10-4-4']={img:null,figs:[deform,extension,hookeLab,graphLine,elasticPlastic,springUses],eq:[{f:'x = L − L₀',parts:[['x','الاستطالة','m'],['L','الطول الجديد','m'],['L₀','الطول الأصلي','m']]}],
+ recap:[['🔧','القوى تمدد وتضغط وتثني'],['📏','الاستطالة = الطول الجديد − الأصلي'],['📉','القوة والاستطالة: خط مستقيم'],['🔁','المرن يعود، واللدن لا يعود']]};
+D['10-4-5']={img:null,figs:[hooke3,fkx,stiff,propLimit,toMetre],eq:[{f:'F = k x',parts:[['F','القوة','N'],['k','ثابت الزنبرك','N/m'],['x','الاستطالة','m']]}],
+ recap:[['🪝','الاستطالة تتناسب مع القوة'],['🟰','F = k x'],['📐','k هو الميل: أكبر = أصلب'],['⚠️','بعد حد التناسب ينحني المنحنى']]};
+D['10-5-1']={img:null,figs:[momentTurn,perpDist,mfd,cwAcw,doorPush,tools],eq:[{f:'M = F × d',parts:[['M','العزم','N·m'],['F','القوة','N'],['d','البعد العمودي','m']]}],
+ recap:[['🔄','العزم أثر دوراني للقوة'],['📏','يعتمد على القوة والبعد العمودي'],['🕒','مع عقارب الساعة أو عكسها'],['🚪','ادفع الباب بعيدًا عن المفصلة']]};
+D['10-5-2']={img:null,figs:[principle,twoConds,seesaw,steps3,reaction],eq:[{f:'F₁ d₁ = F₂ d₂',parts:[['F₁ , F₂','القوتان على جانبي المحور','N'],['d₁ , d₂','بعدا القوتين','m']]}],
+ recap:[['⚖️','في الاتزان: عزوم الاتجاهين متساوية'],['0️⃣','المحصلة صفر والعزوم صفر'],['🛝','الثقيل قريب والخفيف بعيد'],['⬆️','رد الفعل = مجموع القوى الأخرى']]};
+D['10-5-3']={img:null,figs:[cm,shapesCM,plumb,()=>tipBox(18,1),()=>tipBox(40,0),stableCars],
+ recap:[['🎯','مركز الكتلة: نقطة تأثير الوزن'],['⭕','قد يقع خارج الجسم كالحلقة'],['📍','خطا الشاقول يتقاطعان عنده'],['🏎️','للاستقرار: مركز منخفض وقاعدة عريضة']]};
 
 /* صور الوحدة في ملف واحد (لحد عدد الملفات)، تُقصّ في المتصفح وتُحفظ مؤقتًا */
 const CUT=new Map();
