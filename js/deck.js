@@ -711,6 +711,221 @@ D['10-10-3']={img:null,figs:[halfCurve,halfTable,halves,readHalf,nHalf],eq:[{f:'
 D['10-11-1']={img:null,figs:[dna,threeRules,tongs,badge,irrContam,alphaInside],
  recap:[['🧬','الإشعاع قد يتلف الخلايا وDNA'],['🛡️','زمن أقل ومسافة أكبر وحاجز'],['🗜️','ملقط طويل وصندوق رصاص'],['⚠️','التلوث أخطر من التشعيع']]};
 
+/* ===================== أدوات الموجات ===================== */
+let CLP=0;
+/* موجة جيبية من x0 إلى x0+len؛ إن كانت متحركة تنزاح بطول موجي واحد بلا توقف داخل إطار يقصّها */
+const sine=(x0,y0,len,lam,A,c=K.neg,w=3.5,dur=0)=>{let d='';const ext=dur?lam:0;for(let x=-ext;x<=len+.1;x+=lam/24)d+=(d?' L':'M')+f(x0+x)+','+f(y0-A*Math.sin(2*Math.PI*x/lam));
+ const path=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round">${dur?tr('translate',`0 0;${lam} 0`,dur):''}</path>`;
+ if(!dur)return path;const id='dkc'+(++CLP);return `<clipPath id="${id}"><rect x="${x0}" y="${y0-A-w}" width="${len}" height="${2*A+2*w}"/></clipPath><g clip-path="url(#${id})">${path}</g>`};
+/* جسيمات موجة طولية: خطوط تهتز أفقيًا بفارق طور */
+const longi=(x0,y,n,gap,A,dur=1.6,h=60,c=K.neg,mark=-1)=>{let s='';for(let i=0;i<n;i++){const ph=-(i/12)*dur;s+=`<line x1="${x0+i*gap}" y1="${y-h/2}" x2="${x0+i*gap}" y2="${y+h/2}" stroke="${i===mark?K.pos:c}" stroke-width="${i===mark?5:3}">${tr('translate',`${-A} 0;${A} 0;${-A} 0`,dur,` begin="${f(ph)}s"`)}</line>`}return s};
+const dotRow=(x0,y,n,gap,A,dur=1.6,mark=-1,vert=1)=>{let s='';for(let i=0;i<n;i++){const ph=-(i/12)*dur;s+=`<circle cx="${x0+i*gap}" cy="${y}" r="${i===mark?8:5.5}" fill="${i===mark?K.pos:K.neg}">${tr('translate',vert?`0 ${-A};0 ${A};0 ${-A}`:`${-A} 0;${A} 0;${-A} 0`,dur,` begin="${f(ph)}s" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"`)}</circle>`}return s};
+const dim=(x1,y1,x2,y2,lab,c=K.amb,o={})=>{const v=x1===x2;return W(`M${x1},${y1} L${x2},${y2}`,c,2.4)+(v?W(`M${x1-7},${y1} h14 M${x2-7},${y2} h14`,c,2.4):W(`M${x1},${y1-7} v14 M${x2},${y2-7} v14`,c,2.4))+T(v?x1+(o.dx||22):(x1+x2)/2,v?(y1+y2)/2+6:y1+(o.dy||-12),lab,{s:o.s||17,c,ltr:1,it:o.it!==0})};
+/* ===================== الصف العاشر – الوحدة ١٢: خصائص الموجات ===================== */
+const energyNotMatter=()=>{let s=sine(30,150,420,140,50,K.neg,3.5,2)+`<line x1="30" y1="150" x2="450" y2="150" stroke="${K.line}" stroke-dasharray="5 5"/>`;
+ s+=`<circle cx="240" cy="150" r="9" fill="${K.pos}">${tr('translate','0 -50;0 50;0 -50',2,' calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"')}</circle>`+FA(300,250,420,250,'الطاقة تنتقل',K.amb,4,{d:-160,dy:-2});
+ return SV(s+tag(240,36,'الجسيم الأحمر يهتز في مكانه فقط',K.pos,K.posL,13))};
+const transverse=()=>{let s=dotRow(40,140,25,17,40,1.6,12)+ARW(254,70,254,40,K.pos,2.5)+ARW(254,210,254,240,K.pos,2.5)+FA(300,270,420,270,'اتجاه الانتقال',K.amb,4,{d:-170,dy:-2});
+ return SV(s+tag(110,40,'مستعرضة: الاهتزاز عمودي',K.ink,K.ambL,13))};
+const longitudinal=()=>{let s=longi(30,140,36,12,14,1.6,90)+FA(300,264,420,264,'اتجاه الانتقال',K.amb,4,{d:-170,dy:-2})+tag(380,40,'طولية: الاهتزاز في اتجاه الانتقال',K.ink,K.ambL,13);return SV(s)};
+const amplitude=()=>{let s=`<line x1="30" y1="150" x2="450" y2="150" stroke="${K.line}" stroke-dasharray="5 5"/>`+sine(30,150,420,210,80,K.neg,3.5)+dim(82,150,82,70,'A',K.pos,{dx:-20})+sine(30,150,420,210,30,'#93c5fd',2.5);
+ return SV(s+tag(330,270,'سعة أكبر ← طاقة أكبر',K.pos,K.posL,13)+T(410,168,'موضع الاتزان',{s:12,c:K.mute}))};
+const wavelength=()=>{let s=`<line x1="30" y1="150" x2="450" y2="150" stroke="${K.line}" stroke-dasharray="5 5"/>`+sine(30,150,420,180,70,K.neg,3.5);
+ s+=dim(75,60,255,60,'λ',K.amb,{dy:-14})+dim(165,238,345,238,'λ',K.amb,{dy:30});
+ return SV(s+T(75,92,'قمة',{s:13,c:K.mute})+T(165,214,'قاع',{s:13,c:K.mute}))};
+const frequency=()=>{let s=sine(30,140,420,140,46,K.neg,3.5,1/3*3)+`<line x1="240" y1="60" x2="240" y2="220" stroke="${K.pos}" stroke-width="3" stroke-dasharray="6 5"/>`+T(240,50,'نقطة ثابتة',{s:13,c:K.pos});
+ s+=card(90,232,300,56,K.ambL,K.amb)+T(240,268,'f = 3 Hz  ←  T = 1/f ≈ 0.33 s',{s:17,c:'#92400e',ltr:1});
+ return SV(s.replace(tr('translate','0 0;140 0',1),tr('translate','0 0;140 0',1/3)))};
+const wavefronts=()=>{let s=`<rect x="20" y="20" width="200" height="260" rx="14" fill="#e0f2fe"/><rect x="260" y="20" width="200" height="260" rx="14" fill="#e0f2fe"/>`;
+ for(let i=0;i<5;i++)s+=`<line x1="${40+i*40}" y1="40" x2="${40+i*40}" y2="260" stroke="#0369a1" stroke-width="3">${tr('translate','0 0;40 0',1.5)}</line>`;
+ s=s.replace(/<line x1="(\d+)" y1="40" x2="\1" y2="260"/g,(m)=>m);s+=`<clipPath id="wfc"><rect x="20" y="20" width="200" height="260" rx="14"/></clipPath>`;
+ s=s.replace(/(<line x1="\d+" y1="40"[^>]*>.*?<\/line>)/g,'$1');
+ for(let i=1;i<5;i++)s+=`<circle cx="360" cy="150" r="${i*26}" fill="none" stroke="#0369a1" stroke-width="3">${an('r',`${i*26};${i*26+26}`,1.5)}${an('opacity',i===4?'1;0':'1;1',1.5)}</circle>`;
+ s+=`<circle cx="360" cy="150" r="6" fill="${K.pos}"/>`+T(120,296,'جبهات مستوية',{s:13})+T(360,296,'جبهات دائرية',{s:13});
+ return SV(s.replace(/<line x1="(\d+)" y1="40" x2="\1" y2="260" stroke="#0369a1" stroke-width="3">/g,'<line x1="$1" y1="40" x2="$1" y2="260" stroke="#0369a1" stroke-width="3" clip-path="url(#wfc)">'))};
+const waveSpeed=()=>{let s=`<line x1="30" y1="150" x2="450" y2="150" stroke="${K.line}" stroke-dasharray="5 5"/>`+sine(30,150,420,140,50,K.neg,3.5,2.5);
+ s+=dim(65,240,345,240,'d',K.amb,{dy:30})+clock(410,60,24,2.5)+T(370,66,'t',{s:18,c:K.pos,ltr:1,it:1});
+ return SV(s+tag(150,40,'السرعة: المسافة في الثانية (m/s)',K.ink,'#fff',13))};
+const vflam=()=>SV(card(30,50,420,80,'#fff7ed',K.cuL)+T(240,102,'v = f λ',{s:34,c:K.cu,w:900,ltr:1,it:1})+card(70,160,340,74,K.ambL,K.amb)+T(240,206,'= 5 Hz × 2 m = 10 m/s',{s:20,c:'#92400e',ltr:1}));
+const vdt=()=>SV(card(30,50,420,80,'#fff7ed',K.cuL)+T(240,102,'v = d / t',{s:34,c:K.cu,w:900,ltr:1,it:1})+card(70,160,340,74,K.ambL,K.amb)+T(240,206,'= 60 m ÷ 4 s = 15 m/s',{s:20,c:'#92400e',ltr:1}));
+const mediumChange=()=>{let s=`<rect x="20" y="60" width="220" height="180" fill="#bfdbfe"/><rect x="240" y="60" width="220" height="180" fill="#dbeafe"/>`+sine(20,150,220,110,40,K.neg,3.5)+sine(240,150,220,60,40,K.neg,3.5);
+ s+=T(130,50,'وسط ١',{s:14})+T(350,50,'وسط ٢ (أبطأ)',{s:14})+tag(240,272,'التردد ثابت، والسرعة وطول الموجة يتغيران',K.ink,K.ambL,13);return SV(s)};
+const inverse=()=>{let s=sine(30,80,420,200,34,K.neg,3.5)+sine(30,210,420,70,34,K.pos,3.5);
+ s+=T(240,30,'تردد منخفض ← طول موجة كبير',{s:14,c:K.neg})+T(240,282,'تردد عالٍ ← طول موجة صغير',{s:14,c:K.pos});return SV(s)};
+const shallow=()=>{let s=`<rect x="20" y="20" width="440" height="260" rx="14" fill="#93c5fd"/><rect x="240" y="20" width="220" height="260" fill="#dbeafe"/>`;
+ for(let i=0;i<4;i++)s+=`<line x1="${40+i*52}" y1="30" x2="${40+i*52}" y2="270" stroke="#1e3a8a" stroke-width="3"/>`;for(let i=0;i<7;i++)s+=`<line x1="${256+i*30}" y1="30" x2="${256+i*30}" y2="270" stroke="#1e3a8a" stroke-width="3"/>`;
+ return SV(s+tag(130,150,'عميق: أسرع',K.ink,'#fff',13)+tag(350,150,'ضحل: أبطأ وλ أصغر',K.ink,'#fff',13))};
+/* انعكاس وانكسار وحيود من الأعلى */
+const reflect=()=>{let s=`<rect x="20" y="20" width="440" height="260" rx="14" fill="#e0f2fe"/><rect x="40" y="250" width="400" height="14" fill="#475569"/><line x1="240" y1="60" x2="240" y2="250" stroke="${K.mute}" stroke-dasharray="5 5"/>`;
+ s+=ARW(80,80,236,246,K.neg,3.5)+ARW(244,246,400,80,K.pos,3.5)+arc(240,250,60,-Math.PI/2,-2.35,K.neg,2.5)+arc(240,250,74,-Math.PI/2,-.79,K.pos,2.5);
+ return SV(s+T(196,170,'i',{s:18,c:K.neg,ltr:1,it:1})+T(286,164,'r',{s:18,c:K.pos,ltr:1,it:1})+tag(240,40,'زاوية الانعكاس = زاوية السقوط',K.ink,K.ambL,13))};
+const refract=()=>{let s=`<rect x="20" y="20" width="440" height="130" fill="#93c5fd"/><rect x="20" y="150" width="440" height="130" fill="#dbeafe"/>`;
+ for(let i=0;i<5;i++){const y0=20+i*32;s+=`<line x1="${40+i*0}" y1="${y0}" x2="${200+i*60}" y2="${y0-10}" stroke="#1e3a8a" stroke-width="3" transform="rotate(30 ${120+i*30} ${y0})"/>`}
+ s='<rect x="20" y="20" width="440" height="130" fill="#93c5fd"/><rect x="20" y="150" width="440" height="130" fill="#dbeafe"/>';
+ s+=ARW(100,40,220,148,K.neg,4)+ARW(220,152,270,270,K.pos,4)+`<line x1="220" y1="40" x2="220" y2="270" stroke="${K.mute}" stroke-dasharray="5 5"/>`;
+ for(let i=0;i<4;i++){const t=.18+i*.22,x=100+t*120,y=40+t*108;s+=`<line x1="${f(x-40)}" y1="${f(y+45)}" x2="${f(x+40)}" y2="${f(y-45)}" stroke="#1e3a8a" stroke-width="3"/>`}
+ for(let i=0;i<5;i++){const t=.1+i*.2,x=220+t*50,y=152+t*118;s+=`<line x1="${f(x-46)}" y1="${f(y+20)}" x2="${f(x+46)}" y2="${f(y-20)}" stroke="#1e3a8a" stroke-width="3"/>`}
+ return SV(s+tag(380,80,'عميق: أسرع',K.ink,'#fff',13)+tag(380,220,'ضحل: أبطأ فينحرف',K.ink,'#fff',13))};
+const propTable=(title,rows)=>{let s=T(240,34,title,{s:16});rows.forEach(([a,b,ok],i)=>{const y=56+i*70;s+=card(60,y,360,56,ok?K.grnL:K.ambL,ok?K.grn:K.amb)+T(380,y+36,a,{s:17,a:'end'})+T(100,y+36,b,{s:17,c:ok?K.grn:'#92400e',a:'start'})});return SV(s)};
+const refractProps=()=>propTable('عند الانكسار',[['التردد f','ثابت',1],['السرعة v','تتغير',0],['طول الموجة λ','يتغير',0]]);
+const gapRow=(gw,lam=26)=>{let s=`<rect x="20" y="20" width="440" height="260" rx="14" fill="#e0f2fe"/><rect x="220" y="30" width="12" height="${150-gw/2-30}" fill="#475569"/><rect x="220" y="${150+gw/2}" width="12" height="${270-150-gw/2}" fill="#475569"/>`;
+ for(let i=0;i<7;i++)s+=`<line x1="${40+i*lam}" y1="40" x2="${40+i*lam}" y2="260" stroke="#0369a1" stroke-width="3"/>`;
+ for(let i=1;i<9;i++){const r=i*lam;s+=gw<60?`<path d="M232,${150-r} A${r},${r} 0 0,1 232,${150+r}" fill="none" stroke="#0369a1" stroke-width="3"/>`:`<path d="M${232+r},${150-gw/2+6} v${gw-12}" stroke="#0369a1" stroke-width="3"/><path d="M${232+r},${150-gw/2+6} q${-6},${-r*.4} ${-r*.9},${-r*.5}" fill="none" stroke="#0369a1" stroke-width="2" opacity=".5"/><path d="M${232+r},${150+gw/2-6} q${-6},${r*.4} ${-r*.9},${r*.5}" fill="none" stroke="#0369a1" stroke-width="2" opacity=".5"/>`}
+ return s};
+const diffraction=()=>{let s=gapRow(30);return SV(`<clipPath id="dgc"><rect x="20" y="20" width="440" height="260" rx="14"/></clipPath><g clip-path="url(#dgc)">${s}</g>`+tag(360,40,'تنتشر الموجة بعد الفجوة',K.ink,'#fff',13))};
+const gapCompare=()=>{const a=gapRow(28),b=gapRow(150);return SV(`<clipPath id="gc1"><rect x="20" y="20" width="440" height="260" rx="14"/></clipPath><g transform="translate(240 0) scale(.5 1)" clip-path="url(#gc1)">${a}</g><g transform="translate(0 0) scale(.5 1)" clip-path="url(#gc1)">${b}</g>`+tag(360,292,'فجوة ≈ λ: حيود واضح',K.grn,K.grnL,12)+tag(120,292,'فجوة واسعة: حيود قليل',K.mute,'#fff',12))};
+const diffProps=()=>propTable('عند الحيود',[['التردد f','ثابت',1],['طول الموجة λ','ثابت',1],['الاتجاه','يتغير',0]]);
+const rippleTank=()=>{let s=`<circle cx="240" cy="36" r="14" fill="#fde68a"/><path d="M226 50 h28 l10 14 h-48z" fill="#475569"/>`+`<path d="M90 120 h300 l30 40 h-360z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2"/>`;
+ for(let i=0;i<6;i++)s+=`<line x1="${100+i*50}" y1="124" x2="${80+i*50}" y2="156" stroke="#1e3a8a" stroke-width="2"/>`;
+ s+=W('M240,64 L120,260 M240,64 L360,260','#fde68a',2).replace(/stroke-linecap="round"/,'stroke-dasharray="4 6"')+`<rect x="80" y="250" width="320" height="30" fill="#f8fafc" stroke="#94a3b8"/>`;
+ for(let i=0;i<8;i++)s+=`<rect x="${92+i*38}" y="254" width="14" height="22" fill="#e2e8f0"/>`;
+ return SV(s+T(240,296,'شاشة: تظهر جبهات الموجة خطوطًا مضيئة',{s:12,c:K.mute}))};
+/* ===================== الصف العاشر – الوحدة ١٣: الطيف الكهرومغناطيسي ===================== */
+const ROYGBV=['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#6366f1','#a855f7'];
+const prism=()=>{let s=`<rect x="0" y="0" width="480" height="300" fill="#0f172a"/><polygon points="200,240 260,80 320,240" fill="#e0f2fe" fill-opacity=".3" stroke="#e0f2fe" stroke-width="2"/>`+W('M20,170 L235,160','#fff',5);
+ ROYGBV.forEach((c,i)=>s+=W(`M285,160 L460,${110+i*20}`,c,5));
+ return SV(s+T(80,140,'ضوء أبيض',{s:14,c:'#fff'})+T(440,100,'أحمر',{s:12,c:'#fca5a5'})+T(440,264,'بنفسجي',{s:12,c:'#d8b4fe'}))};
+const specBar=(hl)=>{let s='';const x0=140,w=200;ROYGBV.forEach((c,i)=>s+=`<rect x="${x0+i*w/7}" y="110" width="${w/7+1}" height="60" fill="${c}"/>`);
+ s+=`<rect x="20" y="110" width="120" height="60" fill="${hl==='ir'?'#7f1d1d':'#e2e8f0'}"/><rect x="340" y="110" width="120" height="60" fill="${hl==='uv'?'#4c1d95':'#e2e8f0'}"/>`;
+ s+=T(80,148,'تحت الحمراء',{s:14,c:hl==='ir'?'#fff':K.mute})+T(400,148,'فوق البنفسجية',{s:14,c:hl==='uv'?'#fff':K.mute})+T(240,96,'الضوء المرئي',{s:14});
+ s+=FA(440,214,40,214,'',K.ink,3)+T(240,240,'طول الموجة يزداد',{s:13,c:K.mute})+FA(40,264,440,264,'',K.ink,3)+T(240,292,'التردد يزداد',{s:13,c:K.mute});
+ return SV(s+(hl==='ir'?tag(80,60,'الإشعاع الحراري',K.pos,K.posL,13):hl==='uv'?tag(400,60,'تردد أعلى من البنفسجي',K.ink,'#f5f3ff',12):''))};
+const useTiles=(items,foot,c)=>{let s='';const n=items.length,w=(440-(n-1)*12)/n;items.forEach(([ic,t],i)=>{const x=20+i*(w+12);s+=card(x,40,w,190,c?c[0]:'#fff',c?c[1]:K.line)+T(x+w/2,140,ic,{s:44,ltr:1})+T(x+w/2,204,t,{s:13})});return SV(s+(foot?tag(240,272,foot,K.ink,K.ambL,13):''))};
+const irUses=()=>useTiles([['📺','جهاز التحكم'],['🌡️','الكاميرا الحرارية'],['🍞','الطهي والتدفئة'],['🔦','الألياف البصرية']]);
+const uvUses=()=>useTiles([['💵','كشف النقود المزوّرة'],['💧','تعقيم المياه'],['💡','المصابيح الفلورية']]);
+const uvRisk=()=>useTiles([['☀️','حروق الجلد'],['🧴','واقي الشمس'],['🕶️','نظارات شمسية']],'الحماية من الأشعة فوق البنفسجية',[K.posL,K.pos]);
+const irRisk=()=>{let s=`<rect x="140" y="60" width="200" height="150" rx="16" fill="#334155"/>`;for(let i=0;i<4;i++)s+=`<rect x="160" y="${80+i*30}" width="160" height="12" rx="6" fill="#f97316">${an('fill','#f97316;#ef4444;#f97316',1.4,` begin="${i*.2}s"`)}</rect>`;
+ for(let i=0;i<3;i++)s+=`<path d="M${200+i*40} 50 q8 -12 0 -24 q-8 -12 0 -24" fill="none" stroke="#ef4444" stroke-width="3">${an('opacity','0;1;0',1.4,` begin="${i*.3}s"`)}</path>`;
+ return SV(s+tag(240,260,'شدة كبيرة من تحت الحمراء تحرق الجلد',K.pos,K.posL,13))};
+const EMS=[['راديو',260,'#64748b'],['ميكروويف',150,'#0ea5e9'],['تحت الحمراء',90,'#ef4444'],['المرئي',60,'#22c55e'],['فوق البنفسجية',42,'#8b5cf6'],['السينية',28,'#6366f1'],['جاما',18,'#16a34a']];
+const emSpectrum=(arrows)=>{let s='';const w=64,PER=[150,80,44,28,18,11,6];EMS.forEach(([n,lam,c],k)=>{const x=20+k*w;s+=`<rect x="${x}" y="70" width="${w-4}" height="90" rx="8" fill="#f8fafc" stroke="${K.line}"/>`;let d='';for(let t=0;t<=w-12;t+=.5)d+=(t?' L':'M')+f(x+6+t)+','+f(115-24*Math.sin(2*Math.PI*t/PER[k]));s+=W(d,c,2);s+=T(x+w/2-2,186,n,{s:11})});
+ if(arrows){s+=FA(440,226,40,226,'',K.ink,3)+T(240,250,'الطول الموجي يزداد',{s:13,c:K.mute})+FA(40,272,440,272,'',K.pos,3)+T(240,296,'التردد والطاقة يزدادان',{s:13,c:K.pos})}
+ return SV(s+tag(240,36,'من موجات الراديو إلى أشعة جاما',K.ink,K.ambL,13))};
+const emCommon=()=>{let s='';[['〰️','كلها موجات مستعرضة'],['🚀','سرعتها في الفراغ 3×10⁸ m/s'],['⚡','تنقل الطاقة'],['🔁','تنعكس وتنكسر وتحيد']].forEach(([ic,t],i)=>{const y=24+i*64;s+=card(40,y,400,54,K.grnL,K.grn)+T(400,y+35,ic,{s:24,ltr:1})+T(366,y+35,t,{s:16,c:K.grn,a:'end'})});return SV(s)};
+const radioMicro=()=>useTiles([['📻','البث الإذاعي'],['📡','الأقمار الصناعية'],['📱','الهواتف النقالة'],['🍲','فرن الميكروويف']]);
+const xGamma=()=>useTiles([['🦴','تصوير العظام'],['🛄','الكشف في المطارات'],['🎗️','علاج السرطان'],['🧪','تعقيم الأدوات']]);
+const ionizing=()=>{let s='';const w=64;EMS.forEach(([n,_,c],i)=>{const x=20+i*w,hot=i>=4;s+=`<rect x="${x}" y="90" width="${w-4}" height="80" rx="8" fill="${hot?K.posL:'#f8fafc'}" stroke="${hot?K.pos:K.line}" stroke-width="${hot?2.5:1}"/>`+T(x+w/2-2,136,n,{s:11,c:hot?K.pos:K.ink})});
+ s+=`<rect x="272" y="80" width="196" height="100" rx="12" fill="none" stroke="${K.pos}" stroke-width="3" stroke-dasharray="7 5"/>`+tag(370,214,'مؤيِّنة: قد تتلف الخلايا',K.pos,K.posL,13)+tag(120,214,'الميكروويف قد يسخن الأنسجة',K.ink,'#fff',12);
+ return SV(s)};
+
+D['10-12-1']={img:null,figs:[energyNotMatter,transverse,longitudinal,amplitude,wavelength,frequency,wavefronts],eq:[{f:'T = 1 / f',parts:[['T','الزمن الدوري','s'],['f','التردد','Hz']]}],
+ recap:[['🌊','الموجة تنقل الطاقة لا المادة'],['↕️','مستعرضة وطولية'],['📏','السعة A وطول الموجة λ'],['⏱️','التردد f بالهرتز، و T = 1/f']]};
+D['10-12-2']={img:null,figs:[waveSpeed,vflam,vdt,mediumChange,inverse,shallow],eq:[{f:'v = f λ',parts:[['v','سرعة الموجة','m/s'],['f','التردد','Hz'],['λ','طول الموجة','m']]},{f:'v = d / t',parts:[['d','المسافة','m'],['t','الزمن','s']]}],
+ recap:[['🟰','v = f λ'],['🎛️','التردد يحدده المصدر'],['↔️','في الوسط نفسه: f أكبر ← λ أصغر'],['🏖️','الماء الضحل أبطأ']]};
+D['10-12-3']={img:null,figs:[reflect,refract,refractProps,diffraction,gapCompare,diffProps,rippleTank],
+ recap:[['🪞','الانعكاس: زاوية السقوط = زاوية الانعكاس'],['↘️','الانكسار: تغير السرعة يغير الاتجاه'],['🌀','الحيود: انتشار بعد الفجوة'],['📐','أوضح حيود: فجوة ≈ طول الموجة']]};
+D['10-13-1']={img:null,figs:[prism,()=>specBar('ir'),irUses,()=>specBar('uv'),uvUses,uvRisk,irRisk],
+ recap:[['🌈','الضوء الأبيض ألوان الطيف'],['🔥','تحت الحمراء: بعد الأحمر، حرارية'],['🟣','فوق البنفسجية: بعد البنفسجي'],['🧴','احمِ جلدك وعينيك']]};
+D['10-13-2']={img:null,figs:[()=>emSpectrum(0),()=>emSpectrum(1),emCommon,radioMicro,xGamma,ionizing],
+ recap:[['📻','من الراديو إلى جاما'],['📈','التردد والطاقة يزدادان نحو جاما'],['🚀','كلها بسرعة 3×10⁸ m/s في الفراغ'],['☢️','العالية التردد مؤيِّنة']]};
+
+/* ===================== الصف العاشر – الوحدة ١٤: الصوت ===================== */
+const speaker=(x,y,sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-30" y="-24" width="24" height="48" fill="#334155"/><path d="M-6 -24 L24 -50 V50 L-6 24z" fill="#475569"/></g>`;
+const sources=()=>useTiles([['🎸','أوتار الجيتار'],['🔊','غشاء السماعة'],['🗣️','الأحبال الصوتية']],'كل صوت سببه جسم يهتز');
+const mediumNeeded=()=>{let s='';const box2=(x,t,pts)=>{let r=card(x,30,100,190);let k=7;const R=()=>(k=(k*9301+49297)%233280)/233280;for(let i=0;i<pts;i++)r+=`<circle cx="${f(x+12+R()*76)}" cy="${f(44+R()*162)}" r="5" fill="${K.neg}"/>`;return r+T(x+50,246,t,{s:14})};
+ s+=box2(16,'صلب',120)+box2(130,'سائل',60)+box2(244,'غاز',16)+card(358,30,100,190,'#0f172a','#0f172a')+T(408,246,'فراغ',{s:14})+`<line x1="378" y1="60" x2="438" y2="190" stroke="${K.pos}" stroke-width="5"/>`;
+ return SV(s+tag(240,286,'الصوت يحتاج وسطًا ولا ينتقل في الفراغ',K.ink,K.ambL,13))};
+const bellJar=()=>{let s=`<path d="M120 250 V110 a120 90 0 0 1 240 0 V250z" fill="#e0f2fe" fill-opacity=".5" stroke="#64748b" stroke-width="3"/><rect x="100" y="250" width="280" height="16" rx="4" fill="#475569"/>`;
+ s+=`<g>${tr('rotate','-8 240 150;8 240 150;-8 240 150',.25)}<path d="M216 130 q24 -40 48 0 v24 h-48z" fill="#facc15" stroke="#a16207" stroke-width="2"/></g>`+W('M380,258 H440 V200','#334155',6)+`<rect x="424" y="160" width="34" height="40" rx="6" fill="#64748b"/>`;
+ for(let i=1;i<4;i++)s+=`<path d="M${270+i*16} ${120-i*6} q${10} ${30+i*6} 0 ${60+i*12}" fill="none" stroke="${K.neg}" stroke-width="3">${an('opacity','1;1;0;0',6,' keyTimes="0;.3;.7;1"')}</path>`;
+ return SV(s+tag(240,36,'كلما سُحب الهواء خفت الصوت',K.ink,K.ambL,13)+T(440,150,'مضخة',{s:12,c:K.mute}))};
+const hearing=()=>{let s=`<rect x="40" y="110" width="400" height="50" rx="10" fill="#f1f5f9"/><rect x="110" y="110" width="250" height="50" fill="#bbf7d0"/>`;
+ s+=T(240,142,'مدى سمع الإنسان',{s:15,c:K.grn})+T(110,186,'20 Hz',{s:14,ltr:1})+T(360,186,'20 000 Hz',{s:14,ltr:1})+T(75,142,'أقل',{s:12,c:K.mute})+T(400,142,'فوق صوتية',{s:12,c:K.pos});
+ return SV(s+tag(240,250,'يضيق المدى مع التقدم في العمر',K.ink,K.ambL,13))};
+const ultrasound=()=>useTiles([['🤰','التصوير الطبي'],['🚢','قياس أعماق البحر']],'موجات فوق صوتية: أعلى من 20 000 Hz');
+const thunder=()=>{let s=`<rect x="0" y="0" width="480" height="300" fill="#1e293b"/><path d="M80 20 l-20 60 h20 l-24 70 l50 -84 h-22 l20 -46z" fill="#fde68a">${an('opacity','1;0;0;1',3,' keyTimes="0;.05;.95;1"')}</path>`;
+ for(let i=0;i<4;i++)s+=`<path d="M${150+i*70} 90 q14 40 0 80" fill="none" stroke="#93c5fd" stroke-width="3" opacity="0">${an('opacity','0;0;1;0',3,` keyTimes="0;${f(.2+i*.15)};${f(.25+i*.15)};1"`)}</path>`;
+ s+=person(430,260,'#0ea5e9',.9)+T(240,236,'الضوء: 3×10⁸ m/s',{s:15,c:'#fde68a'})+T(240,266,'الصوت: نحو 340 m/s',{s:15,c:'#93c5fd'});
+ return SV(s+tag(240,30,'نرى البرق قبل سماع الرعد',K.ink,'#fff',13))};
+const measureV=()=>{let s=floor(20,460,230)+person(60,230,'#e11d48',.9)+`<rect x="74" y="140" width="24" height="10" fill="#334155"/>`+person(420,230,'#16a34a',.9)+clock(420,110,22,1);
+ s+=dim(60,262,420,262,'d',K.amb,{dy:28});return SV(s+card(150,60,180,60,K.ambL,K.amb)+T(240,98,'v = d / t',{s:22,c:'#92400e',w:900,ltr:1,it:1}))};
+const echo=()=>{let s=floor(20,460,240)+`<rect x="420" y="40" width="40" height="200" fill="#a8a29e"/>`+person(70,240,'#0ea5e9');
+ for(let i=0;i<3;i++)s+=`<path d="M0 -30 q10 30 0 60" fill="none" stroke="${K.neg}" stroke-width="3"><animateMotion dur="3s" begin="${i*.3}s" repeatCount="indefinite" path="M100,150 L410,150 L100,150" rotate="auto"/></path>`;
+ s+=dim(70,280,420,280,'d',K.amb,{dy:-12});return SV(s+card(150,40,190,60,K.ambL,K.amb)+T(245,78,'v = 2d / t',{s:22,c:'#92400e',w:900,ltr:1,it:1})+T(245,124,'ذهابًا وإيابًا',{s:13,c:K.mute}))};
+const solidsFaster=()=>{let s='';[[16,'صلب',140,K.grn],[170,'سائل',70,K.amb],[324,'غاز',18,K.mute]].forEach(([x,t,n,c],j)=>{s+=card(x,30,140,190);let k=3+j;const R=()=>(k=(k*9301+49297)%233280)/233280;for(let i=0;i<n;i++)s+=`<circle cx="${f(x+12+R()*116)}" cy="${f(44+R()*162)}" r="5" fill="${K.neg}"/>`;s+=T(x+70,246,t,{s:15,c})});
+ return SV(s+FA(440,280,40,280,'',K.grn,4)+T(240,272,'أسرع',{s:13,c:K.grn}))};
+const speedsBar=()=>{let s=floor(40,440,250);[['الهواء',340,K.mute],['الماء',1500,K.neg],['الفولاذ',5000,K.grn]].forEach(([t,v,c],i)=>{const x=80+i*130,h=v/5000*190;s+=`<rect x="${x}" y="${250-h}" width="80" height="${h}" rx="8" fill="${c}"/>`+T(x+40,240-h,v+' m/s',{s:14,c,ltr:1})+T(x+40,276,t,{s:15})});return SV(s)};
+const sonar=()=>{let s=`<rect x="0" y="70" width="480" height="230" fill="#bfdbfe"/><path d="M0 260 Q120 240 240 262 T480 250 V300 H0z" fill="#d6b48a"/><path d="M170 50 h140 l-20 30 h-100z" fill="#475569"/>`;
+ s+=`<path d="M0 0 q14 -8 28 0" fill="none" stroke="${K.pos}" stroke-width="3"><animateMotion dur="2.4s" repeatCount="indefinite" path="M226,84 L226,246 L226,84"/></path>`;
+ s+=dim(330,84,330,250,'d',K.amb,{dx:24});return SV(s+tag(110,120,'عمق البحر = v × t ÷ 2',K.ink,'#fff',13))};
+const scope=(lam,A,lab,col=K.grn,x=40,y=40,w=400,h=200)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#052e16"/>`;for(let i=1;i<10;i++)s+=`<line x1="${x+i*w/10}" y1="${y}" x2="${x+i*w/10}" y2="${y+h}" stroke="#14532d"/>`;for(let i=1;i<6;i++)s+=`<line x1="${x}" y1="${y+i*h/6}" x2="${x+w}" y2="${y+i*h/6}" stroke="#14532d"/>`;
+ return s+sine(x+4,y+h/2,w-8,lam,A,col,3)+(lab?T(x+w/2,y+h+26,lab,{s:14}):'')};
+const oscilloscope=()=>{let s=scope(80,50,'',K.grn,160,40,290,190)+`<circle cx="70" cy="140" r="22" fill="#334155"/><rect x="62" y="160" width="16" height="50" fill="#475569"/>`+W('M78,190 C120,200 120,140 160,140','#334155',3);
+ return SV(s+T(70,250,'ميكروفون',{s:13})+T(305,262,'راسم الذبذبات',{s:13}))};
+const pitch=()=>{const a=`<g transform="translate(240 0) scale(.5 .75)">${scope(160,50,'')}</g>`,b=`<g transform="scale(.5 .75)">${scope(50,50,'')}</g>`;return SV(a+b+T(360,226,'تردد منخفض: صوت غليظ',{s:14,c:K.neg})+T(120,226,'تردد عالٍ: صوت حاد',{s:14,c:K.pos}))};
+const loudness=()=>{const a=`<g transform="translate(240 0) scale(.5 .75)">${scope(100,24,'')}</g>`,b=`<g transform="scale(.5 .75)">${scope(100,80,'')}</g>`;return SV(a+b+T(360,226,'سعة صغيرة: صوت منخفض',{s:14,c:K.neg})+T(120,226,'سعة كبيرة: صوت عالٍ',{s:14,c:K.pos}))};
+const soundSummary=()=>{let s='';[[0,0,160,24,'هادئ وغليظ'],[1,0,160,70,'عالٍ وغليظ'],[0,1,50,24,'هادئ وحاد'],[1,1,50,70,'عالٍ وحاد']].forEach(([cx,cy,l,A,t])=>{const x=cx?16:248,y=cy?150:4;s+=`<g transform="translate(${x} ${y}) scale(.54 .5)">${scope(l,A,'')}</g>`+T(x+130,y+142,t,{s:13})});return SV(s)};
+const scopeCalc=()=>{let s=scope(160,60,'')+W('M44,250 H204',K.amb,3)+T(124,276,'4 تدريجات',{s:13,c:'#92400e'});
+ return SV(s+card(250,250,210,44,K.ambL,K.amb)+T(355,278,'T = 4 ms ← f = 250 Hz',{s:14,c:'#92400e',ltr:1})+T(240,26,'التدريج الزمني: 1 ms',{s:13,c:K.mute}))};
+const timbre=()=>{let s=`<g transform="translate(240 0) scale(.5 .75)">${scope(130,60,'')}</g>`;let d='';for(let t=0;t<=392;t+=1){const v=Math.sin(2*Math.PI*t/130)+.5*Math.sin(4*Math.PI*t/130)+.3*Math.sin(6*Math.PI*t/130);d+=(t?' L':'M')+f(44+t)+','+f(140-v*38)}
+ s+=`<g transform="scale(.5 .75)"><rect x="40" y="40" width="400" height="200" rx="14" fill="#052e16"/>${W(d,K.amb,3)}</g>`;
+ return SV(s+T(360,226,'شوكة رنانة',{s:14})+T(120,226,'آلة موسيقية',{s:14})+tag(240,274,'التردد نفسه وشكل الموجة مختلف',K.ink,K.ambL,13))};
+const speakerAir=()=>SV(speaker(50,150)+longi(90,150,32,12,12,1.2,120)+tag(270,40,'السماعة تدفع الهواء وتسحبه',K.ink,K.ambL,13));
+const staticLongi=(x0,y,n,gap,A,h=120)=>{let s='';for(let i=0;i<n;i++){const x=x0+i*gap+A*Math.sin(2*Math.PI*i/12);s+=`<line x1="${f(x)}" y1="${y-h/2}" x2="${f(x)}" y2="${y+h/2}" stroke="${K.neg}" stroke-width="3"/>`}return s};
+const compRare=(which)=>{let s=speaker(50,150)+staticLongi(90,150,32,12,14);const x=which?90+6*12:90+12*12;s=`<rect x="${x-26}" y="80" width="52" height="140" rx="10" fill="${which?'#fee2e2':'#e0f2fe'}"/>`+s;
+ return SV(s+tag(240,40,which?'التضاغط: جسيمات متقاربة وضغط أعلى':'التخلخل: جسيمات متباعدة وضغط أقل',which?K.pos:K.neg,which?K.posL:K.negL,13))};
+const soundLam=()=>SV(staticLongi(40,140,34,12,12)+dim(112,232,256,232,'λ',K.amb,{dy:30})+T(112,66,'تضاغط',{s:12,c:K.pos})+T(256,66,'تضاغط',{s:12,c:K.pos}));
+const particleOsc=()=>SV(longi(40,150,34,12,14,1.6,110,'#93c5fd',17)+tag(240,40,'الجسيم الأحمر يهتز للأمام والخلف فقط',K.pos,K.posL,13)+FA(300,270,420,270,'الموجة',K.amb,4,{d:-150,dy:-2}));
+const slinky=()=>{let s=`<g>`;for(let i=0;i<40;i++){const ph=-(i/14)*1.4;s+=`<ellipse cx="${60+i*9}" cy="150" rx="4" ry="40" fill="none" stroke="#a855f7" stroke-width="3">${tr('translate','-8 0;8 0;-8 0',1.4,` begin="${f(ph)}s"`)}</ellipse>`}
+ return SV(s+'</g>'+`<path d="M30 140 h24 v20 h-24z" fill="#f2c9a0"/>`+FA(20,220,60,220,'',K.pos,3)+FA(60,236,20,236,'',K.pos,3)+tag(260,262,'دفع وسحب طرف النابض يكوّن موجة طولية',K.ink,K.ambL,13))};
+/* ===================== الصف العاشر – الوحدة ١٥: المغناطيسية ===================== */
+const barMag=(x,y,w=140,h=40,rot=0,lN='N',lS='S')=>`<g transform="rotate(${rot} ${x+w/2} ${y+h/2})"><rect x="${x}" y="${y}" width="${w/2}" height="${h}" fill="#ef4444"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="${h}" fill="#3b82f6"/>`+T(x+w/4,y+h/2+7,lN,{s:18,c:'#fff',w:900,ltr:1})+T(x+3*w/4,y+h/2+7,lS,{s:18,c:'#fff',w:900,ltr:1})+'</g>';
+/* تتبع خطوط المجال لقطبين نقطيين (يكفي لرسم مدرسي دقيق الشكل) */
+function fieldLines(poles,starts,box=[10,10,470,290],stopR=8){let out='';starts.forEach(([x,y])=>{let px=x,py=y,d=`M${f(px)},${f(py)}`,pts=[[px,py]];for(let k=0;k<900;k++){let ex=0,ey=0;poles.forEach(([qx,qy,q])=>{const dx=px-qx,dy=py-qy,r2=dx*dx+dy*dy,r3=Math.pow(r2,1.5)||1;ex+=q*dx/r3;ey+=q*dy/r3});const m=Math.hypot(ex,ey)||1;px+=3*ex/m;py+=3*ey/m;
+ if(px<box[0]||py<box[1]||px>box[2]||py>box[3])break;d+=` L${f(px)},${f(py)}`;pts.push([px,py]);if(poles.some(([qx,qy,q])=>q<0&&Math.hypot(px-qx,py-qy)<stopR))break}
+ out+=`<path d="${d}" fill="none" stroke="#475569" stroke-width="2"/>`;const m=pts[Math.floor(pts.length/2)],n=pts[Math.min(pts.length-1,Math.floor(pts.length/2)+3)];if(m&&n&&pts.length>12)out+=ARW(m[0],m[1],n[0],n[1],'#475569',2)});return out}
+const magStarts=(nx,ny,n,r=10,skipRight=1)=>{const a=[];for(let i=0;i<n;i++){const t=(i+.5)/n*2*Math.PI;if(skipRight&&Math.cos(t)>.55)continue;a.push([nx+Math.cos(t)*r,ny+Math.sin(t)*r])}return a};
+const poles=()=>{let s='';[[40,'تجاذب',0,K.grn],[150,'تنافر',1,K.pos]].forEach(([y,t,rep,c])=>{s+=barMag(30,y,140)+(rep?barMag(250,y,140,40,180):barMag(250,y,140))+(rep?FA(200,y+20,180,y+20,'',c,3)+FA(220,y+20,240,y+20,'',c,3):ARW(184,y+20,204,y+20,c,3)+ARW(236,y+20,216,y+20,c,3))+T(440,y+28,t,{s:15,c})});
+ return SV(s+tag(240,276,'المتشابهة تتنافر، والمختلفة تتجاذب',K.ink,K.ambL,13))};
+const magMaterials=()=>{let s=card(16,30,214,200,K.grnL,K.grn)+T(123,60,'مواد مغناطيسية',{s:15,c:K.grn})+T(123,130,'🔩 🪙',{s:34,ltr:1})+T(123,190,'حديد، فولاذ، نيكل، كوبالت',{s:13,c:K.grn});
+ s+=card(250,30,214,200,'#f8fafc',K.line)+T(357,60,'غير مغناطيسية',{s:15,c:K.mute})+T(357,130,'🥉 🪵',{s:34,ltr:1})+T(357,190,'نحاس، ألومنيوم، خشب',{s:13,c:K.mute});return SV(s)};
+const induced=()=>{let s=barMag(40,130,150)+`<rect x="230" y="138" width="200" height="24" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`+T(250,156,'S',{s:16,c:'#3b82f6',w:900,ltr:1})+T(410,156,'N',{s:16,c:'#ef4444',w:900,ltr:1});
+ return SV(s+ARW(224,150,200,150,K.grn,3)+tag(330,100,'قطعة حديد تتمغنط مؤقتًا',K.ink,K.ambL,13)+tag(240,230,'القطب المعاكس قريب ← تنجذب',K.grn,K.grnL,13))};
+const softIron=()=>{let s=`<rect x="140" y="110" width="200" height="40" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`;for(let i=0;i<9;i++)s+=`<ellipse cx="${156+i*21}" cy="130" rx="8" ry="26" fill="none" stroke="#c2410c" stroke-width="3"/>`;
+ s+=W('M156,156 V230 H100',"#c2410c",3)+W('M324,156 V230 H380',"#c2410c",3)+cellH(240,230)+W('M100,230 H222 M258,230 H380',"#c2410c",3);
+ return SV(s+T(240,96,'قلب من الحديد المطاوع',{s:14})+tag(240,282,'يتمغنط بسهولة ويفقد مغنطته بسهولة',K.ink,K.ambL,13))};
+const steelMag=()=>SV(barMag(140,110,200,60,0,'N','S')+T(240,94,'فولاذ',{s:15})+tag(240,230,'يصعب إزالة مغنطته: مغناطيس دائم',K.ink,K.ambL,13));
+const demag=()=>useTiles([['🔥','التسخين'],['🔨','الطَّرق'],['🔁','ملف بتيار متردد']]);
+const repelTest=()=>{let s=barMag(30,130,140)+`<g>${tr('translate','0 0;20 0;0 0',1.4)}${barMag(240,130,140,40,180,'N','S')}</g>`+FA(196,150,176,150,'',K.pos,3)+FA(214,150,234,150,'',K.pos,3);
+ return SV(s+tag(240,60,'التنافر وحده يثبت أن الجسم مغناطيس',K.pos,K.posL,13)+tag(240,240,'التجاذب يحدث مع الحديد العادي أيضًا',K.ink,'#fff',12))};
+const N0=[170,150],S0=[310,150];
+/* خطوط متماثلة: تُتتبع من القطب الشمالي حتى منتصف المغناطيس ثم تُعكس على الجانب الجنوبي */
+function barLines(n){const P=[[N0[0],N0[1],1],[S0[0],S0[1],-1]],mid=(N0[0]+S0[0])/2;let out='';
+ magStarts(N0[0],N0[1],n,10,0).forEach(([x,y])=>{if(x>N0[0]+4&&Math.abs(y-N0[1])<14)return;let px=x,py=y,closed=0;const pts=[[px,py]];for(let k=0;k<1500;k++){let ex=0,ey=0;P.forEach(([qx,qy,q])=>{const dx=px-qx,dy=py-qy,r3=Math.pow(dx*dx+dy*dy,1.5)||1;ex+=q*dx/r3;ey+=q*dy/r3});const m=Math.hypot(ex,ey)||1;px+=2.5*ex/m;py+=2.5*ey/m;if(px>mid){closed=1;break}if(px<-60||py<-60||py>360)break;pts.push([px,py])}
+  if(pts.length<6)return;const L=pts.map(([a,b])=>`${f(a)},${f(b)}`).join(' L'),R=pts.slice().reverse().map(([a,b])=>`${f(2*mid-a)},${f(b)}`).join(' L');
+  out+=closed?`<path d="M${L} L${R}" fill="none" stroke="#475569" stroke-width="2"/>`:`<path d="M${L}" fill="none" stroke="#475569" stroke-width="2"/><path d="M${R}" fill="none" stroke="#475569" stroke-width="2"/>`;const k=Math.floor(pts.length*.6),q=pts[k],q2=pts[Math.min(pts.length-1,k+2)];if(q&&q2&&q[0]>12&&q[1]>12&&q[1]<288)out+=ARW(q[0],q[1],q2[0],q2[1],'#475569',2)+ARW(2*mid-q2[0],q2[1],2*mid-q[0],q[1],'#475569',2)});
+ return `<g><clipPath id="bfc"><rect x="0" y="0" width="480" height="300"/></clipPath><g clip-path="url(#bfc)">${out}</g></g>`}
+const barField=(dense)=>barLines(dense?22:14)+barMag(160,130,160);
+const magField=()=>SV(barField(0)+tag(240,286,'المجال: الحيّز الذي يظهر فيه أثر المغناطيس',K.ink,K.ambL,12));
+const magDir=()=>SV(barField(0)+tag(240,286,'خارج المغناطيس: من الشمالي إلى الجنوبي',K.ink,K.ambL,12));
+const magDense=()=>SV(barField(1)+`<circle cx="160" cy="150" r="34" fill="none" stroke="${K.pos}" stroke-width="3" stroke-dasharray="6 5"/><circle cx="320" cy="150" r="34" fill="none" stroke="${K.pos}" stroke-width="3" stroke-dasharray="6 5"/>`+tag(240,286,'خطوط متقاربة عند القطبين: مجال أقوى',K.pos,K.posL,12));
+const compassN=(x,y,ang)=>`<g transform="translate(${x} ${y}) rotate(${f(ang)})"><circle r="13" fill="#fff" stroke="#475569" stroke-width="2"/><path d="M0 -3 L11 0 L0 3z" fill="#ef4444"/><path d="M0 -3 L-11 0 L0 3z" fill="#94a3b8"/></g>`;
+const compasses=()=>{let s=barMag(160,130,160);const P=[[N0[0],N0[1],1],[S0[0],S0[1],-1]];[[120,70],[240,60],[360,70],[90,150],[390,150],[120,230],[240,240],[360,230]].forEach(([x,y])=>{let ex=0,ey=0;P.forEach(([qx,qy,q])=>{const dx=x-qx,dy=y-qy,r3=Math.pow(dx*dx+dy*dy,1.5);ex+=q*dx/r3;ey+=q*dy/r3});s+=compassN(x,y,Math.atan2(ey,ex)*180/Math.PI)});
+ return SV(s+tag(240,290,'يشير القطب الشمالي للبوصلة في اتجاه المجال',K.ink,K.ambL,12))};
+const uniformNeutral=()=>{let s=barMag(10,40,100,30)+barMag(370,40,100,30,0,'S','N').replace('#ef4444','#3b82f6TMP').replace('#3b82f6"','#ef4444"').replace('#3b82f6TMP','#3b82f6');
+ s=`<rect x="20" y="40" width="80" height="60" fill="#ef4444"/>`+T(60,78,'N',{s:18,c:'#fff',w:900,ltr:1})+`<rect x="380" y="40" width="80" height="60" fill="#3b82f6"/>`+T(420,78,'S',{s:18,c:'#fff',w:900,ltr:1});
+ for(let i=0;i<5;i++)s+=ARW(106,46+i*12,374,46+i*12,'#475569',1.8);
+ s+=`<rect x="20" y="180" width="80" height="60" fill="#ef4444"/>`+T(60,218,'N',{s:18,c:'#fff',w:900,ltr:1})+`<rect x="380" y="180" width="80" height="60" fill="#ef4444"/>`+T(420,218,'N',{s:18,c:'#fff',w:900,ltr:1});
+ s+=fieldLines([[100,210,1],[380,210,1]],[...[-1.2,-.7,-.25,.25,.7,1.2].map(a=>[100+Math.cos(a)*6,210+Math.sin(a)*6]),...[-1.2,-.7,-.25,.25,.7,1.2].map(a=>[380-Math.cos(a)*6,210+Math.sin(a)*6])],[104,124,376,296])+`<circle cx="240" cy="210" r="7" fill="${K.amb}"/>`;
+ return SV(s+tag(240,124,'مختلفان: مجال منتظم',K.ink,'#fff',12)+tag(240,284,'متشابهان: نقطة متعادلة',K.amb,K.ambL,12))};
+const earthMag=()=>{let s=`<circle cx="200" cy="150" r="90" fill="#60a5fa"/><path d="M150 100 q30 -20 60 0 q30 20 50 -6 v40 q-40 20 -70 0z M160 180 q20 10 40 30 q-30 10 -50 -10z" fill="#86efac"/>`;
+ s+=`<g transform="rotate(-11 200 150)"><rect x="190" y="70" width="20" height="80" fill="#3b82f6"/><rect x="190" y="150" width="20" height="80" fill="#ef4444"/></g>`;
+ s+=T(200,44,'الشمال الجغرافي',{s:13,c:K.mute})+compassN(380,150,-90)+T(380,186,'البوصلة',{s:13});
+ return SV(s+tag(240,284,'الأرض مغناطيس ضخم',K.ink,K.ambL,13))};
+
+D['10-14-1']={img:null,figs:[sources,mediumNeeded,bellJar,hearing,ultrasound],
+ recap:[['🎸','الصوت ينتج عن الاهتزاز'],['🫧','يحتاج وسطًا ولا ينتقل في الفراغ'],['👂','مدى السمع 20 Hz – 20 000 Hz'],['🩻','فوق الصوتية: أعلى من 20 000 Hz']]};
+D['10-14-2']={img:null,figs:[thunder,measureV,echo,solidsFaster,speedsBar,sonar],eq:[{f:'v = d / t',parts:[['v','سرعة الصوت','m/s'],['d','المسافة','m'],['t','الزمن','s']]},{f:'v = 2d / t',parts:[['2d','ذهابًا وإيابًا في الصدى','m']]}],
+ recap:[['⚡','الضوء أسرع من الصوت بكثير'],['🔁','الصدى: v = 2d / t'],['🧱','أسرع في الصلب ثم السائل ثم الغاز'],['🚢','السونار يقيس العمق']]};
+D['10-14-3']={img:null,figs:[oscilloscope,pitch,loudness,soundSummary,scopeCalc,timbre],eq:[{f:'f = 1 / T',parts:[['f','التردد','Hz'],['T','الزمن الدوري','s']]}],
+ recap:[['📺','راسم الذبذبات يعرض شكل الموجة'],['🎵','تردد أعلى ← صوت أحد'],['🔊','سعة أكبر ← صوت أعلى'],['🎻','شكل الموجة يحدد نوعية الصوت']]};
+D['10-14-4']={img:null,figs:[speakerAir,()=>compRare(1),()=>compRare(0),soundLam,particleOsc,slinky],
+ recap:[['🔊','المصدر يدفع الهواء ويسحبه'],['🟥','التضاغط: تقارب وضغط أعلى'],['🟦','التخلخل: تباعد وضغط أقل'],['📏','λ بين مركزي تضاغطين']]};
+D['10-15-1']={img:null,figs:[poles,magMaterials,induced,softIron,steelMag,demag,repelTest],
+ recap:[['🧲','قطبان: N و S'],['🔩','الحديد والنيكل والكوبالت مغناطيسية'],['🔁','الحديد مطاوع، والفولاذ صلب'],['✅','التنافر هو الاختبار الأكيد']]};
+D['10-15-2']={img:null,figs:[magField,magDir,magDense,compasses,uniformNeutral,earthMag],
+ recap:[['🧭','الخطوط من N إلى S خارج المغناطيس'],['🔴','متقاربة عند القطبين'],['➖','بين قطبين مختلفين: مجال منتظم'],['🌍','الأرض مغناطيس ضخم']]};
+
 /* صور الوحدة في ملف واحد (لحد عدد الملفات)، تُقصّ في المتصفح وتُحفظ مؤقتًا */
 const CUT=new Map();
 function cut([src,i,n]){const k=src+'#'+i;if(!CUT.has(k))CUT.set(k,new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const h=im.naturalHeight/n,c=document.createElement('canvas');c.width=im.naturalWidth;c.height=Math.round(h);c.getContext('2d').drawImage(im,0,Math.round(i*h),c.width,c.height,0,0,c.width,c.height);c.toBlob(b=>b?ok(URL.createObjectURL(b)):no(),'image/jpeg',.9)};im.onerror=no;im.src=src}));return CUT.get(k)}
