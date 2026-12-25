@@ -39,7 +39,12 @@ function gapify(p,A){const B='<button type="button" class="gap" aria-label="اك
 const opts=q=>`<div class="sv-opts">${q.o.map((o,i)=>`<button type="button" data-o="${i}">${o}</button>`).join('')}</div>`;
 function party(el){if(reduce())return;const b=document.createElement('div');b.className='sv-party';const col=['#f59e0b','#db2777','#0284c7','#16a34a','#7c3aed'];
  b.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${(Math.random()*.5).toFixed(2)}s;--r:${Math.random()*720|0}deg"></i>`).join('');el.append(b);setTimeout(()=>b.remove(),2800)}
-function mount(box,x,A){const sl=build(x,A),{ar}=A;let cur=0,step=0,guess=null,score=0,tm=null;const done={},at={};
+/* ملف رسوم العروض كبير، فيُحمَّل عند فتح أول عرض فقط ثم يبقى في الذاكرة */
+const LD={},DONE=new Set(),js=src=>LD[src]||(LD[src]=new Promise(ok=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>{DONE.add(src);ok()};sc.onerror=()=>{delete LD[src];ok()};document.head.append(sc)}));
+const GF={9:'js/deck9.js'};/* رسوم كل صف في ملفها، تُحمَّل بعد الملف الأساسي */
+const loadDeck=id=>js('js/deck.js').then(()=>{const g=String(id).split('-')[0];return GF[g]?js(GF[g]):0});
+function mount(box,x,A){const g=String(x.id).split('-')[0];if(DONE.has('js/deck.js')&&(!GF[g]||DONE.has(GF[g])))return mount0(box,x,A);box.innerHTML='<p class="note" style="text-align:center;padding:40px">جارٍ تحميل العرض…</p>';loadDeck(x.id).then(()=>{if(box.isConnected)mount0(box,x,A)})}
+function mount0(box,x,A){const sl=build(x,A),{ar}=A;let cur=0,step=0,guess=null,score=0,tm=null;const done={},at={};
  box.innerHTML=`<div class="deck sv"><div class="sv-dots">${sl.map(()=>'<i></i>').join('')}</div><div class="sv-stage" tabindex="0" aria-label="العرض التفاعلي"></div><div class="deckbar"><button type="button" data-a="prev" aria-label="السابق">→</button><button type="button" data-a="next" class="pri">التالي ←</button><button type="button" data-a="fs" aria-label="ملء الشاشة">⛶</button><span class="pg"></span></div></div><p class="note">اضغط «التالي» أو مفتاح المسافة لكشف كل خطوة. على السبورة الذكية اطلب من الطلاب الإجابة قبل الكشف.</p>`;
  const st=box.querySelector('.sv-stage'),pg=box.querySelector('.pg'),dots=[...box.querySelectorAll('.sv-dots i')];
  const paint=()=>{st.querySelectorAll('[data-s]').forEach(e=>{const k=+e.dataset.s;e.classList.toggle('on',k<=step);if(sl[cur].ideas)e.classList.toggle('now',k===step)});
