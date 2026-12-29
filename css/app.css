@@ -598,3 +598,8 @@ label.btn{position:relative}label.btn:focus-within{outline:3px solid var(--mag);
 .hero canvas{max-height:210px}
 .hero .by{margin-top:4px}
 @media(max-width:760px){.hero canvas{max-height:110px}.hero h1{font-size:28px}.hero{gap:8px}}
+/* صف واحد في الرئيسية بعد أن يختاره الطالب */
+.sechd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sechd .btn.sm{padding:8px 16px;font-size:14px;min-height:40px}
+.grades.one{grid-template-columns:1fr}
+.sechd .sec{margin-bottom:0}.sechd{margin:8px 0 12px}
