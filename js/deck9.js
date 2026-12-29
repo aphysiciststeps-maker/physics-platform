@@ -199,5 +199,262 @@ D['9-4-1']={img:null,figs:[sameVol,densUnits,states3,floatSink,liquidDens,irregD
  eq:[{f:'ρ = m / V',parts:[['ρ','الكثافة','kg/m³ أو g/cm³'],['m','الكتلة','kg أو g'],['V','الحجم','m³ أو cm³']]}],
  recap:[['🧊','ρ = m ÷ V'],['💧','الماء 1000 kg/m³'],['🛟','الأقل كثافة يطفو'],['🪨','غير المنتظم: ميزان وإزاحة']]};
 
+/* ===== أدوات الوحدات ٥–٧ ===== */
+const RN=s=>{let k=s;return()=>(k=(k*9301+49297)%233280)/233280};
+/* جسيمات: solid صلب يهتز، liquid سائل ينزلق، gas غاز حر */
+const parts=(x,y,w,h,mode,o={})=>{const r=o.r||9,c=o.c||'url(#gN)',R=RN(o.seed||7),fast=o.fast||1;let s='';
+ if(mode==='gas'){const n=o.n||7;for(let i=0;i<n;i++){let d='M'+f(x+r+R()*(w-2*r))+','+f(y+r+R()*(h-2*r));for(let j=0;j<4;j++)d+=' L'+f(x+r+R()*(w-2*r))+','+f(y+r+R()*(h-2*r));d+=' Z';s+=`<circle r="${r}" fill="${c}">${mv(d,f((3+R()*2)/fast))}</circle>`}return s}
+ const g=mode==='solid'?2*r+2:2*r+6,cols=Math.floor((w-4)/g),rows=Math.floor((h-4)/g),ox=x+(w-cols*g)/2+g/2,oy=y+h-rows*g+g/2-2;
+ for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){if(mode==='liquid'&&R()<.12)continue;const cx=ox+j*g+(mode==='liquid'?R()*6-3:0),cy=oy+i*g+(mode==='liquid'?R()*6-3:0),a=mode==='solid'?(o.amp||1.6):6;
+  s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${r}" fill="${c}">${tr('translate',`0 0;${f(a*(R()-.5)*2)} ${f(a*(R()-.5)*2)};0 0`,f(mode==='solid'?(.25+R()*.2)/fast:2+R()*1.5))}</circle>`}return s};
+const jar=(x,y,w,h,lab)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>`+(lab?T(x+w/2,y+h+24,lab,{s:15}):'');
+const flame=(x,y,sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 0 q-16 -14 -6 -34 q4 10 10 4 q-2 -14 8 -22 q6 22 10 30 q4 14 -8 22z" fill="#f97316">${an('opacity','.75;1;.75',.6)}</path><path d="M3 -2 q-8 -8 -2 -18 q4 8 8 2 q6 10 -6 16z" fill="#fde047"/></g>`;
+/* ميزان حرارة: lev من 0 إلى 1 */
+const thermo=(x,top,h,lev,o={})=>{const c=o.c||K.pos,yl=top+h-lev*h;let s=`<rect x="${x-9}" y="${top-6}" width="18" height="${h+12}" rx="9" fill="#fff" stroke="#475569" stroke-width="2"/><circle cx="${x}" cy="${top+h+18}" r="16" fill="${c}" stroke="#475569" stroke-width="2"/><rect x="${x-4}" y="${f(yl)}" width="8" height="${f(top+h+6-yl)}" fill="${c}"${o.anim?'':''}/>`;
+ (o.marks||[]).forEach(([v,t])=>{const Y=top+h-v*h;s+=tick(x+9,Y,x+20,Y,K.ink,1.8)+T(x+26,Y+5,t,{s:12,a:'start',ltr:1})});return s};
+const beaker=(x,y,w,h,lev,fill='#7dd3fc')=>`<rect x="${x}" y="${y+h-lev*h}" width="${w}" height="${lev*h}" fill="${fill}" opacity=".7"/><path d="M${x} ${y} V${y+h} H${x+w} V${y}" fill="none" stroke="#475569" stroke-width="3"/>`;
+const rangeBars=(hi)=>{const X=v=>f(80+(v+150)*0.62),rows=[['الزئبق',-39,350,'#94a3b8'],['الكحول',-114,78,K.pos]];let s=W(`M${X(-150)},240 H${X(400)}`,K.ink,2);
+ [-100,0,100,200,300].forEach(v=>s+=tick(X(v),234,X(v),246,K.ink,2)+T(X(v),266,v+' °C',{s:11,ltr:1}));
+ rows.forEach(([n,a,b,c],i)=>{const y=70+i*80,on=i===hi;s+=`<rect x="${X(a)}" y="${y}" width="${f(X(b)-X(a))}" height="36" rx="10" fill="${c}" opacity="${on?1:.3}"/>`+T(f(X(a)-8),y+24,String(a),{s:13,ltr:1,a:'end',c:on?K.ink:K.mute})+T(f(+X(b)+8),y+24,String(b),{s:13,ltr:1,a:'start',c:on?K.ink:K.mute})+T(f((+X(a)+ +X(b))/2),y-8,n,{s:15,c:on?K.ink:K.mute})});return s};
+
+/* ===== 9-5-1 حالات المادة ===== */
+const shapes3=()=>{let s=floor(20,460,236);s+=`<rect x="50" y="150" width="90" height="86" rx="6" fill="#93c5fd" stroke="#1d4ed8" stroke-width="2"/>`+T(95,270,'صلب: شكله ثابت',{s:13});
+ s+=`<path d="M190 120 v116 h100 v-116" fill="none" stroke="#475569" stroke-width="3"/><rect x="192" y="176" width="96" height="58" fill="#7dd3fc" opacity=".8"/>`+T(240,270,'سائل: يأخذ شكل الوعاء',{s:13});
+ s+=jar(340,110,110,126)+parts(342,112,106,122,'gas',{n:7,r:7,seed:3})+T(395,270,'غاز: يملأ الوعاء',{s:13});return SV(s)};
+const changes=()=>{let s='';[['صلب',80,'solid'],['سائل',240,'liquid'],['غاز',400,'gas']].forEach(([n,x,m],i)=>{s+=jar(x-55,105,110,90)+parts(x-53,107,106,86,m,{r:7,n:6,seed:i+2})+T(x,222,n,{s:16})});
+ const cv=(x1,x2,up,lab,c)=>W(`M${x1},${up?96:232} Q${(x1+x2)/2},${up?40:288} ${x2},${up?96:232}`,c,3)+ARW((x1+x2)/2+(x2>x1?20:-20),up?68:260,(x1+x2)/2+(x2>x1?34:-34),up?70:258,c,3)+T((x1+x2)/2,up?50:290,lab,{s:13,c});
+ s+=cv(100,220,1,'انصهار',K.pos)+cv(260,380,1,'تبخّر',K.pos)+cv(220,100,0,'تجمّد',K.neg)+cv(380,260,0,'تكثّف',K.neg);return SV(s)};
+const HC='M60,250 L130,200 H190 L270,110 H400 L430,80';
+const heatCurve=(marks)=>{let s=graph(60,250,380,210,'الزمن','درجة الحرارة °C')+W(HC,K.pos,3.5)+dotOn(HC,6,K.neg);
+ s+=T(52,204,marks?'0':'',{s:12,a:'end',ltr:1})+T(52,114,marks?'100':'',{s:12,a:'end',ltr:1});return s};
+const mpbp=()=>SV(heatCurve(1)+tag(160,184,'درجة الانصهار',K.neg,K.negL,12)+tag(335,94,'درجة الغليان',K.pos,K.posL,12)+tag(250,282,'صلب ← سائل ← غاز (عند ضغط ثابت)',K.ink,K.ambL,12));
+const plateau=()=>SV(heatCurve(1)+`<rect x="130" y="190" width="60" height="20" fill="${K.amb}" opacity=".35"/><rect x="270" y="100" width="130" height="20" fill="${K.amb}" opacity=".35"/>`+tag(250,40,'خطّان أفقيان: التسخين مستمر والحرارة ثابتة',K.amb,K.ambL,13)+'');
+const waterPts=()=>SV(heatCurve(1)+dim(130,226,190,226,'قصير',K.neg,{dy:20,s:13})+dim(270,140,400,140,'أطول',K.pos,{dy:24,s:13})+tag(160,60,'الماء النقي: ينصهر 0 °C ويغلي 100 °C',K.ink,K.ambL,12)+T(335,180,'الغليان يحتاج طاقة أكبر',{s:13,c:K.pos}));
+const salty=()=>{let s=card(30,30,200,240)+card(250,30,200,240,K.ambL,K.amb)+T(130,62,'ماء نقي',{s:16})+T(350,62,'ماء مالح',{s:16});
+ s+=thermo(130,86,130,.82,{marks:[[.82,'100 °C'],[.15,'0 °C']]})+thermo(350,86,130,.88,{marks:[[.88,'> 100 °C'],[.1,'< 0 °C']]});
+ return SV(s+tag(240,292,'الملح يرفع درجة الغليان ويخفض درجة التجمد',K.ink,'#fff',12))};
+
+/* ===== 9-5-2 نموذج الحركة الجزيئية ===== */
+const kmModel=()=>SV(jar(60,40,360,200)+parts(62,42,356,196,'gas',{n:12,r:9,seed:11})+tag(240,282,'جسيمات صغيرة جدًا في حركة عشوائية مستمرة',K.neg,K.negL,13));
+const three=()=>{let s='';[['صلب','تهتز في مواقعها','solid'],['سائل','تنزلق متقاربة','liquid'],['غاز','متباعدة وحرة','gas']].forEach(([n,d,m],i)=>{const x=20+i*153;s+=jar(x,40,140,160)+parts(x+2,42,136,156,m,{r:9,n:6,seed:i+5})+T(x+70,230,n,{s:16})+T(x+70,256,d,{s:12,c:K.mute})});return SV(s)};
+const evaporate=()=>{let s=beaker(140,120,200,150,.6)+parts(142,182,196,86,'liquid',{r:7,seed:9});
+ [0,1,2].forEach(i=>s+=`<circle r="7" fill="url(#gN)">${mv(`M${190+i*50},182 q${i%2?20:-20},-60 ${i*10},-150`,3,i)}</circle>`);
+ s+=thermo(420,90,120,.25,{marks:[[.25,'25 °C']]})+tag(240,40,'تبخّر من السطح عند درجة أقل من الغليان',K.neg,K.negL,13);return SV(s)};
+const sweat=()=>{let s=`<path d="M20 230 q220 -40 440 0 v70 h-440z" fill="#f2c9a0"/>`;[[120,206],[240,196],[360,206]].forEach(([x,y])=>s+=`<path d="M${x} ${y-24} q-14 18 0 24 q14 -6 0 -24z" fill="#7dd3fc"/>`);
+ [0,1,2,3].forEach(i=>s+=`<circle r="6" fill="${K.pos}">${mv(`M${100+i*90},190 l${i%2?30:-20},-160`,1.6,i*.4)}</circle>`);
+ s+=tag(140,60,'الأسرع تغادر',K.pos,K.posL,13)+tag(350,140,'المتبقية أبطأ ⟵ يبرد الجلد',K.neg,K.negL,13);return SV(s)};
+const brownian=()=>{let s=jar(40,30,400,220);const R=RN(5);let d='M240,140';for(let i=0;i<14;i++)d+=` L${f(140+R()*200)},${f(70+R()*140)}`;
+ s+=W(d,K.amb,1.5).replace('/>',' stroke-dasharray="4 4"/>')+`<circle r="16" fill="#64748b">${mv(d+' Z',9)}</circle>`+parts(42,32,396,216,'gas',{n:16,r:4,c:'#93c5fd',seed:8,fast:3});
+ s+=tag(240,284,'حبيبة دخان تتحرك عشوائيًا بسبب اصطدام جسيمات الهواء غير المرئية',K.ink,K.ambL,12);return SV(s)};
+
+/* ===== 9-5-3 القوى بين الجسيمات ===== */
+const bonds=()=>{let s='';const box=(x,lab,d,st,gap)=>{let g=jar(x,40,140,160);const P=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)P.push([x+30+j*gap+(st?(i*7+j*3)%(gap>40?20:1):(i*13+j*7)%22-6),70+i*gap+(st?(i*3+j*5)%(gap>40?20:1):(i*5+j*11)%26-6)]);
+  P.forEach(([a,b],k)=>P.forEach(([c,e],m)=>{if(m>k&&Math.hypot(a-c,b-e)<gap*1.1&&st)g+=W(`M${a},${b} L${c},${e}`,K.amb,st==='s'?4:2).replace('/>',st==='s'?'/>':' stroke-dasharray="4 4"/>')}));
+  P.forEach(([a,b])=>g+=`<circle cx="${a}" cy="${b}" r="10" fill="url(#gN)"/>`);return g+T(x+70,230,lab,{s:16})+T(x+70,256,d,{s:12,c:K.mute})};
+ s+=box(20,'صلب','تجاذب قوي','s',40)+box(173,'سائل','أضعف قليلًا','w',42)+box(326,'غاز','مهمل تقريبًا','',38);return SV(s)};
+const breakBonds=()=>{let s=heatCurve(1)+`<rect x="270" y="100" width="130" height="20" fill="${K.amb}" opacity=".35"/>`;
+ s+=tag(330,170,'الطاقة تفكّ الروابط',K.amb,K.ambL,13)+tag(330,200,'لا تزيد السرعة ⟵ الحرارة ثابتة',K.ink,'#fff',12);return SV(s)};
+const boilEvap=()=>{let s=beaker(50,80,160,150,.75)+flame(130,290,1);[0,1,2,3,4].forEach(i=>s+=`<circle r="${5+i%3*2}" fill="#fff" stroke="#0284c7">${mv(`M${70+i*28},228 V118`,1.4+i*.2,i*.3)}</circle>`);
+ s+=T(130,60,'غليان: في كل السائل، 100 °C',{s:13,c:K.pos});s+=beaker(270,80,160,150,.75)+[0,1].map(i=>`<circle r="6" fill="url(#gN)">${mv(`M${310+i*60},118 l${i?10:-10},-80`,2.4,i)}</circle>`).join('')+T(350,60,'تبخّر: من السطح، أي درجة',{s:13,c:K.neg});return SV(s)};
+const evapRate=()=>useTiles([['🌡️','حرارة أعلى'],['↔️','سطح أوسع'],['🌬️','تيار هواء']],'ثلاثة عوامل تزيد معدل التبخّر');
+const condense=()=>{let s=`<path d="M190 60 h100 l-10 200 h-80z" fill="#e0f2fe" stroke="#475569" stroke-width="2.5"/>`+T(240,170,'ماء بارد',{s:14,c:'#0369a1'});
+ [[186,110],[184,150],[182,190],[296,120],[294,170],[292,210]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="6" fill="#7dd3fc" stroke="#0284c7"><animate attributeName="r" values="0;6;6" dur="4s" begin="${i*.4}s" repeatCount="indefinite"/></circle>`);
+ [0,1,2,3].forEach(i=>s+=`<circle r="7" fill="url(#gN)">${mv(`M${i<2?40:440},${80+i*50} L${i<2?180:300},${110+i*30}`,3/(1+i*.1),i*.5)}</circle>`);
+ s+=tag(240,286,'الجسيمات تبطؤ عند السطح البارد فتتلاصق: تكثّف',K.neg,K.negL,13);return SV(s)};
+
+/* ===== 9-5-4 الغازات ===== */
+const pressure=()=>{let s=jar(80,40,320,200)+parts(82,42,316,196,'gas',{n:9,r:9,seed:21,fast:1.6});
+ [[80,90],[400,170],[200,40],[300,240],[80,200]].forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${K.pos}" stroke-width="3"><animate attributeName="r" values="2;14" dur="1s" begin="${i*.35}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1s" begin="${i*.35}s" repeatCount="indefinite"/></circle>`);
+ return SV(s+tag(240,282,'كل اصطدام بالجدار دفعة صغيرة ⟵ ضغط الغاز',K.pos,K.posL,13))};
+const gauge=(x,y,v,c)=>`<circle cx="${x}" cy="${y}" r="30" fill="#fff" stroke="#475569" stroke-width="2.5"/>`+arc(x,y,22,Math.PI*.8,Math.PI*2.2,'#e2e8f0',3).replace(/<g>.*$/,'')+ARW(x,y,x+22*Math.cos(Math.PI*(.9+v*1.2)),y+22*Math.sin(Math.PI*(.9+v*1.2)),c,3);
+const hotGas=()=>{let s=jar(40,60,170,150,'بارد: أبطأ')+parts(42,62,166,146,'gas',{n:6,r:8,c:'#60a5fa',seed:4})+gauge(125,30,.25,K.neg);
+ s+=jar(270,60,170,150,'ساخن: أسرع وأقوى')+parts(272,62,166,146,'gas',{n:6,r:8,c:'url(#gP)',seed:4,fast:3})+gauge(355,30,.8,K.pos)+flame(355,280,.6);return SV(s)};
+const piston=(x,w,h,lab,n,seed)=>`<rect x="${x}" y="${250-h}" width="${w}" height="${h}" fill="#f8fafc"/><path d="M${x} 60 V250 H${x+w} V60" fill="none" stroke="#475569" stroke-width="3"/><rect x="${x+2}" y="${238-h}" width="${w-4}" height="12" fill="#64748b"/><rect x="${x+w/2-5}" y="40" width="10" height="${198-h}" fill="#94a3b8"/>`+parts(x+2,250-h,w-4,h-2,'gas',{n,r:7,seed})+T(x+w/2,280,lab,{s:15,ltr:1});
+const halfV=()=>SV(piston(70,130,170,'V , p',7,6)+piston(280,130,85,'V/2 , 2p',7,6)+ARW(212,150,268,150,K.ink,4)+T(240,30,'نصف الحجم ⟵ ضعف الضغط (والحرارة ثابتة)',{s:14,c:K.neg}));
+const doubleN=()=>{let s=jar(40,50,170,160,'عدد N')+parts(42,52,166,156,'gas',{n:5,r:8,seed:2})+jar(270,50,170,160,'عدد 2N')+parts(272,52,166,156,'gas',{n:10,r:8,seed:2});
+ return SV(s+tag(240,280,'الكتلة × 2   الكثافة × 2   الضغط × 2',K.grn,K.grnL,14))};
+const speed500=()=>{let s=`<circle r="14" fill="url(#gN)">${mv('M40,110 H440',1.2)}</circle>`+W('M40,110 H440',K.line,2).replace('/>',' stroke-dasharray="6 6"/>')+tag(240,60,'جسيم هواء ≈ 500 m/s',K.neg,K.negL,15);
+ s+=`<g transform="translate(240 200)"><path d="M-80 0 h140 q20 0 30 10 q-10 10 -30 10 h-140z M-10 0 l-30 -36 h16 l40 36z M-10 20 l-30 30 h16 l40 -30z" fill="#94a3b8"/></g>`+T(240,268,'طائرة ركاب ≈ 250 m/s',{s:14,c:K.mute});return SV(s)};
+const aerosol=()=>{let s=`<rect x="190" y="70" width="100" height="160" rx="18" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><rect x="225" y="46" width="30" height="24" rx="4" fill="#64748b"/>`+parts(196,80,88,144,'gas',{n:6,r:7,c:'url(#gP)',seed:9,fast:3});
+ s+=flame(240,290,1.1)+`<path d="M380 60 l40 70 h-80z" fill="#fde047" stroke="#a16207" stroke-width="3"/>`+T(380,120,'!',{s:30,c:'#a16207',w:900,ltr:1})+tag(380,170,'الضغط يزداد',K.pos,K.posL,13)+tag(380,206,'قد تنفجر',K.pos,K.posL,13);return SV(s)};
+
+/* ===== 9-6-1 التمدد الحراري ===== */
+const ballRing=()=>{let s='';[[120,'بارد: تمر',0,'#94a3b8'],[360,'ساخنة: لا تمر',1,'#f97316']].forEach(([x,lab,hot,c])=>{s+=`<rect x="${x-70}" y="150" width="140" height="10" fill="#475569"/><circle cx="${x}" cy="155" r="38" fill="none" stroke="#475569" stroke-width="8"/>`;
+  s+=`<circle cx="${x}" cy="${hot?100:155}" r="${hot?40:32}" fill="${c}">${hot?'':tr('translate','0 -80;0 0;0 0;0 -80',4)}</circle>`+T(x,240,lab,{s:15,c:hot?K.pos:K.ink})+ok(x,276,!hot)});return SV(s)};
+const spread=()=>{let s=jar(30,50,200,170,'بارد')+parts(32,52,196,166,'solid',{r:10,amp:1,seed:2})+jar(250,40,220,190,'ساخن')+parts(252,42,216,186,'solid',{r:10,amp:4,seed:2,fast:.8});
+ s=s.replace(/(<rect x="250"[^>]*>)/,'$1');return SV(s+tag(240,286,'الجسيمات لا تكبر: تهتز أكثر وتتباعد',K.ink,K.ambL,13))};
+const expandBars=()=>{let s='';[['الغازات',200,'#a5b4fc'],['السوائل',90,'#7dd3fc'],['الصلبة',30,'#cbd5e1']].forEach(([n,w,c],i)=>{const y=60+i*70;s+=`<rect x="80" y="${y}" width="140" height="40" rx="8" fill="${c}" opacity=".45"/><rect x="80" y="${y}" width="${140+w}" height="40" rx="8" fill="${c}"><animate attributeName="width" values="140;${140+w};${140+w};140" dur="4s" repeatCount="indefinite"/></rect>`+T(460,y+26,n,{s:15,a:'end'})});
+ return SV(s+tag(240,280,'لنفس الارتفاع في درجة الحرارة: الغاز أكثر تمددًا',K.ink,K.ambL,13))};
+const bimetal=()=>{let s=`<rect x="40" y="70" width="360" height="12" fill="#f59e0b"/><rect x="40" y="82" width="360" height="12" fill="#94a3b8"/>`+T(420,80,'نحاس أصفر',{s:12,a:'start'})+T(420,98,'حديد',{s:12,a:'start'})+T(40,56,'بارد: مستقيم',{s:14,a:'start'});
+ s+=`<path d="M40 170 Q220 170 380 250" stroke="#f59e0b" stroke-width="12" fill="none"/><path d="M40 182 Q215 182 372 260" stroke="#94a3b8" stroke-width="12" fill="none"/>`+flame(200,290,.8)+T(40,156,'ساخن: يتقوّس',{s:14,a:'start',c:K.pos})+tag(380,180,'الأكثر تمددًا في الخارج',K.amb,K.ambL,12);
+ return SV(s)};
+const apps=()=>{let s=card(20,30,210,230)+card(250,30,210,230);s+=`<rect x="50" y="110" width="150" height="20" fill="#94a3b8"/><rect x="50" y="130" width="150" height="20" fill="#cbd5e1"/><rect x="117" y="96" width="16" height="70" rx="3" fill="#f97316"/><rect x="108" y="92" width="34" height="10" rx="4" fill="#f97316"/>`+T(125,206,'مسمار يُركَّب ساخنًا',{s:13})+T(125,232,'فيبرد وينكمش فيشدّ',{s:12,c:K.mute});
+ s+=`<rect x="320" y="120" width="70" height="90" rx="10" fill="#e0f2fe" stroke="#475569" stroke-width="2"/><rect x="314" y="104" width="82" height="20" rx="5" fill="#94a3b8"/>`+[0,1,2].map(i=>`<circle r="4" fill="#f97316">${mv(`M${330+i*20},70 V102`,1,i*.3)}</circle>`).join('')+T(355,236,'ماء ساخن على الغطاء',{s:13})+T(355,256,'فيتمدد ويُفتح',{s:12,c:K.mute});return SV(s)};
+const bridge=()=>{let s=`<path d="M20 160 h200 v20 h-200z M260 160 h200 v20 h-200z" fill="#94a3b8"/><path d="M20 180 v100 M460 180 v100" stroke="#64748b" stroke-width="16"/><rect x="200" y="180" width="80" height="100" fill="#cbd5e1"/>`;
+ s+=`<rect x="220" y="160" width="40" height="20" fill="#fde68a"><animate attributeName="width" values="40;14;40" dur="4s" repeatCount="indefinite"/><animate attributeName="x" values="220;233;220" dur="4s" repeatCount="indefinite"/></rect>`;
+ s+=ARW(240,120,240,156,K.amb,3)+tag(240,104,'فاصل تمدد',K.amb,K.ambL,14)+T(120,220,'صيفًا يتمدد',{s:13,c:K.pos})+T(360,220,'شتاءً ينكمش',{s:13,c:K.neg})+tag(240,40,'زجاج البيركس قليل التمدد فلا يتهشّم',K.ink,'#fff',12);return SV(s)};
+
+/* ===== 9-7-1 درجة الحرارة ===== */
+const tempNotSize=()=>{let s=beaker(50,120,90,110,.8,'#fca5a5')+parts(52,144,86,84,'liquid',{r:6,c:'url(#gP)',seed:3})+T(95,262,'كوب 80 °C',{s:14,c:K.pos});
+ s+=beaker(200,80,250,150,.8,'#bfdbfe')+parts(202,112,246,116,'liquid',{r:6,seed:4})+T(325,262,'حوض كبير 40 °C',{s:14,c:K.neg});
+ return SV(s+tag(240,40,'الحرارة = متوسط طاقة حركة الجسيمات، لا حجم الجسم',K.ink,K.ambL,12))};
+const props=()=>tiles4([['🌡️','حجم سائل'],['📏','طول مادة صلبة'],['Ω','مقاومة سلك'],['V','جهد بين فلزين']],'خصائص تتغير بتغير درجة الحرارة');
+const sensitivity=()=>{let s=thermo(150,40,190,.55,{})+thermo(330,40,190,.55,{});for(let i=0;i<=4;i++){s+=tick(159,170-i*8,170,170-i*8,K.ink,1.4)+tick(339,170-i*24,350,170-i*24,K.ink,1.4)}
+ s+=T(150,290,'علامات متقاربة',{s:13,c:K.mute})+T(330,290,'متباعدة: أكثر حساسية',{s:13,c:K.grn})+T(225,80,'1 °C',{s:14,ltr:1,c:K.amb});return SV(s)};
+const rangeFig=()=>SV(thermo(200,40,200,.5,{marks:[[0,'−10 °C'],[1,'110 °C']]})+dim(300,40,300,240,'المدى = 120 °C',K.amb,{dx:60,s:14})+T(200,292,'',{}));
+const linear=()=>{let s=graph(70,250,360,210,'درجة الحرارة °C','الخاصية')+W('M70,250 L410,70',K.neg,3.5)+pts([[138,214],[206,178],[274,142],[342,106]]);
+ [138,206,274,342].forEach(x=>s+=tick(x,250,x,258,K.ink,2));return SV(s+tag(220,60,'خط مستقيم: تدريج متساوي التباعد',K.grn,K.grnL,13))};
+const fixedPts=()=>{let s=beaker(40,110,130,120,.75,'#e0f2fe')+[0,1,2,3].map(i=>`<rect x="${52+i*28}" y="${150+i%2*20}" width="22" height="18" rx="4" fill="#fff" stroke="#93c5fd"/>`).join('')+T(105,262,'جليد ينصهر: 0 °C',{s:13});
+ s+=beaker(310,110,130,120,.75)+[0,1,2].map(i=>`<circle r="5" fill="#fff" stroke="#0284c7">${mv(`M${335+i*35},226 V140`,1.3,i*.3)}</circle>`).join('')+T(375,262,'ماء يغلي: 100 °C',{s:13});
+ s+=thermo(240,40,170,.6,{marks:[[0,'0'],[1,'100']]})+tag(240,286,'بينهما 100 قسم متساوٍ',K.ink,K.ambL,12);return SV(s)};
+
+/* ===== 9-7-2 تصميم ميزان حرارة ===== */
+const mercury=()=>SV(rangeBars(0)+tag(240,30,'الزئبق: تمدد منتظم (خطي) ومدى واسع',K.ink,K.ambL,13));
+const alcohol=()=>SV(rangeBars(1)+tag(240,30,'الكحول: أكثر حساسية ويقيس البرد الشديد، لكنه يغلي عند 78 °C',K.pos,K.posL,12));
+const moreSens=()=>{let s='';const tl=(x,lab,w,b)=>card(x,30,140,240)+`<rect x="${x+70-w/2-4}" y="60" width="${w+8}" height="130" rx="4" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="${x+70-w/2}" y="110" width="${w}" height="${80+b}" fill="${K.pos}"/><circle cx="${x+70}" cy="${200+b}" r="${12+b}" fill="${K.pos}" stroke="#475569" stroke-width="2"/>`+T(x+70,256,lab,{s:13});
+ s+=tl(20,'أنبوبة أضيق',3,0)+tl(170,'مستودع أكبر',8,8)+tl(320,'سائل أكثر تمددًا',8,0);return SV(s)};
+const thermocouple=()=>{let s=W('M100,200 L240,80 L380,200',K.cu,5)+W('M100,200 Q240,250 380,200','#64748b',5)+`<circle cx="100" cy="200" r="9" fill="${K.ink}"/><circle cx="380" cy="200" r="9" fill="${K.ink}"/>`;
+ s=W('M100,200 H380',K.cu,5)+W('M100,200 Q100,80 200,80 M380,200 Q380,80 280,80','#64748b',5)+`<circle cx="100" cy="200" r="9" fill="${K.ink}"/><circle cx="380" cy="200" r="9" fill="${K.ink}"/>`+meter(240,80,'V',K.neg);
+ s+=flame(100,262,.8)+T(100,290,'نقطة ساخنة',{s:13,c:K.pos})+`<rect x="350" y="214" width="60" height="40" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>`+T(380,290,'نقطة باردة',{s:13,c:K.neg});
+ s+=T(240,40,'فرق حرارة أكبر ⟵ جهد أكبر',{s:15,c:K.grn});return SV(s)};
+const tcPros=()=>{let s=card(20,30,200,230)+`<circle cx="120" cy="110" r="6" fill="${K.ink}"/>`+W('M120,110 L60,180 M120,110 L180,180',K.cu,3)+T(120,212,'صغير: يستجيب بسرعة',{s:13})+T(120,238,'يقيس أكثر من 1000 °C',{s:13,c:K.pos});
+ s+=graph(270,240,180,180,'°C','V')+W('M270,240 Q380,236 450,80',K.amb,3)+T(360,286,'مقياسه غير خطي',{s:13,c:K.amb});return SV(s)};
+const tcUses=()=>useTiles([['🔥','أفران الغاز'],['🚿','سخانات الغاز'],['🌡️','موازين إلكترونية']],'استخدامات المزدوج الحراري');
+
+D['9-5-1']={img:null,figs:[shapes3,changes,mpbp,plateau,waterPts,salty],recap:[['🧊','ثلاث حالات للمادة'],['🔄','انصهار وتجمّد وتبخّر وتكثّف'],['➖','الحرارة ثابتة أثناء تغيّر الحالة'],['🧂','الملح يرفع درجة الغليان']]};
+D['9-5-2']={img:null,figs:[kmModel,three,evaporate,sweat,brownian],recap:[['⚛️','جسيمات في حركة عشوائية'],['🧊','صلب يهتز، وسائل ينزلق، وغاز حر'],['💧','التبخّر من السطح يبرّد'],['💨','الحركة البراونية دليل على الجسيمات']]};
+D['9-5-3']={img:null,figs:[bonds,breakBonds,boilEvap,evapRate,condense],recap:[['🔗','التجاذب أقوى في الصلب'],['🔥','طاقة تغيّر الحالة تفكّ الروابط'],['🫧','الغليان في كل السائل'],['🌬️','الحرارة والمساحة والهواء تسرّع التبخّر']]};
+D['9-5-4']={img:null,figs:[pressure,hotGas,halfV,doubleN,speed500,aerosol],recap:[['💥','الضغط من الاصطدامات بالجدران'],['🔥','تسخين ⟵ ضغط أكبر'],['🗜️','نصف الحجم ⟵ ضعف الضغط'],['⚠️','لا تسخّن البخّاخ']]};
+D['9-6-1']={img:null,figs:[ballRing,spread,expandBars,bimetal,apps,bridge],recap:[['↔️','التسخين يزيد الحجم'],['⚛️','الجسيمات تتباعد ولا تكبر'],['〰️','الشريط الثنائي يتقوّس'],['🌉','فواصل التمدد في الجسور']]};
+D['9-7-1']={img:null,figs:[tempNotSize,props,sensitivity,rangeFig,linear,fixedPts],recap:[['🌡️','الحرارة = متوسط طاقة الحركة'],['🔍','الحساسية: علامات متباعدة'],['📏','المدى: أعلى − أدنى'],['🧊','النقطتان الثابتتان 0 و 100']]};
+D['9-7-2']={img:null,figs:[mercury,alcohol,moreSens,thermocouple,tcPros,tcUses],recap:[['🪙','الزئبق: خطي ومدى واسع'],['🍷','الكحول: حساس وللبرد الشديد'],['🔬','أنبوبة ضيقة تزيد الحساسية'],['⚡','المزدوج الحراري: سريع ولحرارة عالية']]};
+
+/* ===== أدوات الوحدتين ٨–٩ ===== */
+const tiles6=(items,foot)=>{let s='';items.forEach(([ic,t],i)=>{const x=20+(i%3)*150,y=20+Math.floor(i/3)*124;s+=card(x,y,140,112)+T(x+70,y+58,ic,{s:36,ltr:1})+T(x+70,y+96,t,{s:13})});return SV(s+(foot?tag(240,288,foot,K.ink,K.ambL,12):''))};
+/* مخطط انتقال الطاقة: المصدر يمينًا والمخرجات يسارًا، وعرض السهم يتناسب مع المقدار */
+const flowD=(icon,src,outs,foot)=>{let s=card(320,90,140,120,K.ambL,K.amb)+T(390,140,icon,{s:36,ltr:1})+T(390,186,src,{s:15,c:'#92400e'});const n=outs.length,tot=outs.reduce((a,o)=>a+(o[2]||1),0);
+ outs.forEach(([t,sub,w=1,c=K.neg],i)=>{const y=150+(i-(n-1)/2)*Math.min(62,240/n),sw=Math.max(4,30*w/tot*n/1.6);s+=`<path d="M320 150 C260 150 250 ${f(y)} 190 ${f(y)}" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="${f(sw)}"/>`+ARW(250,f((150+y)/2+(y-150)*.25),186,f(y),c,2.5)+card(20,f(y-22),164,44,'#fff',c+'88')+T(102,f(y+(sub?-1:6)),t,{s:14,c})+(sub?T(102,f(y+16),sub,{s:11,c:K.mute}):'')});
+ return SV(s+(foot?tag(240,290,foot,K.ink,'#fff',12):''))};
+const sankey=(inT,outs,foot)=>{const tot=outs.reduce((a,o)=>a+o[1],0),H=150;let s=`<rect x="360" y="${150-H/2}" width="100" height="${H}" rx="8" fill="${K.amb}"/>`+T(410,150,inT,{s:16,c:'#fff',ltr:1})+T(410,150+H/2+22,'الداخلة',{s:13});
+ let y0=150-H/2,gap=14,yy=150-(H+gap*(outs.length-1))/2;outs.forEach(([t,v,c],i)=>{const h=H*v/tot;s+=`<path d="M360 ${f(y0)} C260 ${f(y0)} 250 ${f(yy)} 170 ${f(yy)} V${f(yy+h)} C250 ${f(yy+h)} 260 ${f(y0+h)} 360 ${f(y0+h)}z" fill="${c}" opacity=".75"/>`+T(160,f(yy+h/2+5),t,{s:13,a:'end',c});y0+=h;yy+=h+gap});return SV(s+(foot?tag(240,290,foot,K.ink,K.ambL,12):''))};
+const stairs=(x,y,n=5,st=22)=>{let d=`M${x},${y}`;for(let i=0;i<n;i++)d+=` v${-st} h${st*1.6}`;return `<path d="${d} V${y}z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>`};
+const swapBars=(x,y,la='',lb='')=>`<rect x="${x}" y="${y-110}" width="34" height="110" rx="6" fill="#f1f5f9"/><rect x="${x}" width="34" rx="6" fill="${K.neg}"><animate attributeName="height" values="110;0;110" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="${y-110};${y};${y-110}" dur="3s" repeatCount="indefinite"/></rect><rect x="${x+46}" y="${y-110}" width="34" height="110" rx="6" fill="#f1f5f9"/><rect x="${x+46}" width="34" rx="6" fill="${K.pos}"><animate attributeName="height" values="0;110;0" dur="3s" repeatCount="indefinite"/><animate attributeName="y" values="${y};${y-110};${y}" dur="3s" repeatCount="indefinite"/></rect>`+T(x+17,y+20,la,{s:12,ltr:1})+T(x+63,y+20,lb,{s:12,ltr:1});
+const crane=(x,load,lab,d)=>`<rect x="${x}" y="40" width="12" height="220" fill="#f59e0b"/><rect x="${x}" y="40" width="130" height="10" fill="#f59e0b"/>`+`<g>${tr('translate','0 120;0 0;0 120',d)}<line x1="${x+110}" y1="50" x2="${x+110}" y2="110" stroke="${K.ink}" stroke-width="2"/>${box(x+110-load/2,110,load,30,'','#94a3b8','#475569')}</g>`+T(x+70,286,lab,{s:13});
+const IR=(x,y,n,len,c=K.pos,a0=0,r0=30)=>Array.from({length:n},(_,i)=>{const a=a0+i*2*Math.PI/n,x1=x+Math.cos(a)*r0,y1=y+Math.sin(a)*r0;return `<g opacity=".85">${wave(0,0,len,c,5,14).replace('<path',`<path transform="translate(${f(x1)} ${f(y1)}) rotate(${f(a*180/Math.PI)})"`)}</g>`}).join('');
+
+/* ===== 9-8-1 التغيرات في الطاقة ===== */
+const energyJ=()=>{let s=floor(40,440,240)+person(160,238,'#0ea5e9')+`<g>${tr('translate','0 0;0 -60;0 0',3)}${box(230,180,70,56,'','#fde68a','#a16207')}</g>`+ARW(320,220,320,140,K.grn,4);
+ return SV(s+tag(330,60,'الطاقة: المقدرة على بذل شغل',K.neg,K.negL,14)+tag(330,100,'وحدتها الجول J',K.ink,K.ambL,14))};
+const stores=()=>tiles6([['🏃','الحركة'],['⛰️','وضع الجاذبية'],['🔋','الكيميائية'],['🌀','المرونية'],['☢️','النووية'],['🔥','الحرارية']],'طاقات مخزّنة');
+const transfers=()=>tiles4([['⚡','كهربائية'],['💡','ضوئية'],['🔊','صوتية'],['♨️','حرارية من الساخن للبارد']],'طاقات منتقلة');
+const ways=()=>tiles4([['💪','بواسطة القوة'],['🔥','بالتسخين'],['〰️','بالموجات'],['🔌','بالكهرباء']],'أربع طرق لنقل الطاقة');
+const running=()=>flowD('🏃','كيميائية (العضلات)',[['طاقة حركة','',1,K.grn],['طاقة حرارية','الجسم يسخن',1,K.pos]]);
+
+/* ===== 9-8-2 تطبيقات ===== */
+const storeSwap=()=>SV(swapBars(160,230,'','')+T(177,256,'الأول',{s:13})+T(223,256,'الثاني',{s:13})+tag(240,40,'ما ينقص من الأول يزداد في الثاني',K.ink,K.ambL,13));
+const rocket=()=>flowD('🚀','وضع كيميائية',[['حركة'],['وضع الجاذبية'],['حرارية','',1,K.pos],['ضوئية','',1,K.amb],['صوتية','',1,K.mute]]);
+const lampF=()=>flowD('💡','كهربائية',[['ضوئية','مفيدة',1,K.grn],['حرارية','غير مرغوبة',3,K.pos]],'معظم طاقة المصباح التقليدي تضيع حرارة');
+const dryer=()=>flowD('💨','كهربائية',[['حرارية','',2,K.pos],['حركة (المروحة)','',1,K.grn],['صوتية','',.5,K.mute]]);
+const turbine=()=>{let s=`<rect x="236" y="120" width="8" height="160" fill="#cbd5e1"/><g>${tr('rotate','0 240 120;360 240 120',3)}${[0,120,240].map(a=>`<path d="M240 120 l-7 -80 q7 -10 14 0z" fill="#e2e8f0" stroke="#94a3b8" transform="rotate(${a} 240 120)"/>`).join('')}</g><circle cx="240" cy="120" r="9" fill="#64748b"/>`;
+ [0,1,2].forEach(i=>s+=`<g opacity=".7">${wave(20,80+i*40,140,'#7dd3fc',5,20)}</g>`);s+=tag(90,40,'حركة الهواء',K.neg,K.negL,12)+tag(240,24,'حركة الشفرات',K.amb,K.ambL,12)+tag(390,200,'كهربائية ⚡',K.grn,K.grnL,13)+ARW(300,170,350,190,K.grn,3);return SV(s)};
+
+/* ===== 9-8-3 حفظ الطاقة ===== */
+const conserve2=()=>sankey('100 J',[['مفيدة 60 J',60,K.grn],['مهدورة 40 J',40,K.pos]],'الداخلة = المفيدة + المهدورة');
+const rampSwap=()=>{let s=`<path d="M40 70 Q160 250 300 250 H440" fill="none" stroke="#94a3b8" stroke-width="6"/><circle r="14" fill="url(#gN)">${mv('M40,56 Q160,236 300,236 H440',3)}</circle>`;
+ s=`<path d="M30 60 Q120 250 230 250" fill="none" stroke="#94a3b8" stroke-width="6"/><circle r="14" fill="url(#gN)"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" path="M30,46 Q120,236 230,236"/></circle>`;
+ s+=`<g transform="translate(0 0)">${swapBars(300,230,'G.P.E.','K.E.').replace(/values="110;0;110"/g,'values="110;0;110"')}</g>`+T(400,70,'المجموع ثابت',{s:15,c:K.grn});return SV(s+tag(240,286,'لا تفنى ولا تُستحدث: تنتقل من مخزن إلى آخر',K.ink,K.ambL,12))};
+const wasteHeat=()=>{let s=carS(240,200,'#0ea5e9').replace('translate(240 200)','translate(240 200) scale(2.4)')+floor(20,460,218);
+ [0,1,2,3].forEach(i=>s+=`<path d="M${150+i*60} 110 q-10 -15 0 -30 q10 -15 0 -30" fill="none" stroke="${K.pos}" stroke-width="3" stroke-linecap="round">${an('opacity','0;1;0',2,` begin="${i*.4}s"`)}</path>`);
+ return SV(s+tag(240,30,'المهدورة تنتقل إلى المحيط حرارةً ولا تفنى',K.pos,K.posL,13))};
+const carSankey=()=>sankey('80 kJ',[['حرارة المحرك 50 kJ',50,K.pos],['الاحتكاك الداخلي 10 kJ',10,K.amb],['مقاومة الهواء 20 kJ',20,K.neg]],'كل ثانية: 80 = 50 + 10 + 20');
+const kJ=()=>conversion('1 kJ','1000 J','كيلوجول','جول');
+
+/* ===== 9-8-4 حسابات الطاقة ===== */
+const gpeLift=()=>{let s=floor(40,440,250)+`<g>${tr('translate','0 0;0 -120;0 -120;0 0',4)}${box(120,190,80,60,'5 kg','#fde68a','#a16207')}</g>`+dim(240,130,240,250,'h = 2 m',K.amb,{dx:-44});
+ s+=card(300,70,160,120,K.grnL,K.grn)+T(380,108,'G.P.E. = m g h',{s:15,c:K.grn,ltr:1})+T(380,140,'= 5 × 10 × 2',{s:15,c:K.grn,ltr:1})+T(380,172,'= 100 J',{s:20,c:K.grn,w:800,ltr:1});return SV(s)};
+const vertical=()=>{let s=`<path d="M60 250 L380 250 L380 70z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>`+T(200,148,'طول المنحدر 5 m',{s:14,c:K.mute})+ok(150,190,0);
+ s+=dim(410,250,410,70,'h = 3 m',K.grn,{dx:30})+ok(450,140,1)+box(340,56,40,30,'','#fde68a','#a16207');return SV(s+tag(220,40,'نستخدم الارتفاع الرأسي فقط',K.grn,K.grnL,14))};
+const keFig=()=>{let s=floor(20,460,200)+`<g>${carS(0,198)}${mv('M40,0 H440',3)}</g>`+tag(240,120,'v = 10 m/s',K.neg,K.negL,14);
+ s+=card(80,226,320,64,K.grnL,K.grn)+T(240,254,'K.E. = ½ × 1000 × 10²',{s:15,c:K.grn,ltr:1})+T(240,280,'= 50 000 J',{s:16,c:K.grn,w:800,ltr:1});return SV(s+T(240,40,'سيارة كتلتها 1000 kg',{s:14,c:K.mute}))};
+const squares=()=>{let s='';[['v',1],['2v',4],['3v',9]].forEach(([l,k],i)=>{const x=90+i*120,h=k*22;s+=`<rect x="${x}" y="${240-h}" width="60" height="${h}" rx="8" fill="${K.pos}" opacity="${.5+i*.25}"/>`+T(x+30,232-h,`× ${k}`,{s:16,c:K.pos,ltr:1})+T(x+30,266,l,{s:16,ltr:1,it:1})});
+ return SV(s+T(240,290,'السرعة',{s:13,c:K.mute})+tag(240,24,'السرعة وحدها مربّعة',K.ink,K.ambL,13))};
+const fallSwap=()=>{let s=`<circle cx="120" r="16" fill="url(#gN)"><animate attributeName="cy" values="40;250;40" dur="3s" repeatCount="indefinite" keyTimes="0;.5;1" calcMode="spline" keySplines=".5 0 1 1;0 0 .5 1"/></circle>`+floor(60,180,266)+dim(40,40,40,250,'5 m',K.amb,{dx:-30});
+ s+=swapBars(230,230,'G.P.E.','K.E.')+card(340,80,130,110,K.grnL,K.grn)+T(405,114,'m g h = ½ m v²',{s:12,c:K.grn,ltr:1})+T(405,144,'10 × 5 = ½ v²',{s:12,c:K.grn,ltr:1})+T(405,174,'v = 10 m/s',{s:15,c:K.grn,w:800,ltr:1});return SV(s)};
+
+/* ===== 9-8-5 القدرة ===== */
+const powerRate=()=>{let s=card(150,60,180,160,K.ambL,K.amb)+T(240,130,'P',{s:60,c:'#92400e',w:900,ltr:1,it:1})+T(240,190,'جول في كل ثانية',{s:15,c:'#92400e'});
+ [0,1,2].forEach(i=>s+=`<circle r="8" fill="${K.amb}">${mv('M330,140 H460',1,i*.33)}</circle>`);return SV(s+tag(240,270,'القدرة: معدل نقل الطاقة',K.ink,'#fff',14))};
+const climb=()=>{let s='';[[20,'10 s','قدرة أصغر',K.neg],[250,'5 s','قدرة أكبر',K.pos]].forEach(([x,t,l,c],i)=>{s+=stairs(x+20,240,5,30)+person(x+60+i*0,236,c,.8).replace(`translate(${x+60} 236)`,`translate(${x+60} 236)`);
+  s+=`<g>${tr('translate',`0 0;${5*48} -150;${5*48} -150`,i?2.5:5)}${person(x+30,236,c,.7)}</g>`.replace(person(x+60,236,c,.8),'')+T(x+110,280,`${t}: ${l}`,{s:14,c})});
+ s=stairs(40,240,5,30)+stairs(270,240,5,30);[[40,'10 s',K.neg,5],[270,'5 s',K.pos,2.5]].forEach(([x,t,c,d])=>s+=`<g>${tr('translate',`0 0;192 -150;192 -150`,d,' keyTimes="0;.8;1"')}${person(x+10,240,c,.7)}</g>`+T(x+100,282,t,{s:15,c,ltr:1}));
+ return SV(s+tag(240,26,'الطاقة نفسها في زمن أقصر ⟵ قدرة أكبر',K.ink,K.ambL,13))};
+const lifter=()=>tiles4([['🏋️','جسم أثقل'],['⏱️','في الزمن نفسه'],['🏋️','الجسم نفسه'],['⚡','بسرعة أكبر']],'طريقتان لزيادة قدرتك');
+const cranes=()=>SV(crane(40,50,'رافعة عادية',4)+crane(270,80,'أقوى: حمل أكبر وأسرع',2));
+const lamp60=()=>{let s=lampS(160,140,1,40)+tag(160,240,'60 W',K.amb,K.ambL,20);s+=card(260,80,190,120,K.grnL,K.grn)+T(355,124,'60 J',{s:28,c:K.grn,w:800,ltr:1})+T(355,170,'في كل ثانية',{s:15,c:K.grn});return SV(s+ARW(210,140,252,140,K.grn,3))};
+
+/* ===== 9-8-6 حساب القدرة ===== */
+const wattDef=()=>conversion('1 W','1 J/s','واط','جول في الثانية');
+const wattLadder=()=>ladder([['1 W','J/s'],['1 kW','1000 W'],['1 MW','10⁶ W']]);
+const liftCalc=()=>{let s=crane(20,60,'',4)+T(110,286,'200 kg ، 10 m ، 20 s',{s:13,ltr:1});s+=card(220,60,240,170,K.grnL,K.grn)+T(340,96,'ΔE = m g h = 200 × 10 × 10',{s:13,c:K.grn,ltr:1})+T(340,124,'= 20 000 J',{s:15,c:K.grn,ltr:1})+T(340,170,'P = 20 000 ÷ 20',{s:15,c:K.grn,ltr:1})+T(340,204,'= 1000 W',{s:20,c:K.grn,w:800,ltr:1});return SV(s)};
+const accCalc=()=>{let s=floor(20,460,120)+`<g>${carS(0,118)}${mv('M40,0 H440',3)}</g>`+T(240,40,'1000 kg من السكون إلى 20 m/s في 10 s',{s:14,c:K.mute});
+ s+=card(60,150,360,130,K.grnL,K.grn)+T(240,184,'ΔK.E. = ½ × 1000 × 20² = 200 000 J',{s:14,c:K.grn,ltr:1})+T(240,220,'P = 200 000 ÷ 10',{s:15,c:K.grn,ltr:1})+T(240,256,'= 20 000 W = 20 kW',{s:18,c:K.grn,w:800,ltr:1});return SV(s)};
+const myPower=()=>{let s=stairs(30,250,6,30)+`<g>${tr('translate','0 0;230 -180;230 -180',4,' keyTimes="0;.8;1"')}${person(40,250,'#f97316',.7)}</g>`+dim(345,250,345,70,'3 m',K.amb,{dx:-22});
+ s+=card(380,60,90,190,K.grnL,K.grn)+T(425,92,'W = 500 N',{s:11,c:K.grn,ltr:1})+T(425,120,'h = 3 m',{s:11,c:K.grn,ltr:1})+T(425,148,'t = 6 s',{s:11,c:K.grn,ltr:1})+T(425,190,'P =',{s:13,c:K.grn,ltr:1})+T(425,222,'250 W',{s:17,c:K.grn,w:800,ltr:1});return SV(s)};
+
+/* ===== 9-9-1 التوصيل ===== */
+const condRod=()=>{let s=`<defs><linearGradient id="gHot" x1="0" x2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#94a3b8"><animate attributeName="offset" values=".05;1;.05" dur="6s" repeatCount="indefinite"/></stop></linearGradient></defs><rect x="60" y="110" width="380" height="40" rx="8" fill="url(#gHot)"/>`+flame(80,210,1.3);
+ for(let i=0;i<10;i++)s+=`<circle cx="${80+i*38}" cy="130" r="9" fill="#fff" opacity=".85">${tr('translate',`0 0;${f(3-i*.25)} ${f(2-i*.18)};0 0`,.3)}</circle>`;
+ return SV(s+ARW(140,80,400,80,K.pos,4)+T(270,60,'الطاقة تنتقل من الساخن إلى البارد',{s:14,c:K.pos})+tag(300,250,'المادة نفسها لا تتحرك',K.ink,K.ambL,13))};
+const condList=()=>{let s=card(20,30,210,220,K.grnL,K.grn)+T(125,64,'موصلات جيدة',{s:16,c:K.grn});['نحاس','فضة','ألومنيوم'].forEach((t,i)=>s+=T(125,110+i*40,t,{s:15}));
+ s+=card(250,30,210,220,K.ambL,K.amb)+T(355,64,'موصلات رديئة (عوازل)',{s:15,c:'#92400e'});['خشب، بلاستيك','بوليسترين، صوف زجاجي','الهواء والماء'].forEach((t,i)=>s+=T(355,110+i*40,t,{s:14}));return SV(s)};
+const vibrate=()=>{let s=flame(40,210,1)+W('M60,140 H440',K.amb,2).replace('/>',' stroke-dasharray="4 6"/>');for(let i=0;i<9;i++)s+=`<circle cx="${70+i*46}" cy="140" r="15" fill="url(#gZ)">${tr('translate',`0 0;${f(8-i*.7)} 0;0 0`,.5,` begin="${f(i*.25)}s"`)}</circle>`;
+ return SV(s+tag(240,60,'اللافلزات: كل ذرة تدفع جارتها (بطيء)',K.amb,K.ambL,13))};
+const freeEl=()=>{let s=`<rect x="40" y="60" width="400" height="160" rx="14" fill="#fff7ed" stroke="${K.cuL}" stroke-width="2"/>`+flame(40,280,.9);for(let r=0;r<3;r++)for(let c=0;c<7;c++)s+=`<circle cx="${80+c*54}" cy="${100+r*50}" r="13" fill="${K.cuL}"/>`;
+ [0,1,2,3,4].forEach(i=>s+=`<circle r="6" fill="${K.neg}">${mv(`M60,${80+i*30} L420,${200-i*25} L80,${130+i*10}z`,1.6,i*.3)}</circle>`);return SV(s+tag(240,36,'الفلزات: إلكترونات حرة تنقل الطاقة بسرعة',K.neg,K.negL,13))};
+const spoon=()=>{let s='';[[120,'ملعقة فلزية','#94a3b8',3,'تبدو أبرد'],[360,'ملعقة بلاستيك','#fda4af',1,'تبدو أدفأ']].forEach(([x,n,c,k,t])=>{s+=`<rect x="${x-14}" y="60" width="28" height="150" rx="12" fill="${c}"/><ellipse cx="${x}" cy="60" rx="30" ry="40" fill="${c}"/>`+T(x,236,n,{s:14})+T(x,262,'25 °C',{s:13,c:K.mute,ltr:1})+T(x,286,t,{s:13,c:k>1?K.neg:K.pos});
+  for(let j=0;j<k;j++)s+=`<circle r="5" fill="${K.pos}">${mv(`M${x+60},150 H${x+16}`,1,j*.33)}</circle>`;s+=hand(x+84,160)});return SV(s)};
+const waxTest=()=>{let s=`<rect x="222" y="50" width="36" height="200" rx="8" fill="#64748b"/>`+flame(240,284,1);const R=[['نحاس',K.cu,2],['ألومنيوم','#cbd5e1',3],['حديد','#64748b',5],['زجاج','#bae6fd',9]];
+ R.forEach(([n,c,t],i)=>{const a=-60+i*40,rad=a*Math.PI/180,x2=240+Math.cos(rad)*200*(i%2?-1:1),y=60+i*50;const L=i%2?40:440;s+=`<rect x="${Math.min(240,L)}" y="${y+10}" width="${Math.abs(L-240)}" height="12" fill="${c}"/>`;
+  s+=`<circle cx="${L+(i%2?-6:6)}" cy="${y+28}" r="9" fill="#fef9c3" stroke="#ca8a04"><animate attributeName="cy" values="${y+28};${y+28};290;290" keyTimes="0;${f(t/10)};${f(t/10+.08)};1" dur="10s" repeatCount="indefinite"/></circle>`+T(i%2?120:360,y+6,n,{s:13})});
+ return SV(s+tag(240,286,'أول كرة شمع تسقط: الفلز الأفضل توصيلًا',K.ink,K.ambL,12))};
+
+/* ===== 9-9-2 الحمل الحراري ===== */
+const LOOP2='M130,240 C100,160 120,80 240,80 C360,80 380,160 350,240 C300,250 180,250 130,240z';
+const convection=()=>{let s=beaker(80,50,320,210,.95)+flame(130,300,.9);[0,1,2,3,4,5].forEach(i=>s+=`<circle r="7" fill="${i%2?K.pos:K.neg}">${mv(LOOP2,6,-i)}</circle>`);
+ s+=ARW(125,170,125,120,K.pos,3)+ARW(355,120,355,170,K.neg,3);return SV(s+tag(240,30,'تيار حمل: الساخن يرتفع والبارد يهبط',K.ink,K.ambL,13))};
+const riseSink=()=>{let s=`<rect x="40" y="40" width="400" height="230" rx="14" fill="#e0f2fe"/>`;s+=`<g>${tr('translate','0 60;0 -80;0 60',5)}<circle cx="140" cy="150" r="34" fill="#fca5a5"/>${parts(110,120,60,60,'gas',{n:3,r:6,c:'url(#gP)',seed:3,fast:2})}</g>`+T(140,290,'ساخن: يتمدد ⟵ أقل كثافة ⟵ يرتفع',{s:12,c:K.pos});
+ s+=`<g>${tr('translate','0 -60;0 70;0 -60',5)}<circle cx="340" cy="150" r="26" fill="#93c5fd"/></g>`+T(340,30,'بارد: أكثر كثافة ⟵ يهبط',{s:12,c:K.neg});return SV(s)};
+const noSolid=()=>{let s=jar(30,50,200,170,'صلب: لا حمل')+parts(32,52,196,166,'solid',{r:10,seed:2})+jar(250,50,200,170,'مائع: يحدث الحمل')+parts(252,52,196,166,'liquid',{r:10,seed:4});return SV(s+tag(240,290,'جسيمات الصلب لا تنتقل من مكانها',K.ink,K.ambL,12))};
+const acRoom=()=>{let s=`<rect x="30" y="30" width="420" height="240" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/><rect x="300" y="40" width="130" height="40" rx="8" fill="#fff" stroke="#475569" stroke-width="2"/>`+T(365,66,'مكيّف',{s:13});
+ const P='M360,90 C360,200 300,250 200,250 C80,250 60,150 120,90 C180,50 300,60 360,90z';[0,1,2,3].forEach(i=>s+=`<circle r="7" fill="${i%2?K.pos:K.neg}">${mv(P,6,-i*1.5)}</circle>`);
+ s+=ARW(360,110,360,180,K.neg,3)+T(390,210,'البارد يهبط',{s:13,c:K.neg});return SV(s+tag(150,60,'لذلك يوضع قرب السقف',K.ink,K.ambL,12))};
+const permang=()=>{let s=beaker(80,50,320,210,.95)+flame(130,300,.9)+`<path d="M110 236 l14 -8 l8 10z" fill="#7e22ce"/>`;
+ s+=`<path d="${LOOP2}" fill="none" stroke="#a855f7" stroke-width="10" stroke-linecap="round" stroke-dasharray="40 900" opacity=".8"><animate attributeName="stroke-dashoffset" values="0;-940" dur="6s" repeatCount="indefinite"/></path>`;
+ return SV(s+tag(240,30,'اللون البنفسجي يرسم مسار تيار الحمل',K.ink,'#f3e8ff',13))};
+const condVsConv=()=>{let s=card(20,30,210,240)+card(250,30,210,240);s+=T(125,62,'التوصيل',{s:17})+W('M50,140 H200','#94a3b8',14)+flame(56,196,.7)+ARW(70,110,190,110,K.pos,3)+T(125,236,'الطاقة تنتقل والمادة ثابتة',{s:12});
+ s+=T(355,62,'الحمل',{s:17})+[0,1,2].map(i=>`<circle r="7" fill="${K.pos}">${mv('M290,200 C270,120 300,90 355,90 C410,90 440,120 420,200z',4,-i*1.3)}</circle>`).join('')+T(355,236,'المائع نفسه يتحرك',{s:12});return SV(s)};
+
+/* ===== 9-9-3 الإشعاع ===== */
+const sunEarth=()=>{let s=`<rect x="0" y="0" width="480" height="300" fill="#0f172a"/><circle cx="40" cy="150" r="80" fill="#fbbf24"/><circle cx="420" cy="150" r="34" fill="#3b82f6"/>`;
+ [0,1,2].forEach(i=>s+=`<g>${wave(130,110+i*40,370,'#fca5a5',6,22)}</g>`);return SV(s+T(260,40,'فراغ: لا مادة',{s:15,c:'#fff'})+T(260,272,'الإشعاع لا يحتاج إلى وسط',{s:15,c:'#fde68a'}))};
+const infrared=()=>{let s=`<circle cx="240" cy="150" r="42" fill="#f97316"/>`+IR(240,150,8,56,K.pos,.39,48)+T(110,60,'جسم ساخن',{s:15,c:K.pos});s+=eye(420,60)+T(420,96,'لا تراها العين',{s:12,c:K.mute});return SV(s+tag(240,286,'أشعة تحت حمراء = إشعاع حراري',K.pos,K.posL,13))};
+const hotter=()=>{let s=`<circle cx="130" cy="150" r="30" fill="#fdba74"/>`+IR(130,150,4,30,K.pos)+T(130,260,'دافئ',{s:15});s+=`<circle cx="350" cy="150" r="30" fill="#ef4444"/>`+IR(350,150,10,60,K.pos)+T(350,260,'أسخن: إشعاع أكثر',{s:15,c:K.pos});return SV(s)};
+const blackWhite=()=>{let s=`<circle cx="240" cy="40" r="26" fill="#fbbf24"/>`;s+=`<rect x="80" y="120" width="100" height="130" rx="12" fill="#1e293b"/>`+ARW(200,60,140,140,K.pos,4)+T(130,276,'أسود غير لامع: يمتص ويبعث أكثر',{s:12});
+ s+=`<rect x="300" y="120" width="100" height="130" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`+ARW(280,60,340,118,K.pos,4)+ARW(342,118,440,70,K.amb,4)+T(350,276,'أبيض لامع: يعكس أكثر',{s:12});return SV(s)};
+const fairTest=()=>{let s=`<rect x="215" y="90" width="50" height="140" rx="8" fill="#ef4444"/>`+T(240,252,'مصدر',{s:13});[[120,'#1e293b','#fff'],[360,'#f8fafc',K.ink]].forEach(([x,c])=>s+=`<rect x="${x-35}" y="120" width="70" height="110" rx="10" fill="${c}" stroke="#94a3b8" stroke-width="2"/>`+thermo(x,60,60,.5,{c:K.pos}).replace(/<circle[^>]*\/>/,''));
+ s+=dim(155,262,215,262,'d',K.amb,{dy:22,s:14})+dim(265,262,325,262,'d',K.amb,{dy:22,s:14});return SV(s+tag(240,30,'نغيّر لون السطح فقط، ونقيس درجة الحرارة',K.ink,K.ambL,12))};
+const thermalCam=()=>{let s=`<rect x="80" y="30" width="320" height="230" rx="16" fill="#1e1b4b"/><defs><radialGradient id="gTh"><stop offset="0" stop-color="#fef08a"/><stop offset=".45" stop-color="#f97316"/><stop offset=".8" stop-color="#be123c"/><stop offset="1" stop-color="#4c1d95"/></radialGradient></defs>`;
+ s+=`<circle cx="240" cy="100" r="34" fill="url(#gTh)"/><path d="M180 260 q0 -90 60 -100 q60 10 60 100z" fill="url(#gTh)"/>`+T(240,288,'الكاميرا الحرارية ترى الأشعة تحت الحمراء',{s:13});return SV(s)};
+
+D['9-8-1']={img:null,figs:[energyJ,stores,transfers,ways,running],recap:[['⚡','الطاقة: المقدرة على بذل شغل (J)'],['🔋','طاقات مخزّنة'],['💡','طاقات منتقلة'],['🔁','أربع طرق لنقلها']]};
+D['9-8-2']={img:null,figs:[storeSwap,rocket,lampF,dryer,turbine],recap:[['⚖️','ينقص مخزن ويزداد آخر'],['🚀','الصاروخ: كيميائية ⟵ حركة ووضع'],['💡','المصباح: ضوء مفيد وحرارة مهدورة'],['🌬️','التوربين: حركة ⟵ كهرباء']]};
+D['9-8-3']={img:null,figs:[conserve2,rampSwap,wasteHeat,carSankey,kJ],eq:[{f:'E<sub>in</sub> = E<sub>useful</sub> + E<sub>waste</sub>',parts:[['E<sub>in</sub>','الطاقة الداخلة','J'],['E<sub>useful</sub>','المفيدة','J'],['E<sub>waste</sub>','المهدورة','J']]}],recap:[['♾️','الطاقة لا تفنى ولا تُستحدث'],['🔄','تنتقل من مخزن إلى آخر'],['♨️','المهدورة تذهب حرارةً للمحيط'],['🔢','1 kJ = 1000 J']]};
+D['9-8-4']={img:null,figs:[gpeLift,vertical,keFig,squares,fallSwap],eq:[{f:'G.P.E. = m g h',parts:[['m','الكتلة','kg'],['g','شدة مجال الجاذبية','N/kg'],['h','الارتفاع الرأسي','m']]},{f:'K.E. = ½ m v²',parts:[['v','السرعة','m/s'],['K.E.','طاقة الحركة','J']]}],recap:[['⛰️','G.P.E. = m g h'],['📐','الارتفاع الرأسي فقط'],['🏎️','K.E. = ½ m v²'],['×4','ضعف السرعة ⟵ أربعة أمثال الطاقة']]};
+D['9-8-5']={img:null,figs:[powerRate,climb,lifter,cranes,lamp60],eq:[{f:'P = ΔE / t',parts:[['P','القدرة','W'],['ΔE','الطاقة المنتقلة','J'],['t','الزمن','s']]}],recap:[['⚡','القدرة: معدل نقل الطاقة'],['⏱️','زمن أقصر ⟵ قدرة أكبر'],['🏗️','الرافعة الأقوى أسرع'],['💡','60 W = 60 J كل ثانية']]};
+D['9-8-6']={img:null,figs:[wattDef,wattLadder,liftCalc,accCalc,myPower],eq:[{f:'P = ΔE / t',parts:[['P','القدرة','W'],['ΔE','الطاقة','J'],['t','الزمن','s']]},{f:'P = m g h / t',parts:[['m g h','طاقة وضع الجاذبية المكتسبة','J']]}],recap:[['🔢','1 W = 1 J/s'],['📈','kW و MW'],['🏗️','الرفع: m g h ÷ t'],['🪜','قدرتك: الوزن × الارتفاع ÷ الزمن']]};
+D['9-9-1']={img:null,figs:[condRod,condList,vibrate,freeEl,spoon,waxTest],recap:[['🔥','التوصيل دون حركة المادة'],['🥄','الفلزات موصلات جيدة'],['⚛️','الإلكترونات الحرة أسرع'],['🕯️','تجربة الشمع تقارن الفلزات']]};
+D['9-9-2']={img:null,figs:[convection,riseSink,noSolid,acRoom,permang,condVsConv],recap:[['🔄','الحمل: حركة المائع نفسه'],['⬆️','الساخن أقل كثافة فيرتفع'],['🧊','لا حمل في الصلب'],['❄️','المكيّف قرب السقف']]};
+D['9-9-3']={img:null,figs:[sunEarth,infrared,hotter,blackWhite,fairTest,thermalCam],recap:[['☀️','الإشعاع ينتقل في الفراغ'],['🔴','أشعة تحت حمراء غير مرئية'],['⚫','الأسود غير اللامع ماص وباعث جيد'],['⚪','الأبيض اللامع عاكس']]};
+
 })();
 })();
