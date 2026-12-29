@@ -585,3 +585,16 @@ label.btn{position:relative}label.btn:focus-within{outline:3px solid var(--mag);
 .dk-tile>span{flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--g);font-weight:900}
 @media(max-width:700px){.dk-art{position:relative;inset:auto;width:auto;margin:14px;height:200px;transform:none}.dk-cover.nophoto .dk-ct{max-width:none}.sv-stage.dk-cover.nophoto{justify-content:space-between}}
 .dk-art{z-index:1}
+/* الصفحة الرئيسية: بطاقة اللاعب مصغّرة تحت الصفوف */
+.player.mini{margin:18px 0 6px;gap:8px}
+.player.mini .pl-rank,.player.mini .pl-daily{padding:8px 14px;gap:10px}
+.player.mini .pl-ring{width:42px;height:42px}.player.mini .pl-ring>span{width:33px;height:33px;font-size:18px}
+.player.mini .pl-rank b,.player.mini .pl-daily b{font-size:15.5px}
+.player.mini .pl-daily>span:first-child{font-size:22px}
+.player.mini .pl-streak{padding:4px 12px;min-width:76px}.player.mini .pl-streak b,.player.mini .pl-flame{font-size:19px}
+.player.mini small{font-size:12px}
+/* ترحيب أقصر: لتظهر الصفوف دون نزول طويل */
+.hero{padding-top:18px;padding-bottom:20px;margin-bottom:14px}
+.hero canvas{max-height:210px}
+.hero .by{margin-top:4px}
+@media(max-width:760px){.hero canvas{max-height:110px}.hero h1{font-size:28px}.hero{gap:8px}}
