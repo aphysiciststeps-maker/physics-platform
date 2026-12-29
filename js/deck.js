@@ -189,14 +189,16 @@ const sym=(x,y,kind)=>{let s=resS(x,y);if(kind==='var')s+=ARW(x-24,y+16,x+24,y-1
 
 /* ===================== الصف العاشر – الوحدة الثانية: مخططات الدوائر ===================== */
 const LOOP='M80,70 H400 V230 H80 Z';
-const circuitParts=()=>{let s=W(LOOP)+flow(LOOP,8,6);
+/* اتجاه النقاط = التيار الاصطلاحي: يخرج من القطب الموجب (الخط الطويل يسار الخلية) */
+const CCWL='M240,70 H80 V230 H400 V70 Z';
+const circuitParts=()=>{let s=W(LOOP)+flow(CCWL,8,6);
  s+=cellH(160,70)+swS(320,70)+lampS(400,150)+resS(240,230)+`<circle cx="80" cy="150" r="0"/>`;
  s+=tag(160,38,'خلية (مصدر جهد)',K.ink,K.ambL,13)+tag(320,38,'مفتاح',K.ink,'#f1f5f9',13)+tag(430,196,'مصباح',K.ink,'#fff7ed',13)+tag(240,272,'مقاومة',K.ink,'#f1f5f9',13)+tag(110,150,'أسلاك',K.mute,'#fff',12);
  return SV(s)};
-const ammeter=()=>{let s=W(LOOP)+flow(LOOP,8,5);
+const ammeter=()=>{let s=W(LOOP)+flow(CCWL,8,5);
  s+=cellH(240,70,'6 V')+lampS(400,150)+meter(240,230,'A')+tag(240,276,'الأميتر على التوالي: يمر فيه التيار نفسه',K.neg,K.negL,13)+tag(110,150,'0.5 A',K.neg,'#fff',14);
  return SV(s)};
-const voltmeter=()=>{let s=W(LOOP)+flow(LOOP,8,5)+W('M400,110 H450 V190 H400',K.grn,2.5);
+const voltmeter=()=>{let s=W(LOOP)+flow(CCWL,8,5)+W('M400,110 H450 V190 H400',K.grn,2.5);
  s+=cellH(240,70,'6 V')+lampS(400,150)+meter(450,150,'V',K.grn)+`<circle cx="400" cy="110" r="4" fill="${K.grn}"/><circle cx="400" cy="190" r="4" fill="${K.grn}"/>`;
  s+=tag(240,276,'الفولتميتر على التوازي مع المكوّن',K.grn,K.grnL,13)+tag(240,150,'قراءته 6 V',K.grn,'#fff',14);
  return SV(s)};
@@ -208,10 +210,10 @@ const sensors=()=>{let s='';const tl=(x,kind,t1,t2)=>card(x,30,140,220)+sym(x+70
  s+=tl(16,'var','مقاومة متغيرة','تتحكم في شدة التيار')+tl(170,'th','ثرمستور','حرارة أعلى ← مقاومة أقل')+tl(324,'ldr','مقاوم ضوئي LDR','ضوء أكثر ← مقاومة أقل');
  return SV(s)};
 const diode=()=>{let s=`<line x1="240" y1="14" x2="240" y2="286" stroke="${K.line}" stroke-dasharray="6 6" stroke-width="2"/>`;
- const c=(ox,rev)=>{const P=`M${ox+30},70 H${ox+190} V210 H${ox+30} Z`;return W(P)+(rev?'':flow(P,6,4))+cellH(ox+110,70)+diodeS(ox+110,210,rev)+lampS(ox+190,140,!rev)};
+ const c=(ox,rev)=>{const P=`M${ox+30},70 H${ox+190} V210 H${ox+30} Z`;return W(P)+(rev?'':flow(`M${ox+110},70 H${ox+30} V210 H${ox+190} V70 Z`,6,4))+cellH(ox+110,70)+diodeS(ox+110,210,rev)+lampS(ox+190,140,!rev)};
  s+=c(250,0)+c(10,1)+T(360,262,'اتجاه السماح: يمر التيار',{s:14,c:K.grn})+T(120,262,'الاتجاه المعاكس: لا يمر',{s:14,c:K.pos});
  return SV(s)};
-const series=()=>{const P='M80,70 H400 V230 H80 Z';let s=W(P)+flow(P,8,5);
+const series=()=>{const P='M80,70 H400 V230 H80 Z';let s=W(P)+flow(CCWL,8,5);
  s+=cellH(240,70,'6 V')+resS(180,230)+resS(300,230)+tag(180,270,'V₁ = 2 V',K.grn,K.grnL,13)+tag(300,270,'V₂ = 4 V',K.grn,K.grnL,13);
  s+=meter(80,150,'A')+tag(150,150,'التيار نفسه في كل مكان',K.neg,'#fff',12)+tag(330,124,'6 V = 2 V + 4 V',K.ink,K.ambL,13);
  return SV(s)};
@@ -931,7 +933,7 @@ const coilH=(x,y,n,w=180,h=60,c='#c2410c')=>{let s='';const st=w/n;for(let i=0;i
 const nail=(x,y,rot=0)=>`<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-3}" y="${y}" width="6" height="40" fill="#94a3b8"/><rect x="${x-7}" y="${y-4}" width="14" height="5" fill="#64748b"/></g>`;
 const oersted=()=>{let s=W('M40,120 H440','#c2410c',5)+cellH(120,120)+swS(330,120,0);
  s+=`<g transform="translate(240 200)"><circle r="44" fill="#fff" stroke="#475569" stroke-width="3"/><g>${tr('rotate','0;0;70;70;0',5,' keyTimes="0;.2;.3;.8;1"')}<path d="M0 -5 L34 0 L0 5z" fill="#ef4444"/><path d="M0 -5 L-34 0 L0 5z" fill="#94a3b8"/></g></g>`;
- s+=flow('M40,120 H440',6,2.5);return SV(s+tag(240,40,'التيار يولّد مجالًا مغناطيسيًا فتنحرف البوصلة',K.ink,K.ambL,13))};
+ s+=flow('M440,120 H40',6,2.5);return SV(s+tag(240,40,'التيار يولّد مجالًا مغناطيسيًا فتنحرف البوصلة',K.ink,K.ambL,13))};
 const electromagnet=()=>{let s=`<rect x="140" y="80" width="200" height="40" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>`+coilH(150,100,10,180,58)+W('M150,128 V180 H200 M330,128 V180 H280','#c2410c',3)+cellH(240,180);
  for(let i=0;i<4;i++)s+=`<g>${tr('translate','0 0;0 0;0 80;0 80;0 0',4,' keyTimes="0;.45;.55;.95;1"')}${nail(180+i*40,138,(i%2?8:-8))}</g>`;
  return SV(s+tag(240,40,'تيار ← مغناطيس، ولا تيار ← لا مغنطة',K.ink,K.ambL,13)+floor(60,420,270))};

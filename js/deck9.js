@@ -594,7 +594,7 @@ const realVirt=()=>{let s=card(20,30,210,230)+card(250,30,210,230)+`<rect x="80"
 const CCW='M240,70 H80 V230 H400 V70 Z';/* الاتجاه الاصطلاحي: من الموجب (يسار الخلية) */
 const eFlow=()=>{let s=`<rect x="30" y="110" width="420" height="80" rx="40" fill="url(#gCu)"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${60+i*52}" cy="150" r="11" fill="${K.cuL}" opacity=".9"/>`;
  [0,1,2,3,4,5].forEach(i=>s+=`<circle r="7" fill="url(#gN)">${mv('M460,140 L20,160',4,-i*.66)}</circle>`);return SV(s+tag(240,60,'التيار في الفلز: تدفق إلكترونات سالبة',K.neg,K.negL,14))};
-const closedOpen=()=>{const L=(dx,open)=>{const P=`M${dx+40},70 H${dx+200} V230 H${dx+40} Z`;return W(P)+(open?'':flow(P,6,4))+cellH(dx+120,70)+swS(dx+120,230,open)+lampS(dx+200,150,open?0:1,13)};
+const closedOpen=()=>{const L=(dx,open)=>{const P=`M${dx+40},70 H${dx+200} V230 H${dx+40} Z`;return W(P)+(open?'':flow(`M${dx+120},70 H${dx+40} V230 H${dx+200} V70 Z`,6,4))+cellH(dx+120,70)+swS(dx+120,230,open)+lampS(dx+200,150,open?0:1,13)};
  return SV(L(0,0)+L(240,1)+T(120,276,'مغلقة: يمر التيار',{s:14,c:K.grn})+T(360,276,'مفتوحة: لا تيار',{s:14,c:K.pos}))};
 const directions=()=>{let s=W(LOOP)+cellH(240,70)+lampS(400,150)+T(222,48,'+',{s:18,c:K.pos,ltr:1})+T(258,48,'−',{s:18,c:K.neg,ltr:1});
  s+=flow(CCW,6,6,K.pos)+flow(LOOP,6,6,K.neg)+tag(240,150,'الأحمر: الاتجاه الاصطلاحي من الموجب إلى السالب',K.pos,K.posL,12)+tag(240,190,'الأزرق: الإلكترونات من السالب إلى الموجب',K.neg,K.negL,12);return SV(s)};
