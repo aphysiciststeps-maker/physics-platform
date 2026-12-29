@@ -456,5 +456,202 @@ D['9-9-1']={img:null,figs:[condRod,condList,vibrate,freeEl,spoon,waxTest],recap:
 D['9-9-2']={img:null,figs:[convection,riseSink,noSolid,acRoom,permang,condVsConv],recap:[['🔄','الحمل: حركة المائع نفسه'],['⬆️','الساخن أقل كثافة فيرتفع'],['🧊','لا حمل في الصلب'],['❄️','المكيّف قرب السقف']]};
 D['9-9-3']={img:null,figs:[sunEarth,infrared,hotter,blackWhite,fairTest,thermalCam],recap:[['☀️','الإشعاع ينتقل في الفراغ'],['🔴','أشعة تحت حمراء غير مرئية'],['⚫','الأسود غير اللامع ماص وباعث جيد'],['⚪','الأبيض اللامع عاكس']]};
 
+/* ===== أدوات الوحدات ١٠–١٦ ===== */
+const ray=(x1,y1,x2,y2,c='#f59e0b',w=3,dash)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}"${dash?' stroke-dasharray="7 6"':''}/>`+(dash?'':ARW(x1+(x2-x1)*.42,y1+(y2-y1)*.42,x1+(x2-x1)*.58,y1+(y2-y1)*.58,c,w));
+const house=(x,y,sc=1)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-90 0 L0 -70 L90 0z" fill="#b45309"/><rect x="-75" y="0" width="150" height="110" fill="#fde68a" stroke="#a16207" stroke-width="3"/><rect x="-55" y="25" width="40" height="34" fill="#bae6fd" stroke="#475569" stroke-width="2"/><rect x="18" y="45" width="34" height="65" fill="#92400e"/></g>`;
+const sun=(x,y,r=34)=>`<g><circle cx="${x}" cy="${y}" r="${r}" fill="#fbbf24"/>${radial(x,y,r+6,r+18,10,1,'#f59e0b',3)}</g>`;
+const nucleus=(x,y,n,r=7,seed=1)=>{const R=RN(seed);let s='';for(let i=0;i<n;i++){const a=i*2.4,d=r*.9*Math.sqrt(i);s+=`<circle cx="${f(x+Math.cos(a)*d)}" cy="${f(y+Math.sin(a)*d)}" r="${r}" fill="${R()<.5?'url(#gP)':'url(#gZ)'}"/>`}return s};
+const neutron=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="url(#gZ)" stroke="#64748b"/>`;
+const mirror=(x,y1,y2)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#64748b" stroke-width="5"/>`+Array.from({length:Math.floor((y2-y1)/14)},(_,i)=>`<line x1="${x+3}" y1="${y1+i*14}" x2="${x+12}" y2="${y1+i*14+9}" stroke="#94a3b8" stroke-width="2"/>`).join('');
+const flag=(x,y,flip=0,o=1)=>`<g transform="translate(${x} ${y}) scale(${flip?-1:1} 1)" opacity="${o}"><rect x="-3" y="-60" width="6" height="70" fill="#475569"/><path d="M3 -60 h40 l-12 14 l12 14 h-40z" fill="${K.pos}"/></g>`;
+
+/* ===== 9-10-1 تطبيقات نقل الحرارة ===== */
+const threeWays=()=>{let s=`<path d="M150 150 h180 v90 q0 14 -14 14 h-152 q-14 0 -14 -14z" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><rect x="153" y="168" width="174" height="84" fill="#7dd3fc" opacity=".7"/>`+flame(240,296,1.1)+flame(190,296,.8)+flame(290,296,.8);
+ s+=[0,1,2,3].map(i=>`<circle r="6" fill="${i%2?K.pos:K.neg}">${mv('M190,240 C170,200 190,180 240,180 C290,180 310,200 290,240z',4,-i)}</circle>`).join('');
+ s+=tag(240,40,'الطرق الثلاث معًا',K.ink,K.ambL,14)+tag(80,250,'توصيل: القاع',K.cu,'#fff',12)+tag(240,120,'حمل: الماء',K.neg,K.negL,12)+IR(400,180,3,40,K.pos,-.6,0).replace(/translate\(400 180\)/g,'translate(400 180)')+tag(410,120,'إشعاع: لليد',K.pos,K.posL,12)+hand(450,190);return SV(s)};
+const leaks=()=>{let s=house(240,130,1.2);[[240,40,240,10],[130,180,70,180],[350,180,410,180]].forEach(([a,b,c,d])=>s+=ARW(a,b,c,d,K.pos,4));
+ return SV(s+tag(240,286,'العزل يقلل الطاقة الهاربة ⟵ كهرباء وتكييف أقل',K.grn,K.grnL,12))};
+const dblGlaze=()=>{let s=`<rect x="170" y="40" width="22" height="220" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><rect x="288" y="40" width="22" height="220" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><rect x="192" y="40" width="96" height="220" fill="#f8fafc"/>`+T(240,96,'فراغ',{s:16,c:K.mute});
+ s+=ARW(60,150,160,150,K.pos,5)+T(90,130,'داخل دافئ',{s:13,c:K.pos})+T(380,130,'خارج بارد',{s:13,c:K.neg})+`<line x1="200" y1="135" x2="280" y2="165" stroke="${K.pos}" stroke-width="4"/><line x1="200" y1="165" x2="280" y2="135" stroke="${K.pos}" stroke-width="4"/>`;
+ return SV(s+tag(240,288,'لا توصيل ولا حمل عبر الفراغ',K.grn,K.grnL,13))};
+const cavity=()=>{let s=`<rect x="120" y="40" width="70" height="230" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/><rect x="190" y="40" width="80" height="230" fill="#fef9c3"/>`+dots(40,3,192,44,76,222,'#eab308')+`<rect x="270" y="40" width="70" height="230" fill="#fca5a5" stroke="#b91c1c" stroke-width="2"/><rect x="340" y="40" width="8" height="230" fill="#fff" stroke="#cbd5e1"/>`;
+ s+=T(230,30,'رغوة',{s:14})+sun(440,50,22)+ARW(420,70,352,120,K.amb,3)+ARW(352,120,420,170,K.amb,3)+T(410,200,'الطلاء الأبيض يعكس',{s:12});return SV(s+tag(120,290,'الرغوة موصل رديء وتوقف الحمل',K.ink,K.ambL,12))};
+const thermos=()=>{let s=`<rect x="150" y="50" width="180" height="230" rx="30" fill="#94a3b8"/><rect x="164" y="64" width="152" height="204" rx="24" fill="#f8fafc"/><rect x="176" y="76" width="128" height="180" rx="18" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="5"/><rect x="186" y="110" width="108" height="140" rx="12" fill="#f97316" opacity=".7"/><rect x="200" y="30" width="80" height="50" rx="10" fill="#92400e"/>`;
+ s+=tag(400,50,'سدادة: لا حمل ولا تبخّر',K.ink,'#fff',11)+ARW(330,54,284,54,K.ink,2)+tag(400,130,'فراغ: لا توصيل ولا حمل',K.ink,'#fff',11)+ARW(330,134,170,134,K.ink,2)+tag(400,210,'سطح فضي يعكس الإشعاع',K.ink,'#fff',11)+ARW(330,214,304,214,K.ink,2);return SV(s)};
+const winds=()=>{let s=`<circle cx="200" cy="150" r="120" fill="#60a5fa"/><path d="M80 150 h240" stroke="#fbbf24" stroke-width="4" stroke-dasharray="8 6"/>`+T(200,170,'خط الاستواء',{s:13,c:'#fff'});
+ [[-1],[1]].forEach(([d])=>{const P=`M200,${150-d*10} C260,${150-d*80} 200,${150-d*110} 140,${150-d*100} C110,${150-d*70} 150,${150-d*20} 200,${150-d*10}z`;s+=W(P,'#fff',2).replace('/>',' stroke-dasharray="4 5" opacity=".6"/>')+[0,1].map(i=>`<circle r="6" fill="${i?K.neg:K.pos}">${mv(P,4,-i*2)}</circle>`).join('')});
+ return SV(s+tag(390,110,'الدافئ يرتفع عند الاستواء',K.pos,K.posL,12)+tag(390,190,'البارد يهبط',K.neg,K.negL,12))};
+const trees=()=>{let s=sun(60,50,26)+house(300,150,1)+`<rect x="180" y="190" width="12" height="70" fill="#92400e"/><circle cx="186" cy="170" r="44" fill="#22c55e"/><circle cx="160" cy="190" r="30" fill="#16a34a"/>`+floor(20,460,262);
+ s+=ARW(90,70,150,140,K.amb,3)+ARW(100,60,230,80,K.amb,3);return SV(s+tag(240,290,'الأشجار تظلل وتلطّف الجو',K.grn,K.grnL,13))};
+
+/* ===== 9-11-1 الطاقة التي نستخدمها ===== */
+const renew=()=>tiles6([['☀️','الشمسية'],['🌬️','الرياح'],['🌊','الأمواج'],['💧','الكهرومائية'],['🌙','المد والجزر'],['🌋','الحرارية الجوفية']],'متجددة، ومعها وقود الكتلة الحيوية');
+const nonRenew=()=>tiles4([['🛢️','النفط'],['🔥','الغاز الطبيعي'],['⚫','الفحم الحجري'],['☢️','الوقود النووي']],'غير متجددة: تنفد مع الاستخدام');
+const solar2=()=>{let s=sun(240,40,26)+card(20,100,210,180)+card(250,100,210,180);s+=`<path d="M60 220 l40 -60 h90 l-40 60z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>`+T(125,250,'خلية شمسية: ضوء ⟵ كهرباء',{s:12})+T(125,272,'⚡',{s:16,ltr:1});
+ s+=`<path d="M290 220 l40 -60 h90 l-40 60z" fill="#0f172a" stroke="#475569" stroke-width="2"/>`+[0,1,2,3].map(i=>W(`M${300+i*22},214 l36 -52`,'#ef4444',2)).join('')+T(355,250,'سخان شمسي: يسخّن الماء',{s:12})+ARW(225,62,130,150,K.amb,3)+ARW(255,62,350,150,K.amb,3);return SV(s)};
+const fossil=()=>{let s=`<rect x="90" y="150" width="140" height="110" fill="#94a3b8"/><rect x="180" y="70" width="28" height="80" fill="#64748b"/>`+[0,1,2].map(i=>`<circle cx="${194+i*30}" cy="${50-i*10}" r="${16+i*6}" fill="#475569" opacity=".55">${tr('translate',`0 0;${10+i*6} -12;0 0`,3+i)}</circle>`).join('');
+ s+=tag(370,70,'CO₂ ⟵ احتباس حراري',K.pos,K.posL,13)+tag(370,120,'غازات ⟵ مطر حمضي',K.amb,K.ambL,13)+T(160,284,'احتراق الوقود الأحفوري',{s:13});return SV(s+T(370,170,'الطاقة المخزنة أصلها الشمس',{s:12,c:K.mute}))};
+const fission=()=>{let s=neutron(30,150)+`<g>${ARW(40,150,110,150,K.ink,2)}</g>`+nucleus(160,150,24,7,3)+T(160,220,'نواة ثقيلة',{s:13});
+ s+=ARW(215,150,265,150,K.ink,4)+nucleus(330,95,12,7,5)+nucleus(330,205,12,7,7)+neutron(420,150)+neutron(440,120)+neutron(440,180)+ARW(380,150,410,150,K.ink,2);
+ s+=`<g>${radial(330,150,40,60,8,1,K.amb,3)}</g>`+tag(240,30,'الانشطار: نواة كبيرة تنقسم وتطلق طاقة',K.amb,K.ambL,13)+T(330,286,'نفايات مشعّة',{s:13,c:K.pos});return SV(s)};
+const dam=()=>{let s=`<path d="M20 90 H200 V270 H20z" fill="#60a5fa"/><path d="M200 60 L250 60 L290 270 L200 270z" fill="#94a3b8"/><path d="M290 250 H460 V270 H290z" fill="#60a5fa"/>`;
+ s+=W('M200,230 C230,240 250,250 270,250',K.neg,6)+`<g>${tr('rotate','0 270 250;360 270 250',1.2)}${W('M258,250 h24 M270,238 v24',K.ink,4)}</g>`+tag(110,60,'طاقة وضع الجاذبية',K.neg,K.negL,12)+tag(360,200,'حركة ⟵ كهرباء ⚡',K.grn,K.grnL,12);
+ return SV(s+tag(240,26,'الطاقة الكهرومائية',K.ink,K.ambL,13))};
+const compare=()=>useTiles([['♻️','التجدد'],['💰','التكلفة'],['⏱️','الموثوقية'],['📐','الحيّز'],['🌍','البيئة']],'أسس المقارنة بين المصادر');
+
+/* ===== 9-11-2 الشمس مصدرًا للطاقة ===== */
+const direct=()=>{let s=sun(80,80,40);s+=`<path d="M260 230 l40 -60 h90 l-40 60z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2"/>`+[0,1,2].map(i=>ray(120+i*10,100+i*8,300+i*30,190,'#f59e0b',3)).join('');return SV(s+tag(240,280,'مباشرة: أشعة الشمس تمتصها السخانات والخلايا',K.amb,K.ambL,13))};
+const indirect=()=>{let s=sun(240,50,30);const items=[['🌳','الكتلة الحيوية والوقود الأحفوري',80],['🌬️','الرياح والأمواج',240],['🌧️','الكهرومائية (تبخّر ومطر)',400]];
+ items.forEach(([ic,t,x])=>{s+=ARW(240,90,x,150,K.amb,3)+card(x-75,160,150,110)+T(x,206,ic,{s:32,ltr:1})+T(x,246,t,{s:11})});return SV(s)};
+const notSun=()=>useTiles([['🌙','المد والجزر: القمر'],['☢️','النووية: اليورانيوم'],['🌋','الجوفية: باطن الأرض']],'مصادر ليست من الشمس');
+const fusion=()=>{let s=`<circle cx="70" cy="110" r="10" fill="url(#gP)"><animate attributeName="cx" values="70;200;200" dur="3s" repeatCount="indefinite"/></circle><circle cx="70" cy="190" r="10" fill="url(#gP)"><animate attributeName="cx" values="70;210;210" dur="3s" repeatCount="indefinite"/><animate attributeName="cy" values="190;150;150" dur="3s" repeatCount="indefinite"/></circle>`;
+ s+=T(70,230,'نواتا هيدروجين',{s:13})+ARW(250,150,300,150,K.ink,4)+nucleus(360,150,4,10,2)+radial(360,150,34,56,8,1,K.amb,3)+T(360,230,'هيليوم + طاقة',{s:13});return SV(s+tag(240,30,'الاندماج: نوى صغيرة تتحد ⟵ طاقة الشمس',K.amb,K.ambL,13))};
+const sunHot=()=>{let s=`<circle cx="190" cy="150" r="110" fill="#fbbf24"/><circle cx="190" cy="150" r="60" fill="#f97316"><animate attributeName="r" values="56;64;56" dur="2s" repeatCount="indefinite"/></circle>`+thermo(360,50,170,.95,{marks:[[.95,'15 مليون °C']]}).replace('font-size="12"','font-size="12"');
+ return SV(s+tag(190,286,'حرارة هائلة وضغط مرتفع جدًا',K.pos,K.posL,13))};
+const fisFus=()=>{let s=card(20,30,210,240)+card(250,30,210,240)+T(125,62,'الانشطار',{s:17})+T(355,62,'الاندماج',{s:17});
+ s+=nucleus(125,130,14,6,3)+ARW(125,170,90,205,K.ink,2)+ARW(125,170,160,205,K.ink,2)+nucleus(80,225,6,6,4)+nucleus(170,225,6,6,5)+T(125,262,'نواة كبيرة تنقسم',{s:12});
+ s+=`<circle cx="320" cy="120" r="9" fill="url(#gP)"/><circle cx="390" cy="120" r="9" fill="url(#gP)"/>`+ARW(330,135,350,170,K.ink,2)+ARW(380,135,360,170,K.ink,2)+nucleus(355,210,4,9,2)+T(355,262,'نوى صغيرة تتحد',{s:12});return SV(s)};
+
+/* ===== 9-11-3 الكفاءة ===== */
+const eff=()=>sankey('100 J',[['ضوء مفيد 25 J',25,K.grn],['حرارة مهدورة 75 J',75,K.pos]],'الكفاءة = 25 ÷ 100 × 100% = 25%');
+const heater100=()=>sankey('100 J',[['حرارة 100 J (مفيدة)',100,K.pos]],'السخان الكهربائي: الحرارة هي المطلوبة ⟵ كفاءة نحو 100%');
+const bulbs=()=>{let s='';[[130,'فتيل التنغستن',60,K.pos],[350,'موفّر',12,K.grn]].forEach(([x,n,p,c])=>{s+=lampS(x,90,1,26)+T(x,150,n,{s:14})+`<rect x="${x-25}" y="${270-p*1.2}" width="50" height="${p*1.2}" rx="8" fill="${c}"/>`+T(x,262-p*1.2,p+' W',{s:15,c,ltr:1})});
+ return SV(s+tag(240,30,'الضوء نفسه بطاقة أقل',K.grn,K.grnL,13))};
+const lessWaste=()=>useTiles([['🧱','العزل الجيد'],['🛢️','تشحيم الأجزاء'],['🏎️','تصميم انسيابي']],'تقليل الطاقة المهدورة');
+const effP=()=>{let s=`<circle cx="120" cy="140" r="60" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>`+T(120,148,'محرك',{s:16});s+=ARW(10,140,56,140,K.amb,5)+T(30,120,'800 W',{s:13,ltr:1})+ARW(184,140,240,140,K.grn,5)+T(212,120,'600 W',{s:13,c:K.grn,ltr:1});
+ s+=card(260,70,200,140,K.grnL,K.grn)+T(360,110,'η = P(out) ÷ P(in)',{s:14,c:K.grn,ltr:1})+T(360,146,'= 600 ÷ 800 × 100%',{s:14,c:K.grn,ltr:1})+T(360,184,'= 75%',{s:22,c:K.grn,w:800,ltr:1});return SV(s)};
+
+/* ===== 9-12-1 انعكاس الضوء ===== */
+const reflect=()=>{let s=`<rect x="40" y="250" width="400" height="10" fill="#94a3b8"/>`+ray(80,60,240,250)+ray(240,250,400,60);s+=`<circle r="6" fill="#fde047">${mv('M80,60 L240,250 L400,60',3)}</circle>`;return SV(s+tag(240,30,'الضوء يسير في خطوط مستقيمة ويرتد عن السطح العاكس',K.ink,K.ambL,12))};
+const normal=()=>{let s=`<rect x="40" y="250" width="400" height="10" fill="#94a3b8"/>`+`<line x1="240" y1="50" x2="240" y2="250" stroke="${K.ink}" stroke-width="2" stroke-dasharray="8 6"/>`+W('M240,232 h18 v18',K.ink,2)+T(270,240,'90°',{s:13,ltr:1,a:'start'});
+ s+=ray(110,90,240,250)+arc(240,250,70,-Math.PI/2,-Math.PI/2-.68,K.pos,3)+T(205,170,'i',{s:20,c:K.pos,w:800,ltr:1,it:1})+T(250,40,'العمودي',{s:14,a:'start'});return SV(s+tag(240,288,'الزوايا تُقاس من العمودي لا من السطح',K.ink,K.ambL,12))};
+const lawIR=()=>{let s=`<rect x="40" y="250" width="400" height="10" fill="#94a3b8"/><line x1="240" y1="50" x2="240" y2="250" stroke="${K.ink}" stroke-width="2" stroke-dasharray="8 6"/>`+ray(100,85,240,250)+ray(240,250,380,85);
+ s+=arc(240,250,70,-Math.PI/2,-Math.PI/2-.7,K.pos,3)+arc(240,250,70,-Math.PI/2,-Math.PI/2+.7,K.neg,3)+T(212,166,'i',{s:20,c:K.pos,w:800,ltr:1,it:1})+T(268,166,'r',{s:20,c:K.neg,w:800,ltr:1,it:1});
+ return SV(s+tag(240,30,'زاوية السقوط = زاوية الانعكاس:  i = r',K.grn,K.grnL,14))};
+const planeImg=()=>{let s=mirror(240,40,250)+flag(130,230)+flag(350,230,1,.45)+dim(130,262,240,262,'d',K.amb,{dy:22,s:14})+dim(240,262,350,262,'d',K.amb,{dy:22,s:14});
+ s+=T(130,150,'الجسم',{s:14})+T(350,150,'الصورة',{s:14,c:K.mute});return SV(s+tag(240,26,'مساوية الحجم، مقلوبة جانبيًا، تقديرية',K.ink,K.ambL,12))};
+const virtualImg=()=>{let s=mirror(220,40,260)+`<circle cx="110" cy="150" r="8" fill="${K.pos}"/>`+`<circle cx="330" cy="150" r="8" fill="none" stroke="${K.pos}" stroke-width="2"/>`;
+ s+=ray(110,150,220,100)+ray(220,100,60,40)+ray(220,100,330,150,K.amb,2,1)+ray(110,150,220,200)+ray(220,200,60,260)+ray(220,200,330,150,K.amb,2,1)+`<rect x="400" y="80" width="10" height="140" fill="#cbd5e1"/>`+T(405,240,'شاشة: لا صورة',{s:12,c:K.mute});
+ return SV(s+tag(240,286,'الأشعة تبدو قادمة من الصورة ولا تمر بها',K.ink,K.ambL,12))};
+const rayDiag=()=>{let s=mirror(260,30,270)+eye(60,230)+flag(160,200);const O=[160,140],I=[360,140];s+=ray(160,140,260,100)+ray(260,100,70,40)+ray(160,140,260,190)+ray(260,190,70,224)+ray(260,100,360,140,K.amb,2,1)+ray(260,190,360,140,K.amb,2,1)+`<circle cx="360" cy="140" r="7" fill="none" stroke="${K.pos}" stroke-width="2.5"/>`;
+ return SV(s+tag(370,250,'تقاطع الامتدادين = الصورة',K.pos,K.posL,12))};
+
+D['9-10-1']={img:null,figs:[threeWays,leaks,dblGlaze,cavity,thermos,winds,trees],recap:[['🔥','توصيل وحمل وإشعاع معًا'],['🏠','العزل يوفّر الطاقة'],['🫙','الترموس يوقف الطرق الثلاث'],['🌍','الرياح وتيارات المحيط حمل']]};
+D['9-11-1']={img:null,figs:[renew,nonRenew,solar2,fossil,fission,dam,compare],recap:[['♻️','المتجددة لا تنفد'],['🛢️','الأحفوري والنووي ينفدان'],['💨','الاحتراق: CO₂ ومطر حمضي'],['⚖️','نقارن بالتكلفة والموثوقية والبيئة']]};
+D['9-11-2']={img:null,figs:[direct,indirect,notSun,fusion,sunHot,fisFus],recap:[['☀️','مباشرة: سخانات وخلايا'],['🌳','غير مباشرة: وقود ورياح ومطر'],['🌙','المد والنووي والجوفي ليست من الشمس'],['⚛️','الاندماج يطلق طاقة الشمس']]};
+D['9-11-3']={img:null,figs:[eff,heater100,bulbs,lessWaste,effP],eq:[{f:'η = E<sub>out</sub> / E<sub>in</sub> × 100%',parts:[['η','الكفاءة','%'],['E<sub>out</sub>','الطاقة المفيدة الخارجة','J'],['E<sub>in</sub>','الطاقة الداخلة','J']]},{f:'η = P<sub>out</sub> / P<sub>in</sub> × 100%',parts:[['P','القدرة','W']]}],recap:[['📊','الكفاءة: نسبة الطاقة المفيدة'],['♨️','معظم الأجهزة تهدر حرارة'],['💡','المصباح الموفّر أكفأ'],['🛢️','العزل والتشحيم يقللان الهدر']]};
+D['9-12-1']={img:null,figs:[reflect,normal,lawIR,planeImg,virtualImg,rayDiag],eq:[{f:'i = r',parts:[['i','زاوية السقوط','°'],['r','زاوية الانعكاس','°']]}],recap:[['📐','الزوايا من العمودي'],['🪞','i = r'],['↔️','الصورة مقلوبة جانبيًا ومساوية'],['👻','الصورة تقديرية']]};
+
+/* ===== 9-13 الانكسار والانعكاس الداخلي الكلي ===== */
+const rad=d=>d*Math.PI/180,deg=r=>r*180/Math.PI;
+const glassBlock=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#bae6fd" opacity=".55" stroke="#0284c7" stroke-width="2"/>`;
+const nrm=(x,y,len=70)=>`<line x1="${x}" y1="${y-len}" x2="${x}" y2="${y+len}" stroke="${K.ink}" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+const refrBasic=()=>{const i=rad(50),r=Math.asin(Math.sin(i)/1.5);let s=glassBlock(40,150,400,130)+nrm(240,150,90)+ray(240-130*Math.sin(i),150-130*Math.cos(i),240,150)+ray(240,150,240+120*Math.sin(r),150+120*Math.cos(r));
+ s+=T(80,130,'هواء: الضوء أسرع',{s:13,c:K.mute,a:'start'})+T(80,270,'زجاج: الضوء أبطأ',{s:13,c:'#0369a1',a:'start'});return SV(s+tag(240,30,'تغيّر السرعة ⟵ ينحرف الشعاع',K.amb,K.ambL,13))};
+const towardAway=()=>{const i=rad(50),r=Math.asin(Math.sin(i)/1.5),P=[200,110],y2=210,Q=[200+(y2-110)*Math.tan(r),y2];let s=glassBlock(40,110,400,100)+nrm(P[0],P[1],50)+nrm(Q[0],Q[1],50);
+ s+=ray(P[0]-90*Math.sin(i),P[1]-90*Math.cos(i),P[0],P[1])+ray(P[0],P[1],Q[0],Q[1])+ray(Q[0],Q[1],Q[0]+90*Math.sin(i),Q[1]+90*Math.cos(i));
+ s+=tag(110,160,'نحو العمودي',K.neg,K.negL,12)+tag(380,250,'بعيدًا عن العمودي',K.pos,K.posL,12)+T(60,100,'هواء',{s:13,c:K.mute,a:'start'})+T(60,200,'زجاج',{s:13,c:'#0369a1',a:'start'});return SV(s)};
+const normalInc=()=>{let s=glassBlock(40,130,400,110)+ray(240,30,240,130)+ray(240,130,240,240)+ray(240,240,240,290);return SV(s+tag(370,80,'زاوية السقوط 0°',K.ink,K.ambL,13)+tag(370,190,'لا ينحرف',K.grn,K.grnL,13))};
+const lateral=()=>{const i=rad(50),r=Math.asin(Math.sin(i)/1.5),P=[150,100],Q=[150+120*Math.tan(r),220];let s=glassBlock(30,100,420,120)+nrm(P[0],P[1],45)+nrm(Q[0],Q[1],45);
+ s+=ray(P[0]-80*Math.sin(i),P[1]-80*Math.cos(i),P[0],P[1])+ray(P[0],P[1],Q[0],Q[1])+ray(Q[0],Q[1],Q[0]+90*Math.sin(i),Q[1]+90*Math.cos(i))+ray(P[0],P[1],P[0]+120*Math.tan(i)+60*Math.sin(i),220+60*Math.cos(i),K.mute,2,1);
+ return SV(s+tag(240,30,'الخارج موازٍ للساقط لكنه مُزاح جانبيًا',K.ink,K.ambL,13))};
+const speeds=()=>{let s='';[['الفراغ',3,'3 × 10⁸'],['الماء',2.25,'2.25 × 10⁸'],['الزجاج',2,'2 × 10⁸']].forEach(([n,v,t],i)=>{const y=60+i*70;s+=T(450,y+26,n,{s:15,a:'end'})+`<rect x="60" y="${y}" width="${v*100}" height="36" rx="8" fill="#fbbf24" opacity="${1-i*.2}"/>`+T(70,y+24,t+' m/s',{s:13,a:'start',ltr:1})});return SV(s+tag(240,280,'الضوء أبطأ في الماء والزجاج',K.ink,K.ambL,13))};
+const nValues=()=>{let s='';[['الماء',1.33],['الزجاج',1.5],['الألماس',2.4]].forEach(([n,v],i)=>{const x=90+i*120,h=(v-1)*120+20;s+=`<rect x="${x}" y="${250-h}" width="64" height="${h}" rx="8" fill="#38bdf8" opacity="${.5+i*.25}"/>`+T(x+32,240-h,'n = '+v,{s:14,ltr:1})+T(x+32,276,n,{s:15})});
+ return SV(s+tag(240,30,'n أكبر من 1 ولا وحدة له',K.neg,K.negL,13))};
+/* نصف دائرة زجاجية: الوجه المستوي في الأعلى */
+const semi=(cx,cy,R,iD,o={})=>{const i=rad(iD),sn=1.5*Math.sin(i);let s=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 0 ${cx+R} ${cy}z" fill="#bae6fd" opacity=".6" stroke="#0284c7" stroke-width="2"/>`+nrm(cx,cy,R*.9);
+ s+=ray(cx-R*Math.sin(i),cy+R*Math.cos(i),cx,cy);if(sn<1){const r=Math.asin(sn);s+=ray(cx,cy,cx+R*Math.sin(r),cy-R*Math.cos(r))+ray(cx,cy,cx+R*.8*Math.sin(i),cy+R*.8*Math.cos(i),K.amb,1.2)}else if(sn<1.01)s+=ray(cx,cy,cx+R,cy-1);else s+=ray(cx,cy,cx+R*Math.sin(i),cy+R*Math.cos(i),K.amb,3);
+ return s+(o.lab?T(cx,cy+R+26,o.lab,{s:13,c:o.c||K.ink}):'')};
+const growR=()=>SV(semi(130,110,90,25,{lab:'زاوية سقوط صغيرة'})+semi(350,110,90,38,{lab:'أكبر ⟵ انكسار أكبر'})+tag(240,288,'من الزجاج إلى الهواء: الانكسار يكبر مع السقوط',K.ink,K.ambL,12));
+const critical=()=>SV(semi(240,110,120,41.8,{lab:'الزاوية الحرجة: الانكسار 90°',c:K.amb})+T(300,96,'90°',{s:14,c:K.amb,ltr:1}));
+const tir=()=>SV(semi(240,110,120,55,{lab:'السقوط أكبر من الحرجة ⟵ انعكاس كلي',c:K.pos})+tag(240,286,'من الأبطأ (زجاج) إلى الأسرع (هواء)',K.ink,K.ambL,12));
+const critBars=()=>{let s='';[['الألماس',25],['الزجاج',42],['الماء',49]].forEach(([n,v],i)=>{const y=50+i*70;s+=T(450,y+26,n,{s:15,a:'end'})+`<rect x="60" y="${y}" width="${v*6}" height="36" rx="8" fill="${i?'#7dd3fc':'#a78bfa'}"/>`+T(66+v*6,y+24,v+'°',{s:14,a:'start',ltr:1})});
+ return SV(s+tag(240,280,'زاوية حرجة صغيرة ⟵ الألماس يتلألأ',K.ink,K.ambL,13))};
+const fibre=()=>{let s=`<path d="M20 130 C160 130 220 90 460 110 L460 170 C220 150 160 190 20 190z" fill="#bae6fd" opacity=".7" stroke="#0284c7" stroke-width="2"/>`;const P='M20,160 L80,132 L140,186 L200,124 L260,176 L320,118 L380,166 L440,128 L460,140';
+ s+=W(P,K.amb,2.5)+`<circle r="7" fill="#fde047" stroke="${K.amb}">${mv(P,3)}</circle>`;return SV(s+tag(240,250,'انعكاسات داخلية كلية متكررة في الليف البصري',K.ink,K.ambL,13))};
+const fibreUses=()=>useTiles([['🌐','الإنترنت والهاتف'],['🩺','المنظار الطبي']],'استخدامات الألياف البصرية');
+
+/* ===== 9-14 العدسات ===== */
+const LX=240,LY=150;
+const lens=(th=24,h=110)=>`<path d="M${LX} ${LY-h} Q${LX+th} ${LY} ${LX} ${LY+h} Q${LX-th} ${LY} ${LX} ${LY-h}z" fill="#bae6fd" opacity=".75" stroke="#0284c7" stroke-width="2"/>`+W(`M20,${LY} H460`,K.mute,1.4);
+const fmark=(fp,lab='F')=>[-1,1].map(d=>`<circle cx="${LX+d*fp}" cy="${LY}" r="4" fill="${K.ink}"/>`+T(LX+d*fp,LY+22,lab,{s:13,ltr:1})).join('');
+const arrowUp=(x,h,c,o=1,dash)=>`<g opacity="${o}">${dash?W(`M${x},${LY} V${LY-h}`,c,3).replace('/>',' stroke-dasharray="5 4"/>')+ARW(x,LY-h*.8,x,LY-h,c,3):ARW(x,LY,x,LY-h,c,4)}</g>`;
+const lensDiag=(u,h,fp,o={})=>{const v=1/(1/fp-1/u),hi=-h*v/u,ox=LX-u,ix=LX+v,iy=LY-hi;let s=lens()+fmark(fp)+(o.two?[-1,1].map(d=>`<circle cx="${LX+d*2*fp}" cy="${LY}" r="3" fill="${K.mute}"/>`+T(LX+d*2*fp,LY+22,'2F',{s:12,c:K.mute,ltr:1})).join(''):'');
+ s+=arrowUp(ox,h,K.neg)+T(ox,LY-h-10,'الجسم',{s:12,c:K.neg});
+ if(v>0){s+=ray(ox,LY-h,LX,LY-h,'#f59e0b',2.4)+ray(LX,LY-h,ix,iy,'#f59e0b',2.4)+ray(ox,LY-h,ix,iy,K.grn,2.4)+arrowUp(ix,hi,K.pos)+T(ix,iy+22,'الصورة',{s:12,c:K.pos})}
+ else{const ex=ix;s+=ray(ox,LY-h,LX,LY-h,'#f59e0b',2.4)+ray(LX,LY-h,460,LY-h+(460-LX)*h/fp,'#f59e0b',2.4)+ray(ex,iy,LX,LY-h,'#f59e0b',1.6,1)+ray(ox,LY-h,460,LY-h+(460-ox)*(h/u),K.grn,2.4)+ray(ex,iy,ox,LY-h,K.grn,1.6,1)+arrowUp(ex,hi,K.pos,.6,1)+T(ex,iy-10,'الصورة',{s:12,c:K.pos})}
+ return s};
+const converge=()=>{let s=lens()+fmark(80);[-60,-30,30,60].forEach(d=>s+=ray(20,LY+d,LX,LY+d)+ray(LX,LY+d,LX+80+(LX+80-LX)*0,LY,'#f59e0b',3));return SV(s+tag(240,286,'تجمع الأشعة الموازية في البؤرة F',K.amb,K.ambL,13))};
+const thickThin=()=>{const L=(x,th,fp,c)=>`<path d="M${x} 60 Q${x+th} 150 ${x} 240 Q${x-th} 150 ${x} 60z" fill="#bae6fd" opacity=".75" stroke="#0284c7" stroke-width="2"/>`+[-50,50].map(d=>W(`M${x-90},${150+d} H${x} L${x+fp},150`,'#f59e0b',2.4)).join('')+`<circle cx="${x+fp}" cy="150" r="4" fill="${K.ink}"/>`+dim(x,262,x+fp,262,'f',K.amb,{dy:22,s:14});
+ return SV(L(110,34,60)+L(330,12,110)+T(110,40,'سميكة: f قصير',{s:13})+T(360,40,'رقيقة: f أطول',{s:13}))};
+const construct=()=>SV(lensDiag(170,50,60,{two:1})+tag(240,280,'شعاع عبر المركز لا ينحرف، وشعاع موازٍ يمر بالبؤرة',K.ink,K.ambL,12));
+const beyond2f=()=>SV(lensDiag(170,50,60,{two:1})+tag(240,30,'أبعد من 2F: حقيقية مقلوبة مصغّرة',K.pos,K.posL,13)+tag(240,286,'بين F و 2F تصبح مكبّرة',K.ink,'#fff',12));
+const magnifier=()=>SV(lensDiag(36,40,60)+tag(240,286,'أقرب من البؤرة: تقديرية معتدلة مكبّرة',K.grn,K.grnL,13)+eye(440,120));
+const realVirt=()=>{let s=card(20,30,210,230)+card(250,30,210,230)+`<rect x="80" y="80" width="90" height="110" fill="#f8fafc" stroke="#475569" stroke-width="2"/>`+ARW(125,110,125,170,K.pos,4)+T(125,220,'حقيقية: تظهر على شاشة',{s:13})+ok(125,250,1);
+ s+=eye(330,130)+ARW(360,170,360,110,K.grn,4).replace('<g','<g opacity=".5"')+T(355,220,'تقديرية: لا تظهر على شاشة',{s:13})+ok(355,250,0);return SV(s)};
+
+/* ===== 9-15 الكهرباء ===== */
+const CCW='M240,70 H80 V230 H400 V70 Z';/* الاتجاه الاصطلاحي: من الموجب (يسار الخلية) */
+const eFlow=()=>{let s=`<rect x="30" y="110" width="420" height="80" rx="40" fill="url(#gCu)"/>`;for(let i=0;i<8;i++)s+=`<circle cx="${60+i*52}" cy="150" r="11" fill="${K.cuL}" opacity=".9"/>`;
+ [0,1,2,3,4,5].forEach(i=>s+=`<circle r="7" fill="url(#gN)">${mv('M460,140 L20,160',4,-i*.66)}</circle>`);return SV(s+tag(240,60,'التيار في الفلز: تدفق إلكترونات سالبة',K.neg,K.negL,14))};
+const closedOpen=()=>{const L=(dx,open)=>{const P=`M${dx+40},70 H${dx+200} V230 H${dx+40} Z`;return W(P)+(open?'':flow(P,6,4))+cellH(dx+120,70)+swS(dx+120,230,open)+lampS(dx+200,150,open?0:1,13)};
+ return SV(L(0,0)+L(240,1)+T(120,276,'مغلقة: يمر التيار',{s:14,c:K.grn})+T(360,276,'مفتوحة: لا تيار',{s:14,c:K.pos}))};
+const directions=()=>{let s=W(LOOP)+cellH(240,70)+lampS(400,150)+T(222,48,'+',{s:18,c:K.pos,ltr:1})+T(258,48,'−',{s:18,c:K.neg,ltr:1});
+ s+=flow(CCW,6,6,K.pos)+flow(LOOP,6,6,K.neg)+tag(240,150,'الأحمر: الاتجاه الاصطلاحي من الموجب إلى السالب',K.pos,K.posL,12)+tag(240,190,'الأزرق: الإلكترونات من السالب إلى الموجب',K.neg,K.negL,12);return SV(s)};
+const ammeter9=()=>{let s=W(LOOP)+flow(CCW,8,5)+cellH(240,70)+lampS(400,150)+meter(240,230,'A')+lcd(110,150,'0.40 A',100).replace('font-size="24"','font-size="18"');
+ return SV(s+tag(240,276,'الأميتر على التوالي',K.neg,K.negL,13))};
+const qit=()=>{let s=W('M20,150 H460',K.cu,8)+`<line x1="240" y1="100" x2="240" y2="200" stroke="${K.pos}" stroke-width="2" stroke-dasharray="6 5"/>`;[0,1,2,3,4,5].forEach(i=>s+=`<circle r="8" fill="url(#gP)">${mv('M20,150 H460',3,-i*.5)}</circle>`);
+ s+=clock(400,60,26,1)+tag(240,240,'1 A = عبور 1 C في كل ثانية',K.neg,K.negL,14)+T(240,280,'Q = I × t',{s:18,c:K.grn,ltr:1});return SV(s)};
+const mA=()=>ladder([['1 A','1 C/s'],['1 mA','0.001 A'],['1 µA','0.000 001 A']]);
+const pdIdea=()=>{let s=W('M40,150 H440')+lampS(240,150,1,22);s+=`<g>${mv('M40,150 H440',4)}<circle r="16" fill="url(#gP)"/><rect x="-8" y="-40" width="16" height="22" fill="#fde047"><animate attributeName="height" values="22;22;0;0" keyTimes="0;.4;.6;1" dur="4s" repeatCount="indefinite"/></rect></g>`;
+ return SV(s+tag(240,60,'كل 1 C يعطي المصباح طاقة',K.amb,K.ambL,13)+tag(240,250,'1 V = 1 J/C',K.grn,K.grnL,15))};
+const emf=()=>{let s=`<rect x="140" y="110" width="200" height="80" rx="14" fill="#f59e0b"/><rect x="340" y="132" width="14" height="36" rx="3" fill="#475569"/>`+T(240,158,'1.5 V',{s:22,c:'#fff',ltr:1})+W('M140,150 H90 V60 H190',K.ink,2.5)+W('M354,150 H400 V60 H290',K.ink,2.5)+meter(240,60,'V',K.grn);
+ return SV(s+tag(240,250,'القوة الدافعة: فرق الجهد بين قطبي المصدر',K.grn,K.grnL,13))};
+const notForce=()=>{let s=card(30,60,190,170)+T(125,140,'N',{s:60,c:K.mute,w:900,ltr:1})+`<line x1="60" y1="90" x2="190" y2="200" stroke="${K.pos}" stroke-width="6"/>`+T(125,212,'ليست قوة',{s:14,c:K.pos});
+ s+=card(260,60,190,170,K.grnL,K.grn)+T(355,140,'V',{s:60,c:K.grn,w:900,ltr:1})+T(355,212,'بل جهد',{s:14,c:K.grn});return SV(s+tag(240,276,'«القوة الدافعة» اسم تاريخي فقط',K.ink,K.ambL,12))};
+const vParallel=()=>{let s=W(LOOP)+flow(CCW,8,5)+W('M400,110 H450 V190 H400',K.grn,2.5)+cellH(240,70)+lampS(400,150)+meter(450,150,'V',K.grn)+`<circle cx="400" cy="110" r="4" fill="${K.grn}"/><circle cx="400" cy="190" r="4" fill="${K.grn}"/>`;
+ return SV(s+tag(240,276,'الفولتميتر على التوازي بين طرفي المكوّن',K.grn,K.grnL,13))};
+const v220=()=>{let s=card(30,80,180,140)+T(120,150,'220 V',{s:40,c:K.neg,w:900,ltr:1})+ARW(222,150,268,150,K.ink,4)+card(280,80,170,140,K.grnL,K.grn)+T(365,140,'220 J',{s:34,c:K.grn,w:800,ltr:1})+T(365,186,'لكل كولوم',{s:15,c:K.grn});return SV(s)};
+const anaDig=()=>{let s=card(30,40,200,200)+`<path d="M60 170 A70 70 0 0 1 200 170" fill="none" stroke="${K.ink}" stroke-width="3"/>`;for(let k=0;k<=10;k++){const a=Math.PI+k*Math.PI/10;s+=tick(130+64*Math.cos(a),170+64*Math.sin(a),130+72*Math.cos(a),170+72*Math.sin(a),K.ink,2)}
+ s+=`<line x1="130" y1="170" x2="${f(130+60*Math.cos(Math.PI*1.62))}" y2="${f(170+60*Math.sin(Math.PI*1.62))}" stroke="${K.pos}" stroke-width="3"/>`+T(130,222,'تناظري: نقدّر من المؤشر',{s:13});
+ s+=card(250,40,200,200)+lcd(350,140,'3.47 V',130)+T(350,222,'رقمي: قراءة مباشرة',{s:13});return SV(s)};
+const elecFlow=()=>flowD('🔋','المصدر',[['المكوّنات','مصباح، محرك…',1,K.neg],['المحيط','ضوء وحرارة وصوت',1,K.pos]],'الدائرة تنقل الطاقة من المصدر');
+const kettle=()=>{let s=`<path d="M150 250 h150 l-14 -130 a60 30 0 0 0 -122 0z" fill="#e2e8f0" stroke="${K.ink}" stroke-width="3"/><path d="M300 150 q50 0 40 60 l-34 -6" fill="none" stroke="${K.ink}" stroke-width="5"/>`;
+ [0,1,2].forEach(i=>s+=`<path d="M${200+i*20} 80 q-10 -15 0 -30 q10 -15 0 -30" fill="none" stroke="#cbd5e1" stroke-width="4">${an('opacity','0;1;0',2,` begin="${i*.5}s"`)}</path>`);
+ return SV(s+tag(380,90,'2000 W',K.amb,K.ambL,18)+tag(240,286,'2000 J من الطاقة في كل ثانية',K.ink,'#fff',13))};
+const piv=()=>{let s=W(LOOP)+flow(CCW,8,4)+cellH(240,70,'12 V')+lampS(400,150)+meter(240,230,'A');s+=card(110,105,180,90,K.grnL,K.grn)+T(200,140,'P = 2 A × 12 V',{s:14,c:K.grn,ltr:1})+T(200,176,'= 24 W',{s:20,c:K.grn,w:800,ltr:1});return SV(s)};
+const ePt=()=>{let s=card(30,50,420,190,K.grnL,K.grn)+T(240,94,'مدفأة 1000 W تعمل دقيقتين',{s:16})+T(240,140,'t = 2 × 60 = 120 s',{s:18,c:K.neg,ltr:1})+T(240,180,'E = 1000 × 120',{s:18,c:K.grn,ltr:1})+T(240,220,'= 120 000 J',{s:22,c:K.grn,w:800,ltr:1});
+ return SV(s+tag(240,278,'الزمن بالثواني دائمًا',K.pos,K.posL,13))};
+const label=()=>{let s=`<rect x="120" y="50" width="240" height="180" rx="12" fill="#f8fafc" stroke="${K.ink}" stroke-width="3"/>`+T(240,90,'MODEL KT-20',{s:14,c:K.mute,ltr:1})+T(240,140,'220 V ~ 50 Hz',{s:20,ltr:1})+T(240,190,'2000 W',{s:30,c:K.pos,w:900,ltr:1});
+ return SV(s+tag(240,276,'القدرة المكتوبة: أقصى قدرة يسحبها الجهاز',K.ink,K.ambL,12))};
+
+/* ===== 9-16 المقاومة ===== */
+const resist=()=>{let s=`<rect x="30" y="100" width="420" height="100" rx="14" fill="#fff7ed" stroke="${K.cuL}" stroke-width="2"/>`;for(let r=0;r<2;r++)for(let c=0;c<8;c++)s+=`<circle cx="${60+c*52+r*26}" cy="${128+r*44}" r="12" fill="${K.cuL}"/>`;
+ const P='M30,150 L90,120 L130,170 L190,130 L240,175 L300,125 L350,172 L410,130 L450,150';s+=W(P,K.neg,1.2).replace('/>',' stroke-dasharray="4 5" opacity=".5"/>')+[0,1,2].map(i=>`<circle r="7" fill="url(#gN)">${mv(P,4,-i*1.3)}</circle>`).join('');
+ return SV(s+tag(240,60,'المقاومة تمانع مرور التيار، ووحدتها الأوم Ω',K.ink,K.ambL,14)+T(240,240,'الإلكترونات تصطدم بالأيونات',{s:13,c:K.mute}))};
+const rvi=()=>propTable('عند ثبات فرق الجهد أو المقاومة',[['R أكبر','I أصغر',0],['V أكبر','I أكبر',1],['R = V ÷ I','I = V ÷ R',1]]);
+const ohmUnit=()=>{let s=card(30,60,420,170,K.grnL,K.grn)+T(240,110,'1 Ω = 1 V/A',{s:30,c:K.grn,w:800,ltr:1})+T(240,170,'مقاومة 10 Ω تحتاج 10 V',{s:17})+T(240,206,'ليمر فيها 1 A',{s:17});return SV(s)};
+const measureR=()=>{let s=W(LOOP)+flow(CCW,8,5)+W('M200,230 V270 H280 V230',K.grn,2.5)+cellH(240,70)+meter(400,150,'A')+resS(240,230)+meter(240,270,'V',K.grn);
+ return SV(s+tag(120,150,'R = V ÷ I',K.ink,K.ambL,15))};
+const readings=()=>{let s=card(60,30,360,230);const rows=[['V (V)','I (A)','R (Ω)'],['2.0','0.20','10'],['4.0','0.41','9.8'],['6.0','0.59','10.2']];rows.forEach((r,i)=>r.forEach((c,j)=>s+=T(130+j*110,70+i*42,c,{s:i?15:14,c:i?K.ink:K.mute,ltr:1})));
+ s+=tick(80,84,400,84,K.line,2)+T(240,248,'المتوسط R ≈ 10 Ω',{s:17,c:K.grn,ltr:1});return SV(s)};
+const lengthR=()=>{let s=W('M60,100 H220',K.cu,6)+T(140,80,'L',{s:16,ltr:1,it:1})+T(300,106,'R',{s:18,c:K.neg,ltr:1})+W('M60,190 H380',K.cu,6)+T(220,170,'2L',{s:16,ltr:1,it:1})+T(430,196,'2R',{s:18,c:K.pos,ltr:1});
+ return SV(s+tag(240,270,'ضعف الطول ⟵ ضعف المقاومة',K.ink,K.ambL,14))};
+const areaR=()=>{let s=W('M60,100 H380',K.cu,6)+T(430,106,'R',{s:18,c:K.neg,ltr:1})+W('M60,190 H380',K.cu,14)+T(430,196,'R/2',{s:18,c:K.grn,ltr:1})+T(220,80,'A',{s:16,ltr:1,it:1})+T(220,170,'2A',{s:16,ltr:1,it:1});
+ return SV(s+tag(240,270,'ضعف مساحة المقطع ⟵ نصف المقاومة',K.ink,K.ambL,14))};
+const IV=(inner,lab)=>SV(graph(70,250,360,210,'V (V)','I (A)')+inner+lab);
+const ohmic=()=>IV(W('M70,250 L410,70',K.neg,3.5)+pts([[138,214],[206,178],[274,142],[342,106]]),tag(260,60,'مستقيم يمر بالأصل: مقاوم أومي',K.neg,K.negL,13));
+const lampIV=()=>IV(W('M70,250 Q160,110 420,90',K.amb,3.5),tag(280,150,'يتقوّس: الفتيل يسخن فتزداد مقاومته',K.amb,K.ambL,12));
+const axesVI=()=>IV(W('M70,250 L410,70',K.mute,2),tag(250,282,'الجهد V أفقي لأننا نتحكم فيه، والتيار I رأسي',K.ink,K.ambL,13));
+
+D['9-13-1']={img:null,figs:[refrBasic,towardAway,normalInc,lateral,speeds,nValues],eq:[{f:'n = c / v',parts:[['n','معامل الانكسار','—'],['c','سرعة الضوء في الفراغ','m/s'],['v','سرعته في الوسط','m/s']]},{f:'n = sin i / sin r',parts:[['i','زاوية السقوط','°'],['r','زاوية الانكسار','°']]}],recap:[['↘️','الانكسار: تغيّر السرعة'],['📐','للزجاج نحو العمودي'],['⏸️','السقوط العمودي لا ينحرف'],['💎','n أكبر من 1 ولا وحدة له']]};
+D['9-13-2']={img:null,figs:[growR,critical,tir,critBars,fibre,fibreUses],recap:[['📈','الانكسار يكبر حتى 90°'],['🎯','الزاوية الحرجة'],['🔁','الانعكاس الكلي: من الأبطأ وبزاوية أكبر'],['🌐','الألياف البصرية']]};
+D['9-14-1']={img:null,figs:[converge,thickThin,construct,beyond2f,magnifier,realVirt],eq:[{f:'m = h<sub>i</sub> / h<sub>o</sub>',parts:[['m','التكبير','—'],['h<sub>i</sub>','طول الصورة','cm'],['h<sub>o</sub>','طول الجسم','cm']]}],recap:[['🔍','المحدبة تجمع الأشعة في F'],['📏','أسمك ⟵ f أقصر'],['🔄','أبعد من F: حقيقية مقلوبة'],['🔎','أقرب من F: مكبّرة تقديرية']]};
+D['9-15-1']={img:null,figs:[eFlow,closedOpen,directions,ammeter9,qit,mA],eq:[{f:'I = Q / t',parts:[['I','شدة التيار','A'],['Q','الشحنة','C'],['t','الزمن','s']]}],recap:[['⚡','التيار: تدفق شحنة'],['🔁','دائرة مغلقة ومصدر جهد'],['➡️','الاصطلاحي من الموجب إلى السالب'],['🅰️','الأميتر على التوالي']]};
+D['9-15-2']={img:null,figs:[pdIdea,emf,notForce,vParallel,v220,anaDig],eq:[{f:'V = E / Q',parts:[['V','فرق الجهد','V'],['E','الطاقة','J'],['Q','الشحنة','C']]}],recap:[['🔋','فرق الجهد: طاقة لكل كولوم'],['⚡','القوة الدافعة: جهد المصدر'],['Ⓥ','الفولتميتر على التوازي'],['🔢','1 V = 1 J/C']]};
+D['9-15-3']={img:null,figs:[elecFlow,kettle,piv,ePt,label],eq:[{f:'P = I × V',parts:[['P','القدرة','W'],['I','التيار','A'],['V','فرق الجهد','V']]},{f:'E = I × V × t',parts:[['E','الطاقة','J'],['t','الزمن','s']]}],recap:[['🔌','الدائرة تنقل الطاقة'],['✖️','P = I × V'],['⏱️','E = P × t بالثواني'],['🏷️','ملصق الجهاز: أقصى قدرة']]};
+D['9-16-1']={img:null,figs:[resist,rvi,ohmUnit,measureR,readings,breaker],eq:[{f:'R = V / I',parts:[['R','المقاومة','Ω'],['V','فرق الجهد','V'],['I','شدة التيار','A']]}],recap:[['🚧','المقاومة تمانع التيار'],['Ω','1 Ω = 1 V/A'],['🔬','أميتر توالٍ وفولتميتر توازٍ'],['📊','عدة قراءات ثم المتوسط']]};
+D['9-16-2']={img:null,figs:[lengthR,areaR,ohmic,lampIV,axesVI],recap:[['📏','ضعف الطول: ضعف R'],['⭕','ضعف المساحة: نصف R'],['📈','الأومي: مستقيم من الأصل'],['💡','المصباح: منحنٍ']]};
+
 })();
 })();
